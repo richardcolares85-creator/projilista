@@ -31,18 +31,22 @@ const str=(v,n)=>String(v==null?"":v).slice(0,n);
 const cleanT=(id,x)=>{const t={id};F.forEach(k=>t[k]=str(x[k],k=="o"?2000:300));t.own=str(x.own,200);t.mem=Array.isArray(x.mem)?[...new Set(x.mem.map(v=>str(v,200)).filter(Boolean))].slice(0,30):[];if(!NOME[t.s])t.s=ANT[t.s]||"asbuilt";if(!PRI[t.p])t.p="media";t.at=+x.at||0;return t};
 const nzs=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const dirBy=id=>dir.find(u=>u.id===id);
-const nomeU=id=>(dirBy(id)&&dirBy(id).name)||names[id]||"Usuário";
-const ownerOf=t=>t.own||((cmOf(t.id).find(c=>c.sys&&/^Tarefa criada/.test(c.txt))||{}).uid)||"";
-const membersOf=t=>[...new Set([ownerOf(t),...(t.mem||[])].filter(Boolean))];
+const isEm=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v||""));
+const uidEm=e=>{const u=dir.find(x=>x.email&&x.email.toLowerCase()===String(e).toLowerCase());return u?u.id:""};
+const resU=id=>isEm(id)?(uidEm(id)||String(id).toLowerCase()):id;
+const emailU=id=>isEm(id)?String(id).toLowerCase():(dirBy(id)||{}).email||"";
+const nomeU=id=>isEm(id)?((dirBy(uidEm(id))||{}).name||String(id).toLowerCase()):(dirBy(id)&&dirBy(id).name)||names[id]||"Usuário";
+const ownerOf=t=>{const o=t.own||((cmOf(t.id).find(c=>c.sys&&/^Tarefa criada/.test(c.txt))||{}).uid)||"";return o?resU(o):""};
+const membersOf=t=>[...new Set([ownerOf(t),...(t.mem||[])].filter(Boolean).map(resU))];
 async function loadDir(){if(user&&user.directory){try{dir=(await user.directory()).filter(u=>u&&u.id)}catch(e){}}}
 const LBL={c:"Nº / código",t:"Título",os:"OS",end:"Endereço",bai:"Bairro",loc:"Localização",r:"Responsável",f:"Fiscal",v:"Valor (R$)",o:"Observações",d:"Prazo",p:"Prioridade",s:"Status"};
 const shw=(k,v)=>k=="s"?NOME[v]||v:k=="p"?PRI[v]||v:k=="d"?fmtFull(v):v;
 const linkApp=()=>location.origin&&/^https?:/.test(location.origin)?location.origin+location.pathname+"#tarefas":"";
 const titT=t=>[t.c,t.t].filter(Boolean).join(" · ");
-async function bell(uids,t,txt){if(!ntOn||!db)return;const rs=[...new Set(uids.filter(x=>x&&x!==me))];
+async function bell(uids,t,txt){if(!ntOn||!db)return;const rs=[...new Set(uids.map(resU).filter(x=>x&&x!==me&&!isEm(x)))];
   for(const u of rs){try{await db.collection("notif/"+u+"/itens").doc().set({at:Date.now(),tid:str(t.id,80),tt:str(titT(t),200),txt:str(txt,600),by:me||"",lida:0})}catch(e){}}}
 async function notify(t,mem,assunto,linhas){
-  if(!mail)return;const to=[...new Set(mem.filter(id=>id&&id!==me).map(id=>(dirBy(id)||{}).email).filter(Boolean))];if(!to.length)return;
+  if(!mail)return;const to=[...new Set(mem.filter(id=>id&&id!==me).map(emailU).filter(Boolean))];if(!to.length)return;
   const quemFez=nomeU(me),tit=[t.c,t.t].filter(Boolean).join(" · "),lk=linkApp();
   const text=`${quemFez} ${assunto}\n\nTarefa: ${tit}\nStatus: ${NOME[t.s]||""}\n\n${linhas.join("\n")}${lk?"\n\nAbrir: "+lk:""}`;
   const html=`<div style="font-family:Arial,sans-serif;font-size:14px;color:#2b2e3b"><p><b>${esc(quemFez)}</b> ${esc(assunto)}</p><p style="margin:0 0 4px"><b>Tarefa:</b> ${esc(tit)}</p><p style="margin:0 0 12px"><b>Status:</b> ${esc(NOME[t.s]||"")}</p>${linhas.length?`<ul style="padding-left:18px">${linhas.map(l=>`<li style="margin-bottom:6px;white-space:pre-line">${esc(l)}</li>`).join("")}</ul>`:""}${lk?`<p><a href="${esc(lk)}" style="color:#e07a2e">Abrir Minhas tarefas</a></p>`:""}<p style="color:#888;font-size:12px">Você recebeu este aviso porque está nesta tarefa.</p></div>`;
@@ -50,11 +54,13 @@ async function notify(t,mem,assunto,linhas){
 }
 function renderMem(){
   const t=tasks.find(x=>x.id===editing),own=t?ownerOf(t):me;
-  $("mem").innerHTML=memEdit.map(id=>{const u=dirBy(id)||{};return `<li><span><b>${esc(nomeU(id))}</b>${u.email?`<small>${esc(u.email)}</small>`:""}</span>${id===own?`<em>criador</em>`:`<button type="button" data-mrm="${esc(id)}" aria-label="Tirar ${esc(nomeU(id))} da tarefa">×</button>`}</li>`}).join("")||`<li class="tk-hint">Ninguém ainda.</li>`;
+  $("mem").innerHTML=memEdit.map(id=>{const u=dirBy(id)||{},pend=isEm(id);return `<li><span><b>${esc(nomeU(id))}</b>${pend?`<small>Ainda não entrou no app: passa a ver a tarefa no primeiro acesso</small>`:u.email?`<small>${esc(u.email)}</small>`:""}</span>${id===own?`<em>criador</em>`:`<button type="button" data-mrm="${esc(id)}" aria-label="Tirar ${esc(nomeU(id))} da tarefa">×</button>`}</li>`}).join("")||`<li class="tk-hint">Ninguém ainda.</li>`;
 }
 function sugs(box,q,skip,pick){
   const qq=nzs(q),L=dir.filter(u=>!skip.includes(u.id)&&(!qq||nzs(u.name+" "+u.email).includes(qq))).slice(0,8);
-  if(!L.length){box.innerHTML=`<div class="tk-hint" style="padding:8px 10px">Ninguém encontrado com acesso ao app.</div>`;box.hidden=false;box._pick=null;return}
+  if(!L.length){const em=String(q||"").trim().toLowerCase();
+    if(isEm(em)&&!skip.map(x=>String(x).toLowerCase()).includes(em)&&!uidEm(em)){box.innerHTML=`<button type="button" role="option" aria-selected="true" data-uid="${esc(em)}"><b>Chamar ${esc(em)}</b><small>Ainda não entrou no app. Recebe o e-mail de aviso agora e vê a tarefa no primeiro acesso.</small></button>`;box.hidden=false;box._pick=pick;box._first=em;return}
+    box.innerHTML=`<div class="tk-hint" style="padding:8px 10px">Ninguém encontrado entre quem já entrou no app. Se a pessoa ainda não entrou, digite o e-mail completo dela (o mesmo cadastrado no Firebase).</div>`;box.hidden=false;box._pick=null;return}
   box.innerHTML=L.map((u,i)=>`<button type="button" role="option" aria-selected="${i==0}" data-uid="${esc(u.id)}"><b>${esc(u.name)}</b><small>${esc(u.email)}</small></button>`).join("");box.hidden=false;box._pick=pick;box._first=L[0].id;
 }
 const hideSug=box=>{box.hidden=true;box.innerHTML="";box._pick=null};
@@ -200,7 +206,7 @@ $("cmadd").onclick=async()=>{
     bell(mem.filter(x=>!novos.includes(x)&&!men.includes(x)),t,`${nomeU(me)} comentou: “${cur}”`)}
   $("cmadd").disabled=false;$("cmt").focus();
 };
-$("memq").addEventListener("input",()=>{const v=$("memq").value,q=v.replace(/^.*@/,"").trim();if(!v.trim()){hideSug($("memsug"));return}
+$("memq").addEventListener("input",()=>{const v=$("memq").value.trim(),q=isEm(v.replace(/^@/,""))?v.replace(/^@/,""):v.replace(/^@/,"");if(!v.trim()){hideSug($("memsug"));return}
   sugs($("memsug"),q,memEdit,id=>{memEdit=[...new Set([...memEdit,id])];$("memq").value="";hideSug($("memsug"));renderMem();$("memq").focus()})});
 $("memq").addEventListener("keydown",e=>{const b=$("memsug");if(e.key=="Enter"){e.preventDefault();if(!b.hidden&&b._pick&&b._first)b._pick(b._first)}else if(e.key=="Escape"&&!b.hidden){e.preventDefault();e.stopPropagation();hideSug(b)}});
 $("cmt").addEventListener("input",()=>{const ta=$("cmt"),pre=ta.value.slice(0,ta.selectionStart),m=pre.match(/(^|\s)@([^\s@]{0,30})$/);if(!m||!(user&&user.directory)){hideSug($("cmsug"));return}
@@ -221,7 +227,7 @@ $("nlist").addEventListener("click",async e=>{const b=e.target.closest("[data-nt
   let t=tasks.find(k=>k.id===x.tid);$("ndlg").close();if(!t&&db.collection("tarefas").where){await loadArq();t=tasks.find(k=>k.id===x.tid)}if(!t){msg("Esta tarefa não existe mais.");return}tab=t.s;render();abrir(t.id)});
 /* aviso de tarefas atrasadas por e-mail */
 let atrArm=0;
-const atrPlano=()=>{const P={};tasks.filter(late).forEach(t=>membersOf(t).forEach(u=>{if((dirBy(u)||{}).email)(P[u]=P[u]||[]).push(t)}));return P};
+const atrPlano=()=>{const P={};tasks.filter(late).forEach(t=>membersOf(t).forEach(u=>{if(emailU(u))(P[u]=P[u]||[]).push(t)}));return P};
 $("atr").onclick=async()=>{if(!mail||!canW)return;await loadDir();const P=atrPlano(),us=Object.keys(P),nt=new Set(us.flatMap(u=>P[u].map(t=>t.id))).size;
   if(!us.length){msg("Nenhuma tarefa atrasada com integrantes para avisar.");return}
   if(!atrArm){atrArm=1;$("atr").textContent=`Enviar para ${us.length} pessoa${us.length==1?"":"s"} (${nt} tarefa${nt==1?"":"s"})?`;setTimeout(()=>{atrArm=0;$("atr").textContent="Avisar atrasadas"},6000);return}
@@ -230,7 +236,7 @@ $("atr").onclick=async()=>{if(!mail||!canW)return;await loadDir();const P=atrPla
     const linhas=L.map(t=>`${titT(t)} · prazo ${fmtFull(t.d)} (${dias(t)} dia${dias(t)==1?"":"s"} de atraso) · ${NOME[t.s]}`);
     const text=`Olá, ${nomeU(u)}.\n\nVocê está em ${L.length} tarefa${L.length==1?"":"s"} com prazo vencido:\n\n${linhas.map(l=>"- "+l).join("\n")}${lk?"\n\nAbrir: "+lk:""}\n\nAviso enviado por ${nomeU(me)}.`;
     const html=`<div style="font-family:Arial,sans-serif;font-size:14px;color:#2b2e3b"><p>Olá, ${esc(nomeU(u))}.</p><p>Você está em <b>${L.length} tarefa${L.length==1?"":"s"} com prazo vencido</b>:</p><ul style="padding-left:18px">${L.map(t=>`<li style="margin-bottom:6px"><b>${esc(titT(t))}</b><br>Prazo ${esc(fmtFull(t.d))} · <span style="color:#c2410c">${dias(t)} dia${dias(t)==1?"":"s"} de atraso</span> · ${esc(NOME[t.s])}</li>`).join("")}</ul>${lk?`<p><a href="${esc(lk)}" style="color:#e07a2e">Abrir Minhas tarefas</a></p>`:""}<p style="color:#888;font-size:12px">Aviso enviado por ${esc(nomeU(me))}.</p></div>`;
-    try{await mail.send({to:[(dirBy(u)||{}).email],subject:`[Tarefas] ${L.length} tarefa${L.length==1?"":"s"} atrasada${L.length==1?"":"s"}`,text,html});ok++}catch(e){}}
+    try{await mail.send({to:[emailU(u)],subject:`[Tarefas] ${L.length} tarefa${L.length==1?"":"s"} atrasada${L.length==1?"":"s"}`,text,html});ok++}catch(e){}}
   $("atr").disabled=false;msg(ok==us.length?`Aviso de atraso enviado para ${ok} pessoa${ok==1?"":"s"}.`:`Aviso enviado para ${ok} de ${us.length} pessoas. Verifique a conexão.`)};
 /* ---------- importação do Microsoft Planner ---------- */
 let XP=null,impL=null;
@@ -270,7 +276,7 @@ $("ifile").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$("igo").
     const usr=wb.SheetNames.find(n=>nzk(n)==="USUARIOS"),em={};if(usr)X.utils.sheet_to_json(wb.Sheets[usr],{defval:""}).forEach(u=>{const n=u["Nome do usuário"],m=u["Email"];if(n&&m)em[nzk(n)]=String(m).toLowerCase()});
     await loadDir();const byE={},byN={};dir.forEach(u=>{if(u.email)byE[u.email.toLowerCase()]=u.id;byN[nzk(u.name)]=u.id});
     const achados=new Set(),faltam=new Set();
-    const umap=n=>{const k=nzk(n);if(!k)return"";const e=em[k],id=(e&&byE[e])||byN[k]||(e&&byE[e.split("@")[0]+"@"]);if(id)achados.add(n);else faltam.add(n);return id||""};
+    const umap=n=>{const k=nzk(n);if(!k)return"";const e=em[k],id=(e&&byE[e])||byN[k]||(e&&byE[e.split("@")[0]+"@"]);if(id)achados.add(n);else faltam.add(n+(e?"":" (sem e-mail)"));return id||(e&&isEm(e)?e:"")};
     const L=rows.map(r=>plTask(r,umap));
     if(db.collection("tarefas").where)await loadArq();
     const ja=new Set(tasks.map(t=>t.id)),rep=L.filter(x=>ja.has(x.id)).length,atuais=tasks.filter(t=>!/^pl_/.test(t.id));
@@ -278,7 +284,7 @@ $("ifile").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$("igo").
     impL={L,atuais};
     isum(`<p><b>${L.length} tarefa${L.length==1?"":"s"}</b> encontradas na aba “${esc(sn)}”:</p><ul>${COLS.map(c=>cnt[c.id]?`<li>${c.nome}: ${cnt[c.id]}</li>`:"").join("")}</ul>
       <p class="tk-hint">Preenchidos quando a planilha traz o dado: código RDU (${L.filter(x=>x.t.c).length}), OS (${L.filter(x=>x.t.os).length}), endereço (${L.filter(x=>x.t.end).length}), fiscal (${L.filter(x=>x.t.f).length}), prazo (${L.filter(x=>x.t.d).length}). Notas, lista de verificação e datas do Planner vão para Observações.</p>
-      <p class="tk-hint">Pessoas do Planner que já usam o app viram integrantes: ${achados.size?esc([...achados].join(", ")):"nenhuma"}.${faltam.size?` Ainda sem acesso ao app (ficam só em Responsável e Observações): ${esc([...faltam].slice(0,12).join(", "))}${faltam.size>12?"…":""}.`:""}</p>
+      <p class="tk-hint">Pessoas do Planner que já usam o app viram integrantes: ${achados.size?esc([...achados].join(", ")):"nenhuma"}.${faltam.size?` Ainda não entraram no app (${faltam.size}): ${esc([...faltam].slice(0,12).join(", "))}${faltam.size>12?"…":""}. Entram como integrantes pelo e-mail do Planner e passam a ver as tarefas quando entrarem no app com esse mesmo e-mail.`:""}</p>
       ${rep?`<p class="tk-hint"><b>${rep}</b> já tinham sido importadas antes e serão substituídas pelos dados da planilha.</p>`:""}`);
     $("idelw").hidden=!atuais.length;$("idelt").textContent=`Apagar as ${atuais.length} tarefa${atuais.length==1?"":"s"} que existem hoje no app (e os comentários delas) antes de importar`;
     $("igo").disabled=false;$("igo").textContent=`Importar ${L.length} tarefa${L.length==1?"":"s"}`;
