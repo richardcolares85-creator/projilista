@@ -90,3 +90,9 @@ min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.4 "Nunito San
 #mod-tarefas .tk-nt.novo{border-left:4px solid var(--hi);background:var(--bg);font-weight:600}
 #mod-tarefas .tk-nt .tk-ntt{font-size:.8rem;color:var(--muted);font-weight:700}
 #mod-tarefas .tk-nt small{color:var(--muted);font-weight:400;font-size:.78rem}
+
+#mod-tarefas .tk-chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-weight:600;cursor:pointer}
+#mod-tarefas .tk-chk input{width:22px;height:22px;margin:0;flex:0 0 auto}
+#mod-tarefas .tk-isum ul{margin:6px 0 0;padding-left:18px}
+
+#mod-tarefas .tk-mais{width:100%;margin-top:8px}

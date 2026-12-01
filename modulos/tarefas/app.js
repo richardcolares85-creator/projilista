@@ -9,7 +9,7 @@ const NOME=Object.fromEntries(COLS.map(c=>[c.id,c.nome]));
 const ANT={fazer:"asbuilt",andamento:"analise",feito:"arquivo"};
 const KEY="tarefas-v1",MKEY="tarefas-migrado";
 let dir=[],memEdit=[],cmMen=new Set(),mail=null,nts=[],ntOn=false;
-let tasks=[],cms=[],editing=null,tab="asbuilt",busca="",db=null,user=null,me=null,canW=false,ready=false;
+let arqMax=60,act=[],arq=[],arqOn=false,arqP=null,tasks=[],cms=[],editing=null,tab="asbuilt",busca="",db=null,user=null,me=null,canW=false,ready=false;
 const names={};
 const $=id=>document.getElementById("tk-"+id);
 const root=document.getElementById("mod-tarefas");
@@ -28,7 +28,7 @@ const quem=c=>(c.uid&&names[c.uid])||c.by||"Usuário";
 const F=["c","t","os","end","bai","loc","r","f","v","o","d","p","s"];
 const mapUrl=l=>{l=String(l||"").trim();if(/^https:\/\//i.test(l))return l;const m=l.match(/(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:[.,]\d+)?)/);return m?"https://www.google.com/maps?q="+m[1].replace(",",".")+","+m[2].replace(",","."):""};
 const str=(v,n)=>String(v==null?"":v).slice(0,n);
-const cleanT=(id,x)=>{const t={id};F.forEach(k=>t[k]=str(x[k],k=="o"?800:300));t.own=str(x.own,200);t.mem=Array.isArray(x.mem)?[...new Set(x.mem.map(v=>str(v,200)).filter(Boolean))].slice(0,30):[];if(!NOME[t.s])t.s=ANT[t.s]||"asbuilt";if(!PRI[t.p])t.p="media";t.at=+x.at||0;return t};
+const cleanT=(id,x)=>{const t={id};F.forEach(k=>t[k]=str(x[k],k=="o"?2000:300));t.own=str(x.own,200);t.mem=Array.isArray(x.mem)?[...new Set(x.mem.map(v=>str(v,200)).filter(Boolean))].slice(0,30):[];if(!NOME[t.s])t.s=ANT[t.s]||"asbuilt";if(!PRI[t.p])t.p="media";t.at=+x.at||0;return t};
 const nzs=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const dirBy=id=>dir.find(u=>u.id===id);
 const nomeU=id=>(dirBy(id)&&dirBy(id).name)||names[id]||"Usuário";
@@ -86,16 +86,18 @@ async function boot(){
   if(!db){conn("off","Sem conexão com a base");return}
   try{user=await claude.use("user");if(user){me=await user.id();const w=await user.can("data.write");canW=w!==false}else canW=true}catch(e){canW=true}
   try{mail=await claude.use("mail")}catch(e){mail=null}
-  $("memw").hidden=!(user&&user.directory);loadDir();
+  $("memw").hidden=!(user&&user.directory);loadDir();$("imp").hidden=!canW;
   if(user&&user.directory&&me){ntOn=true;$("bell").hidden=false;$("atr").hidden=!mail;let lim=false;
     db.collection("notif/"+me+"/itens").onSnapshot(sn=>{nts=sn.docs.map(d=>{const x=d.data()||{};return{id:d.id,at:+x.at||0,tid:str(x.tid,80),tt:str(x.tt,200),txt:str(x.txt,600),by:str(x.by,200),lida:!!x.lida}}).sort((a,b)=>b.at-a.at);renderBell();
       if(!lim){lim=true;const velho=Date.now()-30*864e5;nts.forEach((n,i)=>{if((n.lida&&n.at<velho)||i>=150)db.doc("notif/"+me+"/itens/"+n.id).delete().catch(()=>{})})}},()=>{})}$("mailcfg").hidden=!(mail&&mail.setConfig);
   let first=true;const tm=setTimeout(()=>{if(first)conn("off","Base não respondeu, tentando…")},10000);
-  db.collection("tarefas").onSnapshot(sn=>{
-    tasks=sn.docs.map(d=>cleanT(d.id,d.data()||{}));
+  const TC=db.collection("tarefas"),ATIVOS=COLS.filter(c=>c.id!=="arquivo").map(c=>c.id);
+  if(!TC.where)arqOn=true;
+  (TC.where?TC.where("s","in",ATIVOS):TC).onSnapshot(sn=>{
+    act=sn.docs.map(d=>cleanT(d.id,d.data()||{}));if(arqOn&&!TC.where){arq=[]}mergeT();
     if(!sn.metadata.fromCache&&first){first=false;clearTimeout(tm);ready=true}
     if(ready)conn(canW?"on":"ro",canW?"Online · compartilhado":"Somente leitura");
-    if(editing&&!tasks.find(t=>t.id===editing)&&$("dlg").open){$("dlg").close();msg("A tarefa aberta foi excluída por outro usuário.")}
+    if(editing&&!tasks.find(t=>t.id===editing)&&$("dlg").open&&arqOn){$("dlg").close();msg("A tarefa aberta foi excluída por outro usuário.")}
     render();renderMig();
   },e=>{clearTimeout(tm);conn("off","Sem conexão com a base")});
   db.collection("comentarios").onSnapshot(sn=>{
@@ -104,15 +106,20 @@ async function boot(){
   },()=>{});
   resolveNames();
 }
+function mergeT(){const ids=new Set(act.map(t=>t.id));tasks=act.concat(arq.filter(t=>!ids.has(t.id)&&t.s==="arquivo"))}
+/* Arquivo: só carrega quando alguém abre a aba, busca ou exporta (economiza leituras da base) */
+function loadArq(){if(arqOn&&!arqP)return Promise.resolve();if(arqP)return arqP;arqOn=true;render();
+  arqP=new Promise(ok=>{let f=true;db.collection("tarefas").where("s","==","arquivo").onSnapshot(sn=>{arq=sn.docs.map(d=>cleanT(d.id,d.data()||{}));mergeT();render();if(f){f=false;ok()}},()=>{arqOn=false;arqP=null;render();ok()})});return arqP}
+const arqLocal=(t)=>{if(!arqOn)return;arq=arq.filter(x=>x.id!==t.id);if(t.s==="arquivo")arq.push(t);mergeT();render()};
 $("s").innerHTML=COLS.map(c=>`<option value="${c.id}">${c.nome}</option>`).join("");
 
 function render(){
   const vis=tasks.filter(casa);
-  $("tabs").innerHTML=COLS.map(c=>`<button class="tk-tab" role="tab" type="button" data-tab="${c.id}" aria-selected="${tab===c.id}">${c.nome} (${vis.filter(t=>t.s===c.id).length})</button>`).join("");
+  $("tabs").innerHTML=COLS.map(c=>`<button class="tk-tab" role="tab" type="button" data-tab="${c.id}" aria-selected="${tab===c.id}">${c.nome}${c.id==="arquivo"&&!arqOn?"":` (${vis.filter(t=>t.s===c.id).length})`}</button>`).join("");
   $("board").innerHTML=COLS.map((c,i)=>{
     const list=vis.filter(t=>t.s===c.id);
     return `<section class="tk-col ${tab===c.id?"":"tk-off"}"><h2><span style="color:var(--ink);font-weight:600"><i class="tk-dot" style="background:${c.cor}"></i>${c.nome}</span><span>${list.length}</span></h2>`+
-    (list.sort((a,b)=>String(a.c||"").localeCompare(String(b.c||""))||a.at-b.at).map(t=>{
+    ((()=>{const big=c.id==="arquivo"&&!busca&&list.length>arqMax;const L=c.id==="arquivo"?list.sort((a,b)=>String(b.c||"").localeCompare(String(a.c||""))||b.at-a.at):list.sort((a,b)=>String(a.c||"").localeCompare(String(b.c||""))||a.at-b.at);return (big?L.slice(0,arqMax):L)})().map(t=>{
       const lt=late(t),cc=cmOf(t.id),n=cc.filter(x=>!x.sys).length,ult=cc[cc.length-1];
       return `<article class="tk-card ${t.p} ${t.s==="arquivo"?"done":""}">
         <div class="tk-t">${t.c?`<span style="color:var(--accent)">${esc(t.c)}</span> · `:""}${esc(t.t)}</div>
@@ -122,7 +129,7 @@ function render(){
           ${i>0?`<button type="button" data-mv="${esc(t.id)}" data-to="${COLS[i-1].id}" aria-label="Mover para ${COLS[i-1].nome}" title="${COLS[i-1].nome}">←</button>`:""}
           <button type="button" data-ed="${esc(t.id)}">Abrir</button>
           ${i<COLS.length-1?`<button type="button" data-mv="${esc(t.id)}" data-to="${COLS[i+1].id}" aria-label="Mover para ${COLS[i+1].nome}" title="${COLS[i+1].nome}">→</button>`:""}
-        </div></article>`}).join("")||`<div class="tk-empty">${busca?"Nenhuma tarefa encontrada.":ready?"Nenhuma tarefa aqui.":"Carregando…"}</div>`)+`</section>`}).join("");
+        </div></article>`}).join("")+(c.id==="arquivo"&&!busca&&list.length>arqMax?`<button type="button" class="tk-btn tk-ghost tk-mais" data-mais="1">Mostrar mais (${list.length-arqMax} restantes)</button>`:"")||`<div class="tk-empty">${busca?"Nenhuma tarefa encontrada.":ready?"Nenhuma tarefa aqui.":"Carregando…"}</div>`)+`</section>`}).join("");
 }
 function renderCm(){
   const t=tasks.find(x=>x.id===editing);
@@ -150,7 +157,7 @@ $("del").onclick=async()=>{
   if(!armDel){armDel=1;$("del").textContent="Confirmar exclusão";setTimeout(()=>{armDel=0;$("del").textContent="Excluir"},4000);return}
   armDel=0;$("del").textContent="Excluir";
   const id=editing,cc=cmOf(id),tt=tasks.find(x=>x.id===id),mm=tt?membersOf(tt):[];$("dlg").close();
-  if(await write(()=>db.doc("tarefas/"+id).delete(),"Tarefa excluída.")){if(tt)bell(mm,tt,`${nomeU(me)} excluiu a tarefa.`);for(const c of cc)await write(()=>db.doc("comentarios/"+c.id).delete())}
+  if(await write(()=>db.doc("tarefas/"+id).delete(),"Tarefa excluída.")){arq=arq.filter(x=>x.id!==id);mergeT();render();if(tt)bell(mm,tt,`${nomeU(me)} excluiu a tarefa.`);for(const c of cc)await write(()=>db.doc("comentarios/"+c.id).delete())}
 };
 $("frm").onsubmit=async e=>{
   const v={c:$("c").value.trim(),t:$("t").value.trim(),os:$("os").value.trim(),end:$("end").value.trim(),bai:$("bai").value.trim(),loc:$("loc").value.trim(),r:$("r").value.trim(),f:$("f").value.trim(),v:$("v").value.trim(),o:$("o").value.trim(),d:$("d").value,p:$("p").value,s:$("s").value};
@@ -168,6 +175,7 @@ $("frm").onsubmit=async e=>{
       if(rem.length)await write(()=>addSys(id,`${nomeU(me)} tirou ${rem.map(nomeU).join(", ")} da tarefa`));
       const L=F.filter(k=>k in dif).map(k=>`${LBL[k]}: ${shw(k,t[k])||"(vazio)"} → ${shw(k,v[k])||"(vazio)"}`);
       if(add.length)L.push("Chamou para a tarefa: "+add.map(nomeU).join(", "));if(rem.length)L.push("Tirou da tarefa: "+rem.map(nomeU).join(", "));
+      arqLocal({...t,...dif});
       const nt={...t,...v},Lb=F.filter(k=>k in dif).map(k=>k=="o"?"Observações alteradas":`${LBL[k]}: ${shw(k,t[k])||"(vazio)"} → ${shw(k,v[k])||"(vazio)"}`);
       if(Lb.length)bell(mem.filter(x=>!add.includes(x)),nt,`${nomeU(me)} alterou a tarefa: ${Lb.join("; ")}`);
       if(add.length){bell(add,nt,`${nomeU(me)} chamou você para a tarefa.`);notify(nt,add,"chamou você para a tarefa.",L)}
@@ -210,7 +218,7 @@ $("nclose").onclick=()=>$("ndlg").close();
 $("nall").onclick=async()=>{const L=nts.filter(x=>!x.lida);$("nall").disabled=true;for(const x of L){x.lida=true;try{await db.doc("notif/"+me+"/itens/"+x.id).update({lida:1})}catch(e){}}renderBell();renderNts()};
 $("nlist").addEventListener("click",async e=>{const b=e.target.closest("[data-nt]");if(!b)return;const x=nts.find(n=>n.id===b.dataset.nt);if(!x)return;
   if(!x.lida){x.lida=true;renderBell();db.doc("notif/"+me+"/itens/"+x.id).update({lida:1}).catch(()=>{})}
-  const t=tasks.find(k=>k.id===x.tid);$("ndlg").close();if(!t){msg("Esta tarefa não existe mais.");return}tab=t.s;render();abrir(t.id)});
+  let t=tasks.find(k=>k.id===x.tid);$("ndlg").close();if(!t&&db.collection("tarefas").where){await loadArq();t=tasks.find(k=>k.id===x.tid)}if(!t){msg("Esta tarefa não existe mais.");return}tab=t.s;render();abrir(t.id)});
 /* aviso de tarefas atrasadas por e-mail */
 let atrArm=0;
 const atrPlano=()=>{const P={};tasks.filter(late).forEach(t=>membersOf(t).forEach(u=>{if((dirBy(u)||{}).email)(P[u]=P[u]||[]).push(t)}));return P};
@@ -224,6 +232,66 @@ $("atr").onclick=async()=>{if(!mail||!canW)return;await loadDir();const P=atrPla
     const html=`<div style="font-family:Arial,sans-serif;font-size:14px;color:#2b2e3b"><p>Olá, ${esc(nomeU(u))}.</p><p>Você está em <b>${L.length} tarefa${L.length==1?"":"s"} com prazo vencido</b>:</p><ul style="padding-left:18px">${L.map(t=>`<li style="margin-bottom:6px"><b>${esc(titT(t))}</b><br>Prazo ${esc(fmtFull(t.d))} · <span style="color:#c2410c">${dias(t)} dia${dias(t)==1?"":"s"} de atraso</span> · ${esc(NOME[t.s])}</li>`).join("")}</ul>${lk?`<p><a href="${esc(lk)}" style="color:#e07a2e">Abrir Minhas tarefas</a></p>`:""}<p style="color:#888;font-size:12px">Aviso enviado por ${esc(nomeU(me))}.</p></div>`;
     try{await mail.send({to:[(dirBy(u)||{}).email],subject:`[Tarefas] ${L.length} tarefa${L.length==1?"":"s"} atrasada${L.length==1?"":"s"}`,text,html});ok++}catch(e){}}
   $("atr").disabled=false;msg(ok==us.length?`Aviso de atraso enviado para ${ok} pessoa${ok==1?"":"s"}.`:`Aviso enviado para ${ok} de ${us.length} pessoas. Verifique a conexão.`)};
+/* ---------- importação do Microsoft Planner ---------- */
+let XP=null,impL=null;
+const loadXLSX=()=>XP||(XP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>window.XLSX?ok(window.XLSX):no();sc.onerror=()=>{XP=null;no()};document.head.appendChild(sc)}));
+const nzk=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/\s+/g," ").trim();
+const dIso=v=>{if(v==null||v==="")return"";if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");
+  if(typeof v==="number"){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
+  const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""};
+const BKT={"AS BUILT":"asbuilt","ANALISE FISCAL":"analise","DEVOLVIDO PARA FISCAL":"devolvido","DEVOLVIDO FISCAL":"devolvido","PARCIAL/ENERGIZACAO":"parcial","ARQUIVO":"arquivo"};
+const ENDR=/^(RUA|R\.|AV\b|AV\.|AVENIDA|ESTRADA|EST\.|RAMAL|TRAVESSA|TV\b|TV\.|BECO|ALAMEDA|RODOVIA|BR-|AM-|COMUNIDADE|CONJUNTO|CONJ\b|CONJ\.|VILA|QUADRA|LOTEAMENTO|PRAÇA|PRACA)/i;
+function plTask(r,umap){
+  const g=k=>r[k]==null?"":String(r[k]),nome=g("Nome da tarefa").trim(),notas=g("Notas").replace(/\r/g,"").trim(),itens=g("Itens da lista de verificação").split(";").map(x=>x.trim()).filter(Boolean);
+  const tudo=nome+"\n"+notas+"\n"+itens.join("\n");
+  let c="",m=nome.match(/\bRD([UR])[-\s]?(\d{2})[-\s]?(\d{3,5})\b/i)||tudo.match(/\bRD([UR])[-\s]?(\d{2})[-\s]?(\d{3,5})\b/i);if(m)c=`RD${m[1].toUpperCase()}-${m[2]}-${m[3]}`;
+  let os="";m=tudo.match(/\bO\.?\s?S\.?\s*(?:N[º°O.]*)?\s*[:\-]?\s*(\d[\d.]{5,}\d)/i);if(m)os=m[1];else{m=tudo.match(/\b416\s*-\s*(\d{6,})/);if(m)os="416-"+m[1]}
+  let end="",bai="";const ln=notas.split("\n").map(x=>x.trim()).find(x=>ENDR.test(x));if(ln){const i=ln.lastIndexOf(" - ");if(i>0){end=ln.slice(0,i).trim();bai=ln.slice(i+3).trim()}else end=ln}
+  let f="";for(const x of itens.concat(notas.split("\n"))){const q=x.trim().match(/^FISCAL\s*[:\-]?\s+(.{2,60})$/i);if(q){f=q[1].trim();break}}
+  const atrib=g("Atribuído a").split(";").map(x=>x.trim()).filter(Boolean),criador=g("Criado por").trim();
+  const uid=n=>umap(n);const mem=[...new Set(atrib.map(uid).filter(Boolean))],own=uid(criador)||"";
+  const pr=nzk(g("Prioridade")),p=/URGENTE|ALTA|IMPORTANTE/.test(pr)?"alta":/BAIXA/.test(pr)?"baixa":"media";
+  const s=BKT[nzk(g("Categoria"))]||(nzk(g("Status"))==="CONCLUIDA"?"arquivo":"asbuilt");
+  const fd=v=>v?fmtFull(v):"",cria=dIso(r["Criado em"]),ini=dIso(r["Data de início"]),conc=dIso(r["Data de Conclusão"]),prazo=dIso(r["Data de conclusão"]);
+  const nn=nzk(notas),extra=itens.filter(x=>!nn.includes(nzk(x)));
+  const pl=[cria?"criada em "+fd(cria)+(criador?" por "+criador:""):"",ini?"início "+fd(ini):"",conc?"concluída em "+fd(conc)+(g("Concluída por")?" por "+g("Concluída por"):""):"",atrib.length?"atribuída a "+atrib.join(", "):""].filter(Boolean);
+  const o=[notas,extra.length?`Lista de verificação (${g("Itens concluídos da lista de verificação")||"0/"+itens.length}): `+extra.join("; "):"",g("Rótulos")?"Rótulos no Planner: "+g("Rótulos").split(";").join(", "):"",pl.length?"Planner: "+pl.join(" · "):""].filter(Boolean).join("\n\n").slice(0,2000);
+  const id="pl_"+g("Identificação da tarefa").replace(/[^\w-]/g,"_").slice(0,60);
+  return{id,t:{c,t:nome.slice(0,300),os,end:end.slice(0,200),bai:bai.slice(0,80),loc:"",r:atrib.reduce((a,n)=>{const x=a?a+", "+n:n;return x.length<=60?x:a},""),f:f.slice(0,60),v:"",o,d:prazo,p,s,at:cria?Date.parse(cria+"T12:00:00"):Date.now(),own:own||me||"",mem:mem.length?mem:[own||me].filter(Boolean)}}
+}
+const isum=h=>{$("isum").innerHTML=h};
+$("imp").onclick=async()=>{impL=null;$("ifile").value="";isum("");$("igo").disabled=true;$("idelw").hidden=true;$("idlg").showModal()};
+$("iclose").onclick=$("icancel").onclick=()=>$("idlg").close();
+$("ifile").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$("igo").disabled=true;isum("Lendo a planilha…");
+  try{const X=await loadXLSX(),wb=X.read(new Uint8Array(await fl.arrayBuffer()),{type:"array",cellDates:true});
+    const sn=wb.SheetNames.find(n=>nzk(n)==="DADOS CONSOLIDADOS")||wb.SheetNames.find(n=>{const r=X.utils.sheet_to_json(wb.Sheets[n],{header:1})[0]||[];return r.includes("Nome da tarefa")});
+    if(!sn){isum("Não encontrei a aba com as tarefas (coluna “Nome da tarefa”). Confira se é a exportação do Planner.");return}
+    const rows=X.utils.sheet_to_json(wb.Sheets[sn],{defval:null,raw:true}).filter(r=>r["Nome da tarefa"]);
+    const usr=wb.SheetNames.find(n=>nzk(n)==="USUARIOS"),em={};if(usr)X.utils.sheet_to_json(wb.Sheets[usr],{defval:""}).forEach(u=>{const n=u["Nome do usuário"],m=u["Email"];if(n&&m)em[nzk(n)]=String(m).toLowerCase()});
+    await loadDir();const byE={},byN={};dir.forEach(u=>{if(u.email)byE[u.email.toLowerCase()]=u.id;byN[nzk(u.name)]=u.id});
+    const achados=new Set(),faltam=new Set();
+    const umap=n=>{const k=nzk(n);if(!k)return"";const e=em[k],id=(e&&byE[e])||byN[k]||(e&&byE[e.split("@")[0]+"@"]);if(id)achados.add(n);else faltam.add(n);return id||""};
+    const L=rows.map(r=>plTask(r,umap));
+    if(db.collection("tarefas").where)await loadArq();
+    const ja=new Set(tasks.map(t=>t.id)),rep=L.filter(x=>ja.has(x.id)).length,atuais=tasks.filter(t=>!/^pl_/.test(t.id));
+    const cnt={};L.forEach(x=>cnt[x.t.s]=(cnt[x.t.s]||0)+1);
+    impL={L,atuais};
+    isum(`<p><b>${L.length} tarefa${L.length==1?"":"s"}</b> encontradas na aba “${esc(sn)}”:</p><ul>${COLS.map(c=>cnt[c.id]?`<li>${c.nome}: ${cnt[c.id]}</li>`:"").join("")}</ul>
+      <p class="tk-hint">Preenchidos quando a planilha traz o dado: código RDU (${L.filter(x=>x.t.c).length}), OS (${L.filter(x=>x.t.os).length}), endereço (${L.filter(x=>x.t.end).length}), fiscal (${L.filter(x=>x.t.f).length}), prazo (${L.filter(x=>x.t.d).length}). Notas, lista de verificação e datas do Planner vão para Observações.</p>
+      <p class="tk-hint">Pessoas do Planner que já usam o app viram integrantes: ${achados.size?esc([...achados].join(", ")):"nenhuma"}.${faltam.size?` Ainda sem acesso ao app (ficam só em Responsável e Observações): ${esc([...faltam].slice(0,12).join(", "))}${faltam.size>12?"…":""}.`:""}</p>
+      ${rep?`<p class="tk-hint"><b>${rep}</b> já tinham sido importadas antes e serão substituídas pelos dados da planilha.</p>`:""}`);
+    $("idelw").hidden=!atuais.length;$("idelt").textContent=`Apagar as ${atuais.length} tarefa${atuais.length==1?"":"s"} que existem hoje no app (e os comentários delas) antes de importar`;
+    $("igo").disabled=false;$("igo").textContent=`Importar ${L.length} tarefa${L.length==1?"":"s"}`;
+  }catch(er){console.error(er);isum("Não consegui ler a planilha. Confira se é um arquivo .xlsx exportado do Planner.")}};
+$("igo").onclick=async()=>{if(!impL||!canW)return;const{L,atuais}=impL,del=!$("idelw").hidden&&$("idel").checked;$("igo").disabled=true;$("icancel").disabled=true;
+  const prog=t=>isum(`<p>${t}</p>`);let feitos=0;
+  try{
+    if(del){prog("Apagando as tarefas atuais…");for(const t of atuais){await db.doc("tarefas/"+t.id).delete();for(const c of cmOf(t.id))await db.doc("comentarios/"+c.id).delete()}}
+    if(db.batch){for(let i=0;i<L.length;i+=400){const b=db.batch();L.slice(i,i+400).forEach(x=>b.set("tarefas/"+x.id,x.t));await b.commit();feitos=Math.min(L.length,i+400);prog(`Gravando… ${feitos} de ${L.length}`)}}
+    else{for(const x of L){await db.doc("tarefas/"+x.id).set(x.t);if(++feitos%50==0)prog(`Gravando… ${feitos} de ${L.length}`)}}
+    impL=null;$("idlg").close();msg(`${L.length} tarefas importadas do Planner.`+(del?` ${atuais.length} tarefa${atuais.length==1?"":"s"} antiga${atuais.length==1?"":"s"} apagada${atuais.length==1?"":"s"}.`:""));
+  }catch(er){console.error(er);prog(`A importação parou depois de ${feitos} tarefa${feitos==1?"":"s"}: ${esc(er&&er.message||"erro de conexão")}. Pode escolher a planilha de novo e importar outra vez: as já gravadas são substituídas, não duplicam.`)}
+  $("igo").disabled=false;$("icancel").disabled=false};
 const mst=t=>{$("mst").textContent=t};
 $("mailcfg").onclick=async()=>{mst("");const c=(mail&&await mail.config().catch(()=>null))||{};$("ms").value=c.service||"";$("mt").value=c.template||"";$("mk").value=c.key||"";$("mf").value=c.from||"";
   mst(c.service?"Configurado. Os avisos estão sendo enviados.":"Ainda não configurado: os avisos não são enviados.");$("mdlg").showModal()};
@@ -237,12 +305,13 @@ $("mtest").onclick=async()=>{const b=$("mtest");b.disabled=true;mst("Salvando…
     mst("Enviando teste para "+eu+"…");try{await mail.send({to:[eu],subject:"[Tarefa] Teste do aviso por e-mail",text:"Se você recebeu esta mensagem, os avisos das tarefas estão funcionando.",html:"<p>Se você recebeu esta mensagem, os avisos das tarefas estão funcionando.</p>"});mst("Teste enviado para "+eu+". Confira a caixa de entrada (e o spam).")}
     catch(e){mst("O EmailJS recusou o envio: "+(e&&e.message||"erro desconhecido")+". Confira os códigos e o modelo (template).")}}
   b.disabled=false};
-$("busca").addEventListener("input",e=>{busca=e.target.value.trim();render()});
+$("busca").addEventListener("input",e=>{busca=e.target.value.trim();if(busca)loadArq();render()});
 root.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.tab){tab=b.dataset.tab;render()}
+  if(b.dataset.mais){arqMax+=100;render();return}
+  if(b.dataset.tab){tab=b.dataset.tab;if(tab==="arquivo")loadArq();render()}
   else if(b.dataset.mv){const t=tasks.find(x=>x.id===b.dataset.mv);if(!t||!canW)return;const de=t.s,para=b.dataset.to;b.disabled=true;
-    write(()=>db.doc("tarefas/"+t.id).update({s:para})).then(ok=>{if(ok){write(()=>addSys(t.id,`Status alterado: ${NOME[de]} → ${NOME[para]}`));bell(membersOf(t),{...t,s:para},`${nomeU(me)} mudou o status: ${NOME[de]} → ${NOME[para]}`);if(para==="arquivo")notify({...t,s:para},membersOf(t),"mandou a tarefa para Arquivo.",[`Status: ${NOME[de]} → ${NOME[para]}`])}})}
+    write(()=>db.doc("tarefas/"+t.id).update({s:para})).then(ok=>{if(ok){arqLocal({...t,s:para});write(()=>addSys(t.id,`Status alterado: ${NOME[de]} → ${NOME[para]}`));bell(membersOf(t),{...t,s:para},`${nomeU(me)} mudou o status: ${NOME[de]} → ${NOME[para]}`);if(para==="arquivo")notify({...t,s:para},membersOf(t),"mandou a tarefa para Arquivo.",[`Status: ${NOME[de]} → ${NOME[para]}`])}})}
   else if(b.dataset.ed)abrir(b.dataset.ed);
 });
 
@@ -276,6 +345,7 @@ function buildXlsx(){
   return zipFiles(files);
 }
 $("xls").onclick=async()=>{
+  if(db&&db.collection("tarefas").where){msg("Carregando o arquivo…");await loadArq()}
   if(!tasks.length){msg("Não há tarefas para exportar.");return}
   msg("Gerando planilha…");await resolveNames();
   try{

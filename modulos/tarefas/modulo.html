@@ -6,6 +6,7 @@
   <button class="tk-btn tk-ghost" id="tk-mailcfg" type="button" hidden>Aviso por e-mail</button>
   <button class="tk-btn tk-ghost" id="tk-atr" type="button" hidden>Avisar atrasadas</button>
   <button class="tk-btn tk-ghost tk-bellb" id="tk-bell" type="button" aria-label="Notificações" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z" fill="currentColor"/></svg><span class="tk-bn" id="tk-belln" hidden></span></button>
+  <button class="tk-btn tk-ghost" id="tk-imp" type="button" hidden>Importar planilha</button>
   <button class="tk-btn tk-ghost" id="tk-xls" type="button">Exportar Excel</button>
   <button class="tk-btn" id="tk-nova" type="button">Nova tarefa</button>
 </header>
@@ -37,7 +38,7 @@
         <select id="tk-p"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
     </div>
     <label for="tk-v">Valor (R$)</label><input id="tk-v" maxlength="30">
-    <label for="tk-o">Observações</label><textarea id="tk-o" rows="4" maxlength="800"></textarea>
+    <label for="tk-o">Observações</label><textarea id="tk-o" rows="4" maxlength="2000"></textarea>
     <div id="tk-memw" hidden>
       <label for="tk-memq">Integrantes</label>
       <ul class="tk-mem" id="tk-mem"></ul>
@@ -65,6 +66,14 @@
   <div class="tk-dh"><h2 id="tk-ndh">Notificações</h2><button type="button" class="tk-x" id="tk-nclose" aria-label="Fechar">×</button></div>
   <div class="tk-foot" style="justify-content:flex-start;margin:4px 0 8px"><button type="button" class="tk-btn tk-ghost" id="tk-nall">Marcar todas como lidas</button></div>
   <ul class="tk-nlist" id="tk-nlist"></ul>
+</dialog>
+<dialog id="tk-idlg" aria-labelledby="tk-idh">
+  <div class="tk-dh"><h2 id="tk-idh">Importar tarefas do Planner</h2><button type="button" class="tk-x" id="tk-iclose" aria-label="Fechar">×</button></div>
+  <p class="tk-hint">Escolha a planilha exportada do Microsoft Planner (.xlsx). Nada é gravado antes de você confirmar.</p>
+  <label class="tk-btn tk-ghost tk-pick" style="margin-top:10px">Escolher planilha<input type="file" id="tk-ifile" accept=".xlsx,.xls" class="tk-hidefile"></label>
+  <div id="tk-isum" role="status" style="margin-top:12px"></div>
+  <label class="tk-chk" id="tk-idelw" hidden><input type="checkbox" id="tk-idel" checked> <span id="tk-idelt"></span></label>
+  <div class="tk-foot"><button type="button" class="tk-btn tk-ghost" id="tk-icancel">Cancelar</button><button type="button" class="tk-btn" id="tk-igo" disabled>Importar</button></div>
 </dialog>
 <dialog id="tk-mdlg" aria-labelledby="tk-mdh">
   <form id="tk-mfrm" method="dialog">

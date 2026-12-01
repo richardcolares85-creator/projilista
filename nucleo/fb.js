@@ -17,8 +17,9 @@ const snapQ=s=>{const docs=s.docs.map(snapDoc);return{docs,size:docs.length,empt
 const docRef=p=>{const r=fs.doc(p);return{id:r.id,path:p,get:async()=>snapDoc(await wrap(r.get())),set:d=>wrap(r.set(enc(d))),update:d=>nested(d)?wrap(r.get().then(x=>r.set(enc(Object.assign({},dec(x.data()||{}),d))))):wrap(r.update(d)),delete:()=>wrap(r.delete()),
   onSnapshot:(n,e)=>r.onSnapshot(s=>n(snapDoc(s)),er=>e&&e(code(er))),collection:c=>col(p+"/"+c)}};
 const col=c=>{const r=fs.collection(c);return{path:c,doc:id=>docRef(c+"/"+(id||r.doc().id)),add:async d=>{const x=docRef(c+"/"+r.doc().id);await x.set(d);return x},
-  get:async()=>snapQ(await wrap(r.get())),onSnapshot:(n,e)=>r.onSnapshot(s=>n(snapQ(s)),er=>e&&e(code(er)))}};
-const DB={doc:docRef,collection:col};
+  get:async()=>snapQ(await wrap(r.get())),onSnapshot:(n,e)=>r.onSnapshot(s=>n(snapQ(s)),er=>e&&e(code(er))),
+  where:(f,op,v)=>{const q=r.where(f,op,v);return{get:async()=>snapQ(await wrap(q.get())),onSnapshot:(n,e)=>q.onSnapshot(s=>n(snapQ(s)),er=>e&&e(code(er)))}}}};
+const DB={doc:docRef,collection:col,batch:()=>{const b=fs.batch();return{set:(p,d)=>{b.set(fs.doc(p),enc(d))},delete:p=>{b.delete(fs.doc(p))},commit:()=>wrap(b.commit())}}};
 
 /* perfis: nome que aparece nos comentários */
 const names={},emails={};let perfisOk,perfisP=new Promise(r=>perfisOk=r);
