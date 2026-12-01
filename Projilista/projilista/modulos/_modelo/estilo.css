@@ -1,0 +1,6 @@
+/* Prefixe tudo com o id do módulo para não interferir nos outros itens */
+#mod-modelo{max-width:720px;margin:0 auto;padding:16px}
+#mod-modelo .md-head{display:flex;align-items:center;gap:14px;padding:12px 0 16px;border-bottom:1px solid var(--bd)}
+#mod-modelo .md-head h1{margin:0;font-size:1.3rem}
+#mod-modelo .md-back{color:inherit;font-weight:700;text-decoration:none}
+#mod-modelo .md-main{padding:16px 0}

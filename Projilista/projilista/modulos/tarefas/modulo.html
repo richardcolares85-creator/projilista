@@ -1,0 +1,84 @@
+<section id="mod-tarefas" hidden>
+<header class="tk-head">
+  <button class="tk-btn tk-ghost tk-back" type="button" data-go="" aria-label="Voltar ao início">← Início</button>
+  <div class="amb-logo amb-sm" role="img" aria-label="Âmbar Energia"><span class="amb-a">Âmbar</span><span class="amb-e">ENERGIA</span></div>
+  <h1>Minhas tarefas</h1>
+  <button class="tk-btn tk-ghost" id="tk-mailcfg" type="button" hidden>Aviso por e-mail</button>
+  <button class="tk-btn tk-ghost" id="tk-atr" type="button" hidden>Avisar atrasadas</button>
+  <button class="tk-btn tk-ghost tk-bellb" id="tk-bell" type="button" aria-label="Notificações" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z" fill="currentColor"/></svg><span class="tk-bn" id="tk-belln" hidden></span></button>
+  <button class="tk-btn tk-ghost" id="tk-xls" type="button">Exportar Excel</button>
+  <button class="tk-btn" id="tk-nova" type="button">Nova tarefa</button>
+</header>
+<div class="tk-bar">
+  <input id="tk-busca" type="search" placeholder="Buscar por código, título, responsável ou fiscal" aria-label="Buscar tarefas">
+  <span id="tk-conn" class="tk-conn" data-st="wait">Conectando…</span>
+  <span id="tk-msg" class="tk-msg" role="status"></span>
+</div>
+<div class="tk-mig" id="tk-mig" hidden><span id="tk-migt"></span><button class="tk-btn" type="button" id="tk-migb">Enviar para a base compartilhada</button></div>
+<div class="tk-tabs" id="tk-tabs" role="tablist"></div>
+<div class="tk-board" id="tk-board"></div>
+
+<dialog id="tk-dlg">
+  <form id="tk-frm" method="dialog">
+    <div class="tk-dh"><h2 id="tk-dtitle">Nova tarefa</h2><button type="button" class="tk-x" id="tk-close" aria-label="Fechar">×</button></div>
+    <div class="tk-row" style="margin-top:8px"><label class="tk-btn tk-ghost tk-pick">Escolher imagem<input type="file" id="tk-arq" accept="image/*" class="tk-hidefile"></label><label class="tk-btn tk-ghost tk-pick">Tirar foto<input type="file" id="tk-arq-cam" accept="image/*" capture="environment" class="tk-hidefile"></label></div>
+    <div id="tk-dstatus" role="status" style="font-size:.85rem;color:var(--muted);margin-top:6px" hidden></div>
+    <label for="tk-s">Status</label><select id="tk-s"></select>
+    <label for="tk-c">Nº / código</label><input id="tk-c" maxlength="40">
+    <label for="tk-t">Título</label><input id="tk-t" required maxlength="300">
+    <label for="tk-os">OS</label><input id="tk-os" maxlength="40">
+    <div class="tk-row"><div style="flex:2"><label for="tk-end">Endereço</label><input id="tk-end" maxlength="200"></div><div><label for="tk-bai">Bairro</label><input id="tk-bai" maxlength="80"></div></div>
+    <label for="tk-loc">Localização (link do mapa ou latitude, longitude)</label>
+    <div class="tk-row"><div style="flex:3"><input id="tk-loc" maxlength="300" inputmode="url"></div><div style="flex:0 0 auto"><a class="tk-btn tk-ghost tk-maplink" id="tk-locgo" href="#" target="_blank" rel="noopener" hidden>Abrir no mapa</a></div></div>
+    <div class="tk-row"><div><label for="tk-r">Responsável</label><input id="tk-r" maxlength="60"></div><div><label for="tk-f">Fiscal</label><input id="tk-f" maxlength="60"></div></div>
+    <div class="tk-row">
+      <div><label for="tk-d">Prazo</label><input id="tk-d" type="date"></div>
+      <div><label for="tk-p">Prioridade</label>
+        <select id="tk-p"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+    </div>
+    <label for="tk-v">Valor (R$)</label><input id="tk-v" maxlength="30">
+    <label for="tk-o">Observações</label><textarea id="tk-o" rows="4" maxlength="800"></textarea>
+    <div id="tk-memw" hidden>
+      <label for="tk-memq">Integrantes</label>
+      <ul class="tk-mem" id="tk-mem"></ul>
+      <div class="tk-memadd"><input id="tk-memq" autocomplete="off" placeholder="Digite @ e o nome para chamar alguém" aria-describedby="tk-memh" aria-autocomplete="list" aria-controls="tk-memsug"><div class="tk-sug" id="tk-memsug" role="listbox" aria-label="Pessoas" hidden></div></div>
+      <p class="tk-hint" id="tk-memh">Quem está na tarefa recebe um e-mail a cada alteração salva. O criador sempre fica na tarefa.</p>
+    </div>
+    <div class="tk-foot">
+      <button type="button" class="tk-btn tk-ghost" id="tk-del" hidden>Excluir</button>
+      <button type="button" class="tk-btn tk-ghost" id="tk-cancel">Cancelar</button>
+      <button class="tk-btn" id="tk-save" value="ok">Salvar</button>
+    </div>
+
+    <section class="tk-cm" aria-labelledby="tk-cmh">
+      <h3 id="tk-cmh">Comentários <span id="tk-cmn"></span></h3>
+      <div id="tk-cmnew">
+        <label for="tk-cmt">Novo comentário <span id="tk-quem"></span></label><textarea id="tk-cmt" rows="3" maxlength="1000" placeholder="Escreva um comentário (use @ para chamar alguém)" aria-autocomplete="list" aria-controls="tk-cmsug"></textarea><div class="tk-sug" id="tk-cmsug" role="listbox" aria-label="Pessoas" hidden></div>
+        <div class="tk-foot" style="margin-top:8px"><button type="button" class="tk-btn" id="tk-cmadd">Publicar comentário</button></div>
+      </div>
+      <p class="tk-empty" id="tk-cmoff" hidden>Salve a tarefa para poder comentar.</p>
+      <ol class="tk-hist" id="tk-hist"></ol>
+    </section>
+  </form>
+</dialog>
+<dialog id="tk-ndlg" aria-labelledby="tk-ndh">
+  <div class="tk-dh"><h2 id="tk-ndh">Notificações</h2><button type="button" class="tk-x" id="tk-nclose" aria-label="Fechar">×</button></div>
+  <div class="tk-foot" style="justify-content:flex-start;margin:4px 0 8px"><button type="button" class="tk-btn tk-ghost" id="tk-nall">Marcar todas como lidas</button></div>
+  <ul class="tk-nlist" id="tk-nlist"></ul>
+</dialog>
+<dialog id="tk-mdlg" aria-labelledby="tk-mdh">
+  <form id="tk-mfrm" method="dialog">
+    <div class="tk-dh"><h2 id="tk-mdh">Aviso por e-mail (EmailJS)</h2><button type="button" class="tk-x" id="tk-mclose" aria-label="Fechar">×</button></div>
+    <p class="tk-hint">Copie os três códigos do painel do EmailJS. Eles valem para todos que usam o app.</p>
+    <label for="tk-ms">Service ID</label><input id="tk-ms" autocomplete="off" maxlength="80" placeholder="service_xxxxxxx">
+    <label for="tk-mt">Template ID</label><input id="tk-mt" autocomplete="off" maxlength="80" placeholder="template_xxxxxxx">
+    <label for="tk-mk">Public Key</label><input id="tk-mk" autocomplete="off" maxlength="120" placeholder="Account → General → Public Key">
+    <label for="tk-mf">Nome do remetente</label><input id="tk-mf" autocomplete="off" maxlength="80" placeholder="Tarefas Âmbar">
+    <p class="tk-hint" id="tk-mst" role="status"></p>
+    <div class="tk-foot">
+      <button type="button" class="tk-btn tk-ghost" id="tk-mtest">Salvar e enviar teste para mim</button>
+      <button class="tk-btn" id="tk-msave" value="ok">Salvar</button>
+    </div>
+  </form>
+</dialog>
+</section>

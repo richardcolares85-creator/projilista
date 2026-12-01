@@ -1,0 +1,9 @@
+Para ativar este item, acrescente em modulos.json, dentro de "modulos":
+
+  {"id": "modelo", "pasta": "modulos/_modelo", "container": "mod-modelo", "titulo": "Novo item",
+   "rotas": ["modelo"],
+   "cartoes": [{"rota": "modelo", "titulo": "Novo item", "texto": "Descrição curta.", "cor": "#5bbccb",
+                "icone": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/></svg>"}]}
+
+Regras: o "container" é o id do elemento principal de modulo.html; cada rota é o que vem
+depois do # no endereço (projilista.netlify.app/#modelo) e não pode repetir rota de outro item.

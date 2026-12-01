@@ -1,0 +1,65 @@
+<div id="mod-postes" hidden>
+<div id="home" hidden>
+<div class="pb-brand"><div class="amb-logo amb-sm" role="img" aria-label="Âmbar Energia"><span class="amb-a">Âmbar</span><span class="amb-e">ENERGIA</span></div><span class="pb-t">Projetos e Obras</span></div>
+<div class="r1" style="padding:12px 0 4px"><button class="btn ic" data-a="apphome" aria-label="Voltar à página inicial" title="Página inicial">←</button><strong style="font-size:18px">Projeto de postes</strong><button class="btn" data-a="proj">Meus projetos</button><button class="btn" data-a="adm">Admin</button></div>
+<p class="mu">Preencha os dados do projeto e escolha o que lançar.</p>
+<div class="info" id="info">
+<div><label for="f-rdu">RDU</label><input id="f-rdu" data-f="rdu" maxlength="40" autocomplete="off"></div>
+<div><label for="f-tecnico">Técnico</label><input id="f-tecnico" data-f="tecnico" maxlength="40" autocomplete="off"></div>
+<div><label for="f-sm">SM</label><input id="f-sm" data-f="sm" maxlength="40" autocomplete="off"></div>
+<div><label for="f-equipe">EQUIPE</label><input id="f-equipe" data-f="equipe" maxlength="40" autocomplete="off"></div>
+<div><label for="f-data">DATA</label><input id="f-data" data-f="data" type="date"></div>
+</div>
+<details class="grp" id="g-proj"><summary><span class="gt">PROJETO</span><span class="gs">Rede existente: postes, cabos e ramais</span></summary><div class="gb"><p class="mu">Cadastre o que já existe no local. Não gera material e aparece como referência nos menus da obra.</p>
+<button class="big ex" data-a="goex"><span>POSTES EXISTENTES</span><small>Estruturas já instaladas · não gera material</small><small id="he"></small></button>
+<button class="big ex" data-a="gcex"><span>CABOS EXISTENTES</span><small>Condutores da rede atual · não gera material</small><small id="hce"></small></button>
+<button class="big ex rmb" data-a="goram"><span>RAMAIS</span><small>Ramais monofásicos, bifásicos e trifásicos por poste</small><small id="hra"></small></button>
+</div></details>
+<details class="grp" id="g-obra" open><summary><span class="gt">OBRA E FISCALIZAÇÃO</span><span class="gs">Materiais e cabos a instalar e a retirar</span></summary><div class="gb"><p class="mu">Só o que for lançado aqui gera lista de material.</p>
+<button class="big inst" data-a="goinst"><span>MATERIAIS INSTALAR</span><small>Estruturas e materiais a instalar · até 40 postes</small><small id="hi"></small></button>
+<button class="big ret" data-a="goret"><span>MATERIAIS RETIRAR</span><small>Materiais retirados · mesmos postes</small><small id="hr"></small></button>
+<button class="big inst" data-a="gcinst"><span>CABOS A INSTALAR</span><small>Fotos e lista de cabos</small><small id="hci"></small></button>
+<button class="big ret" data-a="gcret"><span>CABOS A RETIRAR</span><small>Fotos e lista de cabos</small><small id="hcr"></small></button>
+</div></details>
+<h2>Exportar</h2>
+<p class="mu">Formato do arquivo:</p>
+<div class="row" id="pf"></div>
+<p class="mu">Como organizar os materiais:</p>
+<div class="row" id="pm"></div>
+<div class="row"><button class="btn pri" data-a="pdf">Exportar</button></div>
+<p class="mu">A exportação gera um único arquivo ZIP com o PDF e/ou Excel, os pontos dos postes (KML), as fotos com a localização gravada e os dados do projeto.</p>
+<div class="row" style="margin-top:8px"><button class="btn" data-a="save">Salvar projeto</button><button class="btn" data-a="pimp">Importar projeto</button><span class="mu st" role="status" style="align-self:center">Sem alterações salvas</span></div>
+<p class="mu" id="imm" role="status"></p>
+<input type="file" id="f-imp" accept=".zip,application/zip" hidden>
+</div>
+<div id="edit" hidden>
+<div id="top">
+<div class="r1"><button class="btn ic" data-a="home" aria-label="Voltar ao início" title="Voltar ao início">←</button><button class="tb" id="tb-ex" data-a="tex">EXISTENTE</button><button class="tb" id="tb-inst" data-a="tinst">A INSTALAR</button><button class="tb" id="tb-ret" data-a="tret">A RETIRAR</button><button class="btn pri" data-a="save">Salvar</button></div>
+<div class="mu" style="margin:4px 0 0"><span id="vl"></span> · <span class="st" role="status">Sem alterações salvas</span><span id="cwrap"> · <span id="cnt"></span> postes</span></div>
+<div class="row" id="nav"></div>
+</div>
+<div class="hd" id="head"></div>
+<div id="geo"></div>
+<div id="fotos"></div>
+<div id="mapa"></div>
+<svg id="s" viewBox="0 0 360 510" role="img" aria-label="Poste com as estruturas escolhidas"></svg>
+<div id="acc"></div>
+<h2 id="bh">Lista de materiais</h2>
+<div class="row" id="scp"></div>
+<div id="bom"></div>
+<div class="row"><button class="btn" data-a="copy">Copiar lista</button><button class="btn" data-a="home">Voltar ao início</button></div>
+</div>
+<div id="adm" hidden></div>
+<div id="projs" hidden></div>
+<div id="ram" hidden></div>
+<input type="file" id="fin-cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fin-gal" accept="image/*" multiple hidden>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Visualizar foto" hidden>
+<img id="lb-img" alt="">
+<div class="cap" id="lb-cap"></div>
+<div class="mu" id="lb-geo"></div>
+<div class="mu" id="lb-msg" role="status"></div>
+<div class="row"><button class="btn" id="lb-prev" data-a="fprev" aria-label="Foto anterior">‹</button><button class="btn" data-a="fsave">Salvar foto</button><button class="btn" data-a="fdel">Excluir</button><button class="btn" id="lb-next" data-a="fnext" aria-label="Próxima foto">›</button></div>
+<div class="row"><button class="btn" id="lb-close" data-a="fclose" style="min-width:140px">Fechar</button></div>
+</div>
+</div>

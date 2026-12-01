@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projilista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nucleo/base.css">
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
+</head><body class="fb-out">
+<div id="fb-login">
+<svg class="fb-tri" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="-5,0 30,0 12,30" fill="#e07a2e"/><polygon points="70,100 88,62 106,100" fill="#2b2e3b"/><polygon points="78,0 100,0 89,22" fill="#5bbccb"/><polygon points="0,100 14,72 28,100" fill="#5bbccb"/><polygon points="60,8 76,8 68,24" fill="none" stroke="#2b2e3b" stroke-width=".4"/></svg>
+<form class="fb-card" id="fb-form" novalidate>
+<div class="amb-logo amb-lg" role="img" aria-label="Âmbar Energia"><span class="amb-a">Âmbar</span><span class="amb-e">ENERGIA</span></div>
+<h1>Entrar</h1><p>Use o e-mail e a senha cadastrados pelo administrador.</p>
+<label for="fb-email">E-mail</label><input id="fb-email" type="email" autocomplete="username" inputmode="email">
+<label for="fb-pass">Senha</label><input id="fb-pass" type="password" autocomplete="current-password">
+<button class="fb-b pri" id="fb-go" type="submit">Entrar</button>
+<button type="button" id="fb-reset">Esqueci minha senha</button>
+<div id="fb-msg" role="status"></div>
+</form></div>
+
+<section id="launch">
+<header class="ln-hero">
+  <svg class="ln-tri" viewBox="0 0 100 60" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <polygon points="44,-2 96,-2 70,36" fill="var(--a-or)"/>
+    <polygon points="30,62 50,24 70,62" fill="var(--a-cy)"/>
+    <polygon points="66,62 86,22 106,62" fill="var(--a-nv)"/>
+    <polygon points="18,8 40,8 29,30" fill="none" stroke="var(--a-or)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+    <polygon points="48,52 64,20 80,52" fill="none" stroke="var(--a-nv)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    <polygon points="78,4 98,4 88,22" fill="var(--a-cy)"/>
+    <polygon points="84,62 96,36 108,62" fill="none" stroke="var(--a-cy)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    <polygon points="42,46 44.5,41 47,46" fill="var(--a-or)"/>
+    <polygon points="56,10 59,10 57.5,13" fill="var(--a-cy)"/>
+    <polygon points="90,44 93,44 91.5,47" fill="var(--a-or)"/>
+  </svg>
+  <div class="ln-in">
+    <div class="amb-logo amb-lg" role="img" aria-label="Âmbar Energia"><span class="amb-a">Âmbar</span><span class="amb-e">ENERGIA</span></div>
+    <span class="ln-date" id="ln-hoje">Hoje</span>
+    <h1 id="ln-saud">Bom dia</h1>
+    <p>Escolha por onde começar.</p>
+  </div>
+  <div class="ln-stripe"><i></i><i></i><i></i></div>
+</header>
+<div class="ln-main">
+<div class="fb-user"><span>Conectado como <b id="fb-uname"></b></span><span class="fb-mail" id="fb-umail"></span><span class="fb-sp"></span><button class="fb-b" type="button" id="fb-ren">Mudar meu nome</button><button class="fb-b" type="button" id="fb-out">Sair</button>
+<form id="fb-edit" hidden><input id="fb-nome" maxlength="60" aria-label="Seu nome nos comentários"><button class="fb-b pri" type="submit">Salvar nome</button><button class="fb-b" type="button" id="fb-cancel">Cancelar</button></form></div>
+  <nav class="ln-grid" id="ln-grid" aria-label="Menu principal"></nav>
+</div>
+</section>
+
+<div id="pl-wait" hidden>Carregando…</div>
+<div id="pl-mods"></div>
+<script src="nucleo/fb.js"></script>
+<script src="nucleo/carregador.js"></script>
+<script type="module" src="nucleo/ai.js"></script>
+</body></html>

@@ -1,0 +1,61 @@
+<section id="mod-queda" hidden>
+<header class="band qd-head"><div class="wrap">
+ <div class="qd-top"><button type="button" class="qd-back" data-go="" aria-label="Voltar ao início">← Início</button><div class="amb-logo amb-sm" role="img" aria-label="Âmbar Energia"><span class="amb-a">Âmbar</span><span class="amb-e">ENERGIA</span></div></div>
+ <span class="tab">Rede secundária · queda de tensão</span>
+ <h1>Cálculo de queda de tensão em rede de baixa tensão</h1>
+ <div class="meta">
+  <label class="wide">Nome<input id="mNome" placeholder="Ex.: Loteamento Jardim Primavera"></label>
+  <label class="wide">Instalação<input id="mInst" placeholder="Ex.: UC 123456 / Rua A, trecho 1"></label>
+  <label>Tensão (V)<input id="mV" type="number" inputmode="decimal" min="1"></label>
+  <label>Sistema<select id="mSis"><option value="3f">Trifásico (V fase-fase)</option><option value="1f">Monofásico (F-N)</option></select></label>
+  <label>Fator de potência<input id="mFp" type="number" inputmode="decimal" min="0.1" max="1" step="0.01"></label>
+  <label>Limite de queda (%)<input id="mLim" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
+ </div>
+ <div class="sum" id="sum"></div>
+</div></header>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+ <div class="tools">
+  <div class="seg" role="group" aria-label="Modo">
+   <button data-m="sel" aria-pressed="true">Selecionar / mover</button>
+   <button data-m="add" aria-pressed="false">+ Poste</button>
+   <button data-m="link" aria-pressed="false">Ligar postes</button>
+   <button data-m="trafo" aria-pressed="false">Posicionar trafo</button>
+  </div>
+  <button id="bImp" class="pri">Importar de Postes e Cabos</button>
+  <button id="bBest">Melhor posição do trafo</button>
+  <button id="bUndo">Desfazer</button>
+  <button id="bZo" aria-label="Diminuir zoom">−</button><button id="bZi" aria-label="Aumentar zoom">+</button>
+  <button id="bFit">Ajustar vista</button>
+  <button class="bPdf">Exportar PDF</button>
+ </div>
+ <div class="card qd-imp" id="qImp" hidden></div>
+ <p class="hint" id="hint"></p>
+ <div class="fig"><svg id="net" aria-label="Diagrama da rede"></svg></div>
+ <div class="leg" aria-label="Legenda dos tipos de cabo">
+  <span><svg viewBox="0 0 36 10"><line x1="2" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="3"/></svg>Multiplex / isolado</span>
+  <span><svg viewBox="0 0 36 10"><line x1="2" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 4"/></svg>Nu</span>
+  <span><svg viewBox="0 0 36 10"><line x1="2" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="2.5" stroke-dasharray="9 3 2 3"/></svg>Space cable</span>
+  <span><svg viewBox="0 0 36 10"><line x1="2" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="6"/><line x1="2" y1="5" x2="34" y2="5" stroke="var(--bg)" stroke-width="2.4"/></svg>Concêntrico</span>
+  <span>Cor: ciano dentro do limite, âmbar perto, vermelho acima</span>
+ </div>
+
+ <div class="grid2" style="margin-top:22px">
+  <section><h2>Propriedades</h2><div class="card" id="props"></div></section>
+  <section><h2>Postes</h2><div class="scroll"><table class="stack" id="tP"></table></div></section>
+ </div>
+ <section style="margin-top:22px"><h2>Vãos</h2><div class="scroll"><table class="stack" id="tS"></table></div></section>
+ <div class="end"><button class="bPdf pri">Exportar cálculo em PDF</button><span class="mute">Memorial com dados do projeto, resumo, diagrama da rede e tabelas de postes, vãos e cabos.</span></div>
+
+ <details><summary>Biblioteca de cabos (R e X por km)</summary>
+  <div class="scroll" style="margin-top:8px"><table class="cab" id="tC"></table></div>
+  <div class="acts"><button id="bCab">Adicionar cabo</button></div>
+ </details>
+ <details><summary>Dados do projeto</summary>
+  <p class="mute" style="margin:8px 0">Copie os dados para guardar o projeto, ou cole dados salvos e carregue.</p>
+  <textarea id="json" spellcheck="false"></textarea>
+  <div class="acts"><button id="bCopy">Copiar dados</button><button id="bLoad">Carregar dados colados</button><button id="bEx">Carregar exemplo</button><button id="bNew" class="dang">Novo projeto em branco</button></div>
+ </details>
+ <p class="note">Cálculo por trecho: ΔV = k·I·L·(R·cosφ + X·senφ); cabos em paralelo no mesmo trecho entram pela impedância equivalente, com k = √3 no trifásico e 2 no monofásico, e carga a jusante de cada vão concentrada nos postes, sem fator de diversidade. Os valores de R e X da biblioteca são típicos (alumínio isolado a 90 °C, alumínio nu a 75 °C, cobre a 70 °C; a reatância do cabo nu depende do espaçamento entre fases): confira no catálogo do fabricante ou na norma da concessionária. Na importação, cada condutor de fase do catálogo de cabos é associado ao cabo da biblioteca de mesmo tipo e seção mais próxima: confira no painel de cada vão. Os dados deste cálculo ficam salvos neste aparelho.</p>
+</div></div>
+</section>

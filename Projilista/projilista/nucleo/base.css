@@ -1,0 +1,84 @@
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f0;--card:#fff;--tx:#1f2a33;--mu:#66707a;--bd:#d5d3c8;--pole:#dcdad0;--ins:#8a8f94;--mt:#d9622b;--bt:#17908a;--tr:#7a5bc7;--po:#a9741a;--wood:#a07850;--fib:#5f9378;--ac:#1d5fa8;--mat:#c2185b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a20;--card:#1d252d;--tx:#e8ebee;--mu:#9aa5af;--bd:#34404a;--pole:#3a444c;--ins:#a3aab0;--mt:#f0875a;--bt:#3cc2ba;--tr:#b7a1f2;--po:#e0a94a;--wood:#8a6a48;--fib:#6aa88a;--ac:#6fb0ef;--mat:#f06292;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a20;--card:#1d252d;--tx:#e8ebee;--mu:#9aa5af;--bd:#34404a;--pole:#3a444c;--ins:#a3aab0;--mt:#f0875a;--bt:#3cc2ba;--tr:#b7a1f2;--po:#e0a94a;--wood:#8a6a48;--fib:#6aa88a;--ac:#6fb0ef;--mat:#f06292;color-scheme:dark}
+html{background:var(--bg);scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+#mod-postes{margin:0 auto;max-width:520px;padding:0 14px 40px}
+:root{--bg:#eef0f3;--card:#fff;--tx:#2b2e3b;--mu:#5f6372;--bd:#d6d9e0;--ac:#2b2e3b;--bt:#1f8a9c;--mt:#d9661f;--pr:#c0392b;--bl:#4a5a6a;--eq:#2e7d32}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1e27;--card:#262934;--tx:#eceef3;--mu:#a0a4b2;--bd:#3a3e4c;--ac:#5bbccb;--bt:#5bbccb;--mt:#f08a45;--pr:#ef7a6a;--bl:#a9b6c3;--eq:#6cc070}}
+:root[data-theme="dark"]{--bg:#1c1e27;--card:#262934;--tx:#eceef3;--mu:#a0a4b2;--bd:#3a3e4c;--ac:#5bbccb;--bt:#5bbccb;--mt:#f08a45;--pr:#ef7a6a;--bl:#a9b6c3;--eq:#6cc070}
+body{font-family:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.pb-brand{display:flex;align-items:center;gap:12px;margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 12px;background:#e6e7ec;border-bottom:6px solid transparent;border-image:linear-gradient(90deg,#2b2e3b 0 33.3%,#e07a2e 33.3% 66.6%,#5bbccb 66.6%) 1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pb-brand{background:#23252f}}
+:root[data-theme="dark"] .pb-brand{background:#23252f}
+.pb-brand span.pb-t{color:var(--mu);font-size:14px;font-weight:600;padding-left:12px;border-left:2px solid var(--bd)}
+/* VOICE: corporativo e direto, ferramenta interna da Âmbar Energia
+   IDEA: a parede de triângulos da sede da Âmbar
+   PICTURE: composição de triângulos sólidos e vazados no topo
+   COLOUR and TYPE: cinza claro, grafite, laranja e ciano da marca; Quicksand no logotipo, Nunito Sans no resto
+   LAYOUT: faixa clara com logo e saudação à esquerda, triângulos à direita; abaixo três botões */
+:root{--a-or:#e07a2e;--a-or2:#c8631c;--a-cy:#5bbccb;--a-cy2:#1f8a9c;--a-nv:#2b2e3b;--a-gr:#e6e7ec}
+.amb-logo{display:inline-flex;flex-direction:column;line-height:1;font-family:Quicksand,"Nunito Sans",sans-serif;color:var(--a-nv)}
+.amb-logo .amb-a{font-weight:700;letter-spacing:-.01em}
+.amb-logo .amb-e{font-weight:600;color:var(--a-or);letter-spacing:.32em;margin-top:.12em}
+.amb-lg .amb-a{font-size:52px}.amb-lg .amb-e{font-size:17px}
+.amb-sm .amb-a{font-size:24px}.amb-sm .amb-e{font-size:8.5px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .amb-logo{color:#eceef3}}
+:root[data-theme="dark"] .amb-logo{color:#eceef3}
+
+#launch{--lbg:#f3f4f7;--link:#2b2e3b;--lmut:#5f6372;--lhero:#e6e7ec;--lcard:#fff;--lline:#d6d9e0;
+min-height:100vh;background:var(--lbg);color:var(--link);font:16px/1.55 "Nunito Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #launch{--lbg:#1c1e27;--link:#eceef3;--lmut:#a0a4b2;--lhero:#23252f;--lcard:#262934;--lline:#3a3e4c;--a-nv:#3c4052;--a-cy2:#5bbccb}}
+:root[data-theme="dark"] #launch{--lbg:#1c1e27;--link:#eceef3;--lmut:#a0a4b2;--lhero:#23252f;--lcard:#262934;--lline:#3a3e4c;--a-nv:#3c4052;--a-cy2:#5bbccb}
+#launch *{box-sizing:border-box;min-width:0}
+#launch h1,#launch h2{font-family:"Nunito Sans",system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance;color:inherit}
+#launch .ln-hero{position:relative;background:var(--lhero);overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+#launch .ln-tri{position:absolute;top:0;right:0;width:62%;height:100%}
+#launch .ln-in{position:relative;max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,52px) max(5vw,16px) clamp(32px,4vw,52px)}
+#launch .ln-in>*{max-width:min(440px,46%)}
+#launch .amb-logo{display:flex;width:max-content;margin-bottom:22px}
+#launch h1{font-size:clamp(34px,4.6vw,48px);font-weight:800}
+#launch .ln-hero p{margin:10px 0 0;color:var(--lmut);font-size:17px}
+#launch .ln-date{display:inline-block;margin-bottom:12px;padding:4px 12px;border-radius:999px;background:var(--lcard);border:1px solid var(--lline);font-size:14px;font-weight:600}
+#launch .ln-stripe{position:relative;display:flex;height:8px}
+#launch .ln-stripe i{flex:1}#launch .ln-stripe i:nth-child(1){background:var(--a-nv)}#launch .ln-stripe i:nth-child(2){background:var(--a-or)}#launch .ln-stripe i:nth-child(3){background:var(--a-cy)}
+#launch .ln-main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 56px}
+#launch .ln-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+#launch .ln-btn{--c:var(--a-nv);display:flex;flex-direction:column;gap:12px;padding:24px;min-height:220px;background:var(--lcard);border:1px solid var(--lline);border-bottom:4px solid var(--c);border-radius:14px;color:var(--link);text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+#launch .ln-proj{--c:var(--a-or)}#launch .ln-tar{--c:var(--a-cy2)}#launch .ln-qd{--c:#b3441a}
+#launch .ln-btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(43,46,59,.55)}
+#launch .ln-btn:focus-visible{outline:3px solid var(--a-or);outline-offset:3px}
+#launch .ln-ico{width:56px;height:56px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none;clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:14px}
+#launch .ln-ico svg{width:22px;height:22px}
+#launch .ln-btn h2{font-size:30px;font-weight:800}
+#launch .ln-btn p{margin:4px 0 0;color:var(--lmut)}
+#launch .ln-btn p.ln-stat{color:var(--link);font-weight:700}
+#launch .ln-btn p.ln-stat:empty{display:none}
+#launch .ln-go{margin-top:auto;font-weight:700;color:var(--c)}
+#launch .ln-admin .ln-go{color:var(--link)}
+@media(max-width:860px){#launch .ln-grid{grid-template-columns:minmax(0,1fr)}#launch .ln-btn{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}#launch .ln-btn>div{flex:1 1 200px}#launch .ln-go{margin-top:0;width:100%}}
+@media(max-width:600px){#launch .ln-tri{position:relative;width:100%;height:150px;display:block}#launch .ln-in>*{max-width:none}#launch .ln-in{padding-top:22px}.amb-lg .amb-a{font-size:42px}.amb-lg .amb-e{font-size:14px}}
+@media (prefers-reduced-motion:reduce){#launch .ln-btn{transition:none}}
+
+body.fb-out #launch,body.fb-out #pl-mods{display:none!important}
+#fb-login{display:none;min-height:100vh;place-items:center;padding:24px 16px;background:#e6e7ec;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;color:#2b2e3b;position:relative;overflow:hidden}
+body.fb-out #fb-login{display:grid}
+#fb-login .fb-card{position:relative;width:min(400px,100%);background:#fff;border-radius:16px;padding:28px 24px;border-bottom:6px solid transparent;border-image:linear-gradient(90deg,#2b2e3b 0 33.3%,#e07a2e 33.3% 66.6%,#5bbccb 66.6%) 1;box-shadow:0 20px 40px -24px rgba(43,46,59,.5)}
+#fb-login h1{font-size:24px;margin:22px 0 4px}
+#fb-login p{margin:0 0 8px;color:#5f6372}
+#fb-login label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+#fb-login input,#fb-edit input{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1px solid #d6d9e0;border-radius:10px;font:inherit;font-size:16px;background:#f3f4f7;color:#2b2e3b}
+.fb-b{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #d6d9e0;background:#fff;color:#2b2e3b;font:700 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.fb-b.pri{background:#e07a2e;border-color:#e07a2e;color:#fff}
+#fb-go{width:100%;margin-top:20px}
+#fb-reset{border:0;background:none;color:#c8631c;font:600 14px "Nunito Sans",sans-serif;cursor:pointer;padding:12px 0 0}
+#fb-msg{min-height:22px;margin-top:10px;font-size:14px;color:#b3441a}
+#fb-login .fb-tri{position:absolute;inset:0;width:100%;height:100%}
+.fb-user{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px;font-size:15px}
+.fb-user b{font-weight:700}.fb-user .fb-mail{color:var(--lmut,#5f6372);font-size:14px}.fb-user .fb-sp{flex:1}
+#fb-edit{display:flex;flex-wrap:wrap;gap:8px;width:100%}#fb-edit[hidden]{display:none}#fb-edit input{flex:1 1 220px;width:auto}
+#launch .fb-b{background:var(--lcard,#fff);color:var(--link,#2b2e3b);border-color:var(--lline,#d6d9e0)}
+#launch .ln-grid:empty::before{content:"Carregando…";color:var(--lmut,#5f6372);padding:20px 4px}
+#launch .ln-err{color:#b3441a;font-weight:600}
+#pl-wait{padding:40px 16px;text-align:center;color:#5f6372;font:600 15px "Nunito Sans",system-ui,sans-serif}

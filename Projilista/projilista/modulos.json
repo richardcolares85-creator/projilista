@@ -1,0 +1,84 @@
+{
+ "app": "Projilista",
+ "modulos": [
+  {
+   "id": "projetos",
+   "pasta": "modulos/projetos",
+   "container": "mod-postes",
+   "titulo": "Projetos e Obras",
+   "rotas": [
+    "inicio",
+    "instalar",
+    "retirar",
+    "cabos-instalar",
+    "cabos-retirar",
+    "existente",
+    "cabos-existente",
+    "admin",
+    "projetos",
+    "ramais"
+   ],
+   "rolarAoTopo": false,
+   "cartoes": [
+    {
+     "rota": "inicio",
+     "titulo": "Projetos e Obras",
+     "texto": "Rede existente, materiais, cabos e ramais por poste.",
+     "cor": "#e07a2e",
+     "icone": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 2v20M6 6h12M8 10h8M9 22h6\"/></svg>",
+     "status": true
+    },
+    {
+     "rota": "admin",
+     "titulo": "Admin",
+     "texto": "Usuários administradores e planilhas de materiais.",
+     "cor": "#2b2e3b",
+     "icone": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z\"/><circle cx=\"12\" cy=\"11\" r=\"2.5\"/><path d=\"M8.5 17c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4\"/></svg>",
+     "acao": "Entrar",
+     "ordem": 99
+    }
+   ]
+  },
+  {
+   "id": "tarefas",
+   "pasta": "modulos/tarefas",
+   "container": "mod-tarefas",
+   "titulo": "Tarefas",
+   "rotas": [
+    "tarefas"
+   ],
+   "cartoes": [
+    {
+     "rota": "tarefas",
+     "titulo": "Tarefas",
+     "texto": "Tarefas por status, comentários, integrantes e exportação para Excel.",
+     "cor": "#1f8a9c",
+     "icone": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"m8 9 2 2 4-4M8 16h8\"/></svg>",
+     "status": true
+    }
+   ]
+  },
+  {
+   "id": "queda",
+   "pasta": "modulos/queda",
+   "container": "mod-queda",
+   "titulo": "Queda de tensão",
+   "rotas": [
+    "queda"
+   ],
+   "libs": [
+    "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"
+   ],
+   "cartoes": [
+    {
+     "rota": "queda",
+     "titulo": "Queda de tensão",
+     "texto": "Cálculo da rede de baixa tensão, desenhando do zero ou importando de Projetos.",
+     "cor": "#b3441a",
+     "icone": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg>"
+    }
+   ]
+  }
+ ]
+}
