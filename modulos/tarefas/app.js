@@ -44,9 +44,9 @@ const LBL={c:"Nº / código",t:"Título",os:"OS",end:"Endereço",bai:"Bairro",lo
 const shw=(k,v)=>k=="s"?NOME[v]||v:k=="p"?PRI[v]||v:k=="d"?fmtFull(v):v;
 const linkApp=()=>location.origin&&/^https?:/.test(location.origin)?location.origin+location.pathname+"#tarefas":"";
 const titT=t=>[t.c,t.t].filter(Boolean).join(" · ");
-async function bell(uids,t,txt){if(!ntOn||!db)return;const rs=[...new Set(uids.map(resU).filter(x=>x&&x!==me&&!isEm(x)))];
+async function bell(uids,t,txt,euTambem){if(!ntOn||!db)return;const rs=[...new Set(uids.map(resU).filter(x=>x&&(euTambem||x!==me)&&!isEm(x)))];
   for(const u of rs){try{await db.collection("notif/"+u+"/itens").doc().set({at:Date.now(),tid:str(t.id,80),tt:str(titT(t),200),txt:str(txt,600),by:me||"",lida:0})}catch(e){}}}
-async function notify(t,mem,assunto,linhas){
+async function notify(t,mem,assunto,linhas){return;
   if(!mail)return;const to=[...new Set(mem.filter(id=>id&&id!==me).map(emailU).filter(Boolean))];if(!to.length)return;
   const quemFez=nomeU(me),tit=[t.c,t.t].filter(Boolean).join(" · "),lk=linkApp();
   const text=`${quemFez} ${assunto}\n\nTarefa: ${tit}\nStatus: ${NOME[t.s]||""}\n\n${linhas.join("\n")}${lk?"\n\nAbrir: "+lk:""}`;
@@ -60,7 +60,7 @@ function renderMem(){
 function sugs(box,q,skip,pick){
   const qq=nzs(q),L=dir.filter(u=>!skip.includes(u.id)&&(!qq||nzs(u.name+" "+u.email).includes(qq))).slice(0,8);
   if(!L.length){const em=String(q||"").trim().toLowerCase();
-    if(isEm(em)&&!skip.map(x=>String(x).toLowerCase()).includes(em)&&!uidEm(em)){box.innerHTML=`<button type="button" role="option" aria-selected="true" data-uid="${esc(em)}"><b>Chamar ${esc(em)}</b><small>Ainda não entrou no app. Recebe o e-mail de aviso agora e vê a tarefa no primeiro acesso.</small></button>`;box.hidden=false;box._pick=pick;box._first=em;return}
+    if(isEm(em)&&!skip.map(x=>String(x).toLowerCase()).includes(em)&&!uidEm(em)){box.innerHTML=`<button type="button" role="option" aria-selected="true" data-uid="${esc(em)}"><b>Chamar ${esc(em)}</b><small>Ainda não entrou no app. Vê a tarefa e as notificações no primeiro acesso com este e-mail.</small></button>`;box.hidden=false;box._pick=pick;box._first=em;return}
     box.innerHTML=`<div class="tk-hint" style="padding:8px 10px">Ninguém encontrado entre quem já entrou no app. Se a pessoa ainda não entrou, digite o e-mail completo dela (o mesmo cadastrado no Firebase).</div>`;box.hidden=false;box._pick=null;return}
   box.innerHTML=L.map((u,i)=>`<button type="button" role="option" aria-selected="${i==0}" data-uid="${esc(u.id)}"><b>${esc(u.name)}</b><small>${esc(u.email)}</small></button>`).join("");box.hidden=false;box._pick=pick;box._first=L[0].id;
 }
@@ -92,11 +92,11 @@ async function boot(){
   try{db=await claude.use("db")}catch(e){db=null}
   if(!db){conn("off","Sem conexão com a base");return}
   try{user=await claude.use("user");if(user){me=await user.id();const w=await user.can("data.write");canW=w!==false}else canW=true}catch(e){canW=true}
-  try{mail=await claude.use("mail")}catch(e){mail=null}
+  mail=null;
   $("memw").hidden=!(user&&user.directory);loadDir();
   if(user&&user.directory&&me){ntOn=true;$("bell").hidden=false;let lim=false;
     db.collection("notif/"+me+"/itens").onSnapshot(sn=>{nts=sn.docs.map(d=>{const x=d.data()||{};return{id:d.id,at:+x.at||0,tid:str(x.tid,80),tt:str(x.tt,200),txt:str(x.txt,600),by:str(x.by,200),lida:!!x.lida}}).sort((a,b)=>b.at-a.at);renderBell();
-      if(!lim){lim=true;const velho=Date.now()-30*864e5;nts.forEach((n,i)=>{if((n.lida&&n.at<velho)||i>=150)db.doc("notif/"+me+"/itens/"+n.id).delete().catch(()=>{})})}},()=>{})}$("mailcfg").hidden=!(mail&&mail.setConfig);
+      if(!lim){lim=true;nts.forEach((n,i)=>{if(n.lida||i>=300)db.doc("notif/"+me+"/itens/"+n.id).delete().catch(()=>{})})}},()=>{})}$("mailcfg").hidden=!(mail&&mail.setConfig);
   let first=true;const tm=setTimeout(()=>{if(first)conn("off","Base não respondeu, tentando…")},10000);
   try{const d=await db.doc("config/tarefas_status").get();if(d&&d.exists)setCols((d.data()||{}).lista)}catch(e){}
   let unT=null,atK="";
@@ -227,27 +227,24 @@ $("dlg").addEventListener("click",e=>{const o=e.target.closest(".tk-sug [data-ui
   if(!e.target.closest(".tk-sug,#tk-memq,#tk-cmt")){hideSug($("memsug"));hideSug($("cmsug"))}});
 function renderBell(){const n=nts.filter(x=>!x.lida).length,b=$("belln");b.hidden=!n;b.textContent=n>99?"99+":String(n);$("bell").setAttribute("aria-label",n?`Notificações: ${n} não lida${n==1?"":"s"}`:"Notificações");
   if($("ndlg").open)renderNts();try{if(window.LN_ST)LN_ST()}catch(e){}}
-function renderNts(){$("nall").disabled=!nts.some(x=>!x.lida);
-  $("nlist").innerHTML=nts.length?nts.slice(0,100).map(x=>`<li><button type="button" class="tk-nt${x.lida?"":" novo"}" data-nt="${esc(x.id)}"><span class="tk-ntt">${esc(x.tt||"Tarefa")}</span><span>${esc(x.txt)}</span><small>${dh(x.at)}</small></button></li>`).join(""):`<li class="tk-hint" style="padding:12px 4px">Nenhuma notificação.</li>`}
+function renderNts(){const L=nts.filter(x=>!x.lida);$("nall").disabled=!L.length;
+  $("nlist").innerHTML=L.length?L.slice(0,150).map(x=>`<li><button type="button" class="tk-nt novo${/^TAREFA ATRASADA/.test(x.txt)?" atr":""}" data-nt="${esc(x.id)}"><span class="tk-ntt">${esc(x.tt||"Tarefa")}</span><span>${esc(x.txt)}</span><small>${dh(x.at)}</small></button></li>`).join(""):`<li class="tk-hint" style="padding:12px 4px">Nenhuma notificação nova.</li>`}
+const ntDel=x=>{x.lida=true;db.doc("notif/"+me+"/itens/"+x.id).delete().catch(()=>{})};
 $("bell").onclick=()=>{renderNts();$("ndlg").showModal()};
 $("nclose").onclick=()=>$("ndlg").close();
-$("nall").onclick=async()=>{const L=nts.filter(x=>!x.lida);$("nall").disabled=true;for(const x of L){x.lida=true;try{await db.doc("notif/"+me+"/itens/"+x.id).update({lida:1})}catch(e){}}renderBell();renderNts()};
+$("nall").onclick=()=>{nts.filter(x=>!x.lida).forEach(ntDel);renderBell();renderNts();$("ndlg").close();msg("Notificações marcadas como lidas.")};
 $("nlist").addEventListener("click",async e=>{const b=e.target.closest("[data-nt]");if(!b)return;const x=nts.find(n=>n.id===b.dataset.nt);if(!x)return;
-  if(!x.lida){x.lida=true;renderBell();db.doc("notif/"+me+"/itens/"+x.id).update({lida:1}).catch(()=>{})}
+  if(!x.lida){ntDel(x);renderBell()}
   let t=tasks.find(k=>k.id===x.tid);$("ndlg").close();if(!t&&db.collection("tarefas").where){await loadArq();t=tasks.find(k=>k.id===x.tid)}if(!t){msg("Esta tarefa não existe mais.");return}tab=t.s;render();abrir(t.id)});
-/* aviso de tarefas atrasadas por e-mail */
+/* aviso de tarefas atrasadas pelo sininho (somente admin) */
 let atrArm=0;
-const atrPlano=()=>{const P={};tasks.filter(late).forEach(t=>membersOf(t).forEach(u=>{if(emailU(u))(P[u]=P[u]||[]).push(t)}));return P};
-$("atr").onclick=async()=>{if(!mail||!canW||!adm)return;await loadDir();const P=atrPlano(),us=Object.keys(P),nt=new Set(us.flatMap(u=>P[u].map(t=>t.id))).size;
+const atrPlano=()=>{const P={};tasks.filter(late).forEach(t=>membersOf(t).forEach(u=>{if(u&&!isEm(u))(P[u]=P[u]||[]).push(t)}));return P};
+$("atr").onclick=async()=>{if(!canW||!adm||!ntOn)return;await loadDir();const P=atrPlano(),us=Object.keys(P),L=tasks.filter(late).filter(t=>membersOf(t).some(u=>!isEm(u)));
   if(!us.length){msg("Nenhuma tarefa atrasada com integrantes para avisar.");return}
-  if(!atrArm){atrArm=1;$("atr").textContent=`Enviar para ${us.length} pessoa${us.length==1?"":"s"} (${nt} tarefa${nt==1?"":"s"})?`;setTimeout(()=>{atrArm=0;$("atr").textContent="Avisar atrasadas"},6000);return}
-  atrArm=0;$("atr").textContent="Avisar atrasadas";$("atr").disabled=true;let ok=0;const lk=linkApp(),hj=hoje();
-  for(const u of us){const L=P[u].sort((a,b)=>String(a.d).localeCompare(String(b.d))),dias=t=>Math.round((new Date(hj)-new Date(t.d))/864e5);
-    const linhas=L.map(t=>`${titT(t)} · prazo ${fmtFull(t.d)} (${dias(t)} dia${dias(t)==1?"":"s"} de atraso) · ${NOME[t.s]}`);
-    const text=`Olá, ${nomeU(u)}.\n\nVocê está em ${L.length} tarefa${L.length==1?"":"s"} com prazo vencido:\n\n${linhas.map(l=>"- "+l).join("\n")}${lk?"\n\nAbrir: "+lk:""}\n\nAviso enviado por ${nomeU(me)}.`;
-    const html=`<div style="font-family:Arial,sans-serif;font-size:14px;color:#2b2e3b"><p>Olá, ${esc(nomeU(u))}.</p><p>Você está em <b>${L.length} tarefa${L.length==1?"":"s"} com prazo vencido</b>:</p><ul style="padding-left:18px">${L.map(t=>`<li style="margin-bottom:6px"><b>${esc(titT(t))}</b><br>Prazo ${esc(fmtFull(t.d))} · <span style="color:#c2410c">${dias(t)} dia${dias(t)==1?"":"s"} de atraso</span> · ${esc(NOME[t.s])}</li>`).join("")}</ul>${lk?`<p><a href="${esc(lk)}" style="color:#e07a2e">Abrir Minhas tarefas</a></p>`:""}<p style="color:#888;font-size:12px">Aviso enviado por ${esc(nomeU(me))}.</p></div>`;
-    try{await mail.send({to:[emailU(u)],subject:`[Tarefas] ${L.length} tarefa${L.length==1?"":"s"} atrasada${L.length==1?"":"s"}`,text,html});ok++}catch(e){}}
-  $("atr").disabled=false;msg(ok==us.length?`Aviso de atraso enviado para ${ok} pessoa${ok==1?"":"s"}.`:`Aviso enviado para ${ok} de ${us.length} pessoas. Verifique a conexão.`)};
+  if(!atrArm){atrArm=1;$("atr").textContent=`Notificar ${us.length} pessoa${us.length==1?"":"s"} (${L.length} tarefa${L.length==1?"":"s"})?`;setTimeout(()=>{atrArm=0;$("atr").textContent="Avisar atrasadas"},6000);return}
+  atrArm=0;$("atr").textContent="Avisar atrasadas";$("atr").disabled=true;const hj=hoje(),dias=t=>Math.round((new Date(hj)-new Date(t.d))/864e5);let n=0;
+  for(const t of L){await bell(membersOf(t),t,`TAREFA ATRASADA: prazo ${fmtFull(t.d)} (${dias(t)} dia${dias(t)==1?"":"s"} de atraso) · ${NOME[t.s]||""} · aviso de ${nomeU(me)}`,true);n++;if(n%10==0)$("atr").textContent=`Notificando… ${n} de ${L.length}`}
+  $("atr").disabled=false;$("atr").textContent="Avisar atrasadas";$("adlg").close();msg(`Aviso de atraso enviado pelo sininho: ${L.length} tarefa${L.length==1?"":"s"}, ${us.length} pessoa${us.length==1?"":"s"}.`)};
 /* ---------- filtro de atrasadas ---------- */
 $("fatr").onclick=()=>{fAtr=!fAtr;if(fAtr){const c=COLS.find(c=>tasks.some(t=>t.s===c.id&&late(t)));if(c&&!tasks.some(t=>t.s===tab&&late(t)))tab=c.id}render()};
 /* ---------- Admin (mesmos usuários da área Admin de Projetos) ---------- */
@@ -256,7 +253,7 @@ async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",new T
 async function admUsers(){const d=await db.doc("cfg/users").get();const x=d&&d.exists?d.data()||{}:{};return Array.isArray(x.list)?x.list:[]}
 async function chkAdm(){let u=null;try{u=sessionStorage.getItem("cadpostes_adm")}catch(e){}adm=null;if(u&&db){try{if((await admUsers()).some(x=>x.u===u))adm=u}catch(e){}}applyAdm()}
 function applyAdm(){$("admb").textContent=adm?"Admin ✓":"Admin";$("admb").setAttribute("aria-label",adm?"Ferramentas de administrador ("+adm+")":"Entrar como administrador");
-  $("imp").hidden=!(adm&&canW);$("atr").hidden=!(adm&&mail&&ntOn);$("stcfg").hidden=!(adm&&canW);
+  $("imp").hidden=!(adm&&canW);$("atr").hidden=!(adm&&ntOn&&canW);$("stcfg").hidden=!(adm&&canW);
   $("adin").hidden=!!adm;$("adok").hidden=!adm;$("adquem").textContent=adm||""}
 $("admb").onclick=()=>{$("adm").textContent="";$("adu").value="";$("adp").value="";applyAdm();$("adlg").showModal();if(!adm)setTimeout(()=>$("adu").focus(),50)};
 $("adclose").onclick=()=>$("adlg").close();
