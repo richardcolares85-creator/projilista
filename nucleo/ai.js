@@ -31,7 +31,8 @@ if(SITE_KEY&&!SITE_KEY.startsWith("__")){
           throw err}
       }
       const err=new Error(String(last&&last.message||last));
-      err.userMsg=quota?"Nenhum modelo de IA com cota disponível agora ("+MODELOS.join(", ")+"). Detalhe: "+String(last&&last.message||"").slice(0,160):"Nenhum modelo de IA disponível. Detalhe: "+String(last&&last.message||"").slice(0,160);
+      const pre=/prepayment|prepay|credits are depleted/i.test(String(last&&last.message||""));
+      err.userMsg=pre?"A leitura por IA está sem crédito: depois que o projeto Firebase passou para o plano Blaze, o Google passou a cobrar a IA e exige crédito pré-pago. Um administrador precisa adicionar crédito em aistudio.google.com (projeto ambar-tarefas → Billing). Enquanto isso, preencha os campos à mão.":quota?"Nenhum modelo de IA com cota disponível agora ("+MODELOS.join(", ")+"). Detalhe: "+String(last&&last.message||"").slice(0,160):"Nenhum modelo de IA disponível. Detalhe: "+String(last&&last.message||"").slice(0,160);
       throw err;
     }
   };
