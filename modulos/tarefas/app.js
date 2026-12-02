@@ -10,7 +10,7 @@ const PAL=["#5bbccb","#e07a2e","#b3441a","#1f8a9c","#7a5cc2","#2e7d32","#c2185b"
 const ANT={fazer:"asbuilt",andamento:"analise",feito:"arquivo"};
 const KEY="tarefas-v1",MKEY="tarefas-migrado";
 let dir=[],memEdit=[],cmMen=new Set(),mail=null,nts=[],ntOn=false;
-let fAtr=false,stSuja=false,adm=null,arqMax=60,act=[],arq=[],arqOn=false,arqP=null,tasks=[],cms=[],editing=null,tab="asbuilt",busca="",db=null,user=null,me=null,canW=false,ready=false;
+let arqErr="",fAtr=false,stSuja=false,adm=null,arqMax=60,act=[],arq=[],arqOn=false,arqP=null,tasks=[],cms=[],editing=null,tab="asbuilt",busca="",db=null,user=null,me=null,canW=false,ready=false;
 const names={};
 const $=id=>document.getElementById("tk-"+id);
 const root=document.getElementById("mod-tarefas");
@@ -121,7 +121,9 @@ async function boot(){
 function mergeT(){const ids=new Set(act.map(t=>t.id));tasks=act.concat(arq.filter(t=>!ids.has(t.id)&&t.s==="arquivo"))}
 /* Arquivo: só carrega quando alguém abre a aba, busca ou exporta (economiza leituras da base) */
 function loadArq(){if(arqOn&&!arqP)return Promise.resolve();if(arqP)return arqP;arqOn=true;render();
-  arqP=new Promise(ok=>{let f=true;db.collection("tarefas").where("s","==","arquivo").onSnapshot(sn=>{arq=sn.docs.map(d=>cleanT(d.id,d.data()||{}));mergeT();render();if(f){f=false;ok()}},()=>{arqOn=false;arqP=null;render();ok()})});return arqP}
+  arqP=new Promise(ok=>{let f=true;db.collection("tarefas").where("s","==","arquivo").onSnapshot(sn=>{arq=sn.docs.map(d=>cleanT(d.id,d.data()||{}));arqErr="";mergeT();render();if(f){f=false;ok()}},e=>{arqOn=false;arqP=null;const c=String(e&&e.code||"")+" "+String(e&&e.message||"");
+    arqErr=/exhausted|quota/i.test(c)?"A cota diária gratuita de leituras do Firebase acabou por hoje. As tarefas continuam guardadas: o Arquivo volta a abrir quando a cota renovar (por volta das 4h da manhã, horário de Manaus).":/permission|denied/i.test(c)?"Sem permissão para ler o Arquivo. Confira as regras do Firestore para a coleção tarefas.":"Não foi possível carregar o Arquivo agora ("+c.trim().slice(0,90)+"). Toque na aba de novo para tentar.";
+    render();msg(arqErr);ok()})});return arqP}
 const arqLocal=(t)=>{if(!arqOn)return;arq=arq.filter(x=>x.id!==t.id);if(t.s==="arquivo")arq.push(t);mergeT();render()};
 function setCols(L){const ok=(Array.isArray(L)&&L.length?L:COLS0).filter(c=>c&&c.id&&c.nome).map(c=>({id:str(c.id,40),nome:str(c.nome,40),cor:/^#[0-9a-f]{6}$/i.test(c.cor||"")?c.cor:"#8a8d99"}));
   const a=ok.find(c=>c.id==="arquivo")||{...COLS0[4]};COLS=[...ok.filter(c=>c.id!=="arquivo"),a];if(COLS.length<2)COLS=COLS0.map(c=>({...c}));
@@ -145,7 +147,7 @@ function render(){
           ${i>0?`<button type="button" data-mv="${esc(t.id)}" data-to="${COLS[i-1].id}" aria-label="Mover para ${COLS[i-1].nome}" title="${COLS[i-1].nome}">←</button>`:""}
           <button type="button" data-ed="${esc(t.id)}">Abrir</button>
           ${i<COLS.length-1?`<button type="button" data-mv="${esc(t.id)}" data-to="${COLS[i+1].id}" aria-label="Mover para ${COLS[i+1].nome}" title="${COLS[i+1].nome}">→</button>`:""}
-        </div></article>`}).join("")+(c.id==="arquivo"&&!busca&&list.length>arqMax?`<button type="button" class="tk-btn tk-ghost tk-mais" data-mais="1">Mostrar mais (${list.length-arqMax} restantes)</button>`:"")||`<div class="tk-empty">${busca?"Nenhuma tarefa encontrada.":ready?"Nenhuma tarefa aqui.":"Carregando…"}</div>`)+`</section>`}).join("");
+        </div></article>`}).join("")+(c.id==="arquivo"&&!busca&&list.length>arqMax?`<button type="button" class="tk-btn tk-ghost tk-mais" data-mais="1">Mostrar mais (${list.length-arqMax} restantes)</button>`:"")||`<div class="tk-empty">${c.id==="arquivo"&&arqErr?esc(arqErr):c.id==="arquivo"&&arqOn&&arqP&&!arq.length&&!busca?"Carregando o arquivo…":busca?"Nenhuma tarefa encontrada.":ready?"Nenhuma tarefa aqui.":"Carregando…"}</div>`)+`</section>`}).join("");
 }
 function renderCm(){
   const t=tasks.find(x=>x.id===editing);
