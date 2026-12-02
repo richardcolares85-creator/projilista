@@ -1,15 +1,16 @@
 (()=>{
-const COLS=[
+const COLS0=[
   {id:"asbuilt",nome:"As Built",cor:"#5bbccb"},
   {id:"analise",nome:"Análise Fiscal",cor:"#e07a2e"},
   {id:"devolvido",nome:"Devolvido Fiscal",cor:"#b3441a"},
   {id:"parcial",nome:"Parcial/Energização",cor:"#1f8a9c"},
   {id:"arquivo",nome:"Arquivo",cor:"#8a8d99"}];
-const NOME=Object.fromEntries(COLS.map(c=>[c.id,c.nome]));
+let COLS=COLS0.map(c=>({...c})),NOME=Object.fromEntries(COLS.map(c=>[c.id,c.nome]));
+const PAL=["#5bbccb","#e07a2e","#b3441a","#1f8a9c","#7a5cc2","#2e7d32","#c2185b","#a9741a","#4a5a6a"];
 const ANT={fazer:"asbuilt",andamento:"analise",feito:"arquivo"};
 const KEY="tarefas-v1",MKEY="tarefas-migrado";
 let dir=[],memEdit=[],cmMen=new Set(),mail=null,nts=[],ntOn=false;
-let arqMax=60,act=[],arq=[],arqOn=false,arqP=null,tasks=[],cms=[],editing=null,tab="asbuilt",busca="",db=null,user=null,me=null,canW=false,ready=false;
+let fAtr=false,stSuja=false,adm=null,arqMax=60,act=[],arq=[],arqOn=false,arqP=null,tasks=[],cms=[],editing=null,tab="asbuilt",busca="",db=null,user=null,me=null,canW=false,ready=false;
 const names={};
 const $=id=>document.getElementById("tk-"+id);
 const root=document.getElementById("mod-tarefas");
@@ -28,7 +29,7 @@ const quem=c=>(c.uid&&names[c.uid])||c.by||"Usuário";
 const F=["c","t","os","end","bai","loc","r","f","v","o","d","p","s"];
 const mapUrl=l=>{l=String(l||"").trim();if(/^https:\/\//i.test(l))return l;const m=l.match(/(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:[.,]\d+)?)/);return m?"https://www.google.com/maps?q="+m[1].replace(",",".")+","+m[2].replace(",","."):""};
 const str=(v,n)=>String(v==null?"":v).slice(0,n);
-const cleanT=(id,x)=>{const t={id};F.forEach(k=>t[k]=str(x[k],k=="o"?2000:300));t.own=str(x.own,200);t.mem=Array.isArray(x.mem)?[...new Set(x.mem.map(v=>str(v,200)).filter(Boolean))].slice(0,30):[];if(!NOME[t.s])t.s=ANT[t.s]||"asbuilt";if(!PRI[t.p])t.p="media";t.at=+x.at||0;return t};
+const cleanT=(id,x)=>{const t={id};F.forEach(k=>t[k]=str(x[k],k=="o"?2000:300));t.own=str(x.own,200);t.mem=Array.isArray(x.mem)?[...new Set(x.mem.map(v=>str(v,200)).filter(Boolean))].slice(0,30):[];if(!NOME[t.s])t.s=NOME[ANT[t.s]]?ANT[t.s]:COLS[0].id;if(!PRI[t.p])t.p="media";t.at=+x.at||0;return t};
 const nzs=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const dirBy=id=>dir.find(u=>u.id===id);
 const isEm=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v||""));
@@ -92,20 +93,25 @@ async function boot(){
   if(!db){conn("off","Sem conexão com a base");return}
   try{user=await claude.use("user");if(user){me=await user.id();const w=await user.can("data.write");canW=w!==false}else canW=true}catch(e){canW=true}
   try{mail=await claude.use("mail")}catch(e){mail=null}
-  $("memw").hidden=!(user&&user.directory);loadDir();$("imp").hidden=!canW;
-  if(user&&user.directory&&me){ntOn=true;$("bell").hidden=false;$("atr").hidden=!mail;let lim=false;
+  $("memw").hidden=!(user&&user.directory);loadDir();
+  if(user&&user.directory&&me){ntOn=true;$("bell").hidden=false;let lim=false;
     db.collection("notif/"+me+"/itens").onSnapshot(sn=>{nts=sn.docs.map(d=>{const x=d.data()||{};return{id:d.id,at:+x.at||0,tid:str(x.tid,80),tt:str(x.tt,200),txt:str(x.txt,600),by:str(x.by,200),lida:!!x.lida}}).sort((a,b)=>b.at-a.at);renderBell();
       if(!lim){lim=true;const velho=Date.now()-30*864e5;nts.forEach((n,i)=>{if((n.lida&&n.at<velho)||i>=150)db.doc("notif/"+me+"/itens/"+n.id).delete().catch(()=>{})})}},()=>{})}$("mailcfg").hidden=!(mail&&mail.setConfig);
   let first=true;const tm=setTimeout(()=>{if(first)conn("off","Base não respondeu, tentando…")},10000);
-  const TC=db.collection("tarefas"),ATIVOS=COLS.filter(c=>c.id!=="arquivo").map(c=>c.id);
+  try{const d=await db.doc("config/tarefas_status").get();if(d&&d.exists)setCols((d.data()||{}).lista)}catch(e){}
+  let unT=null,atK="";
+  const subT=()=>{const TC=db.collection("tarefas"),AT=COLS.filter(c=>c.id!=="arquivo").map(c=>c.id).slice(0,30),k=AT.join(",");if(unT&&k===atK)return;atK=k;if(unT)try{unT()}catch(e){}
   if(!TC.where)arqOn=true;
-  (TC.where?TC.where("s","in",ATIVOS):TC).onSnapshot(sn=>{
+  unT=(TC.where?TC.where("s","in",AT):TC).onSnapshot(sn=>{
     act=sn.docs.map(d=>cleanT(d.id,d.data()||{}));if(arqOn&&!TC.where){arq=[]}mergeT();
     if(!sn.metadata.fromCache&&first){first=false;clearTimeout(tm);ready=true}
     if(ready)conn(canW?"on":"ro",canW?"Online · compartilhado":"Somente leitura");
     if(editing&&!tasks.find(t=>t.id===editing)&&$("dlg").open&&arqOn){$("dlg").close();msg("A tarefa aberta foi excluída por outro usuário.")}
     render();renderMig();
-  },e=>{clearTimeout(tm);conn("off","Sem conexão com a base")});
+  },e=>{clearTimeout(tm);conn("off","Sem conexão com a base")})};
+  subT();
+  try{db.doc("config/tarefas_status").onSnapshot(d=>{setCols(d&&d.exists?(d.data()||{}).lista:null);subT();render();if($("sdlg").open&&!stSuja)stAbrir()},()=>{})}catch(e){}
+  chkAdm();
   db.collection("comentarios").onSnapshot(sn=>{
     cms=sn.docs.map(d=>{const x=d.data()||{};return{id:d.id,tid:str(x.tid,80),at:+x.at||0,uid:str(x.uid,200),by:str(x.by,60),sys:!!x.sys,txt:str(x.txt,1000)}});
     render();if(editing&&$("dlg").open)renderCm();resolveNames();
@@ -117,10 +123,14 @@ function mergeT(){const ids=new Set(act.map(t=>t.id));tasks=act.concat(arq.filte
 function loadArq(){if(arqOn&&!arqP)return Promise.resolve();if(arqP)return arqP;arqOn=true;render();
   arqP=new Promise(ok=>{let f=true;db.collection("tarefas").where("s","==","arquivo").onSnapshot(sn=>{arq=sn.docs.map(d=>cleanT(d.id,d.data()||{}));mergeT();render();if(f){f=false;ok()}},()=>{arqOn=false;arqP=null;render();ok()})});return arqP}
 const arqLocal=(t)=>{if(!arqOn)return;arq=arq.filter(x=>x.id!==t.id);if(t.s==="arquivo")arq.push(t);mergeT();render()};
-$("s").innerHTML=COLS.map(c=>`<option value="${c.id}">${c.nome}</option>`).join("");
+function setCols(L){const ok=(Array.isArray(L)&&L.length?L:COLS0).filter(c=>c&&c.id&&c.nome).map(c=>({id:str(c.id,40),nome:str(c.nome,40),cor:/^#[0-9a-f]{6}$/i.test(c.cor||"")?c.cor:"#8a8d99"}));
+  const a=ok.find(c=>c.id==="arquivo")||{...COLS0[4]};COLS=[...ok.filter(c=>c.id!=="arquivo"),a];if(COLS.length<2)COLS=COLS0.map(c=>({...c}));
+  NOME=Object.fromEntries(COLS.map(c=>[c.id,c.nome]));if(!NOME[tab])tab=COLS[0].id;
+  const sv=$("s").value;$("s").innerHTML=COLS.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join("");if(NOME[sv])$("s").value=sv}
+setCols(null);
 
 function render(){
-  const vis=tasks.filter(casa);
+  const vis=tasks.filter(casa).filter(t=>!fAtr||late(t)),nl=tasks.filter(late).length;$("fatr").textContent=`Atrasadas (${nl})`;$("fatr").setAttribute("aria-pressed",String(fAtr));$("fatr").classList.toggle("on",fAtr);
   $("tabs").innerHTML=COLS.map(c=>`<button class="tk-tab" role="tab" type="button" data-tab="${c.id}" aria-selected="${tab===c.id}">${c.nome}${c.id==="arquivo"&&!arqOn?"":` (${vis.filter(t=>t.s===c.id).length})`}</button>`).join("");
   $("board").innerHTML=COLS.map((c,i)=>{
     const list=vis.filter(t=>t.s===c.id);
@@ -228,7 +238,7 @@ $("nlist").addEventListener("click",async e=>{const b=e.target.closest("[data-nt
 /* aviso de tarefas atrasadas por e-mail */
 let atrArm=0;
 const atrPlano=()=>{const P={};tasks.filter(late).forEach(t=>membersOf(t).forEach(u=>{if(emailU(u))(P[u]=P[u]||[]).push(t)}));return P};
-$("atr").onclick=async()=>{if(!mail||!canW)return;await loadDir();const P=atrPlano(),us=Object.keys(P),nt=new Set(us.flatMap(u=>P[u].map(t=>t.id))).size;
+$("atr").onclick=async()=>{if(!mail||!canW||!adm)return;await loadDir();const P=atrPlano(),us=Object.keys(P),nt=new Set(us.flatMap(u=>P[u].map(t=>t.id))).size;
   if(!us.length){msg("Nenhuma tarefa atrasada com integrantes para avisar.");return}
   if(!atrArm){atrArm=1;$("atr").textContent=`Enviar para ${us.length} pessoa${us.length==1?"":"s"} (${nt} tarefa${nt==1?"":"s"})?`;setTimeout(()=>{atrArm=0;$("atr").textContent="Avisar atrasadas"},6000);return}
   atrArm=0;$("atr").textContent="Avisar atrasadas";$("atr").disabled=true;let ok=0;const lk=linkApp(),hj=hoje();
@@ -238,6 +248,57 @@ $("atr").onclick=async()=>{if(!mail||!canW)return;await loadDir();const P=atrPla
     const html=`<div style="font-family:Arial,sans-serif;font-size:14px;color:#2b2e3b"><p>Olá, ${esc(nomeU(u))}.</p><p>Você está em <b>${L.length} tarefa${L.length==1?"":"s"} com prazo vencido</b>:</p><ul style="padding-left:18px">${L.map(t=>`<li style="margin-bottom:6px"><b>${esc(titT(t))}</b><br>Prazo ${esc(fmtFull(t.d))} · <span style="color:#c2410c">${dias(t)} dia${dias(t)==1?"":"s"} de atraso</span> · ${esc(NOME[t.s])}</li>`).join("")}</ul>${lk?`<p><a href="${esc(lk)}" style="color:#e07a2e">Abrir Minhas tarefas</a></p>`:""}<p style="color:#888;font-size:12px">Aviso enviado por ${esc(nomeU(me))}.</p></div>`;
     try{await mail.send({to:[emailU(u)],subject:`[Tarefas] ${L.length} tarefa${L.length==1?"":"s"} atrasada${L.length==1?"":"s"}`,text,html});ok++}catch(e){}}
   $("atr").disabled=false;msg(ok==us.length?`Aviso de atraso enviado para ${ok} pessoa${ok==1?"":"s"}.`:`Aviso enviado para ${ok} de ${us.length} pessoas. Verifique a conexão.`)};
+/* ---------- filtro de atrasadas ---------- */
+$("fatr").onclick=()=>{fAtr=!fAtr;if(fAtr){const c=COLS.find(c=>tasks.some(t=>t.s===c.id&&late(t)));if(c&&!tasks.some(t=>t.s===tab&&late(t)))tab=c.id}render()};
+/* ---------- Admin (mesmos usuários da área Admin de Projetos) ---------- */
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},k,256))}
+async function admUsers(){const d=await db.doc("cfg/users").get();const x=d&&d.exists?d.data()||{}:{};return Array.isArray(x.list)?x.list:[]}
+async function chkAdm(){let u=null;try{u=sessionStorage.getItem("cadpostes_adm")}catch(e){}adm=null;if(u&&db){try{if((await admUsers()).some(x=>x.u===u))adm=u}catch(e){}}applyAdm()}
+function applyAdm(){$("admb").textContent=adm?"Admin ✓":"Admin";$("admb").setAttribute("aria-label",adm?"Ferramentas de administrador ("+adm+")":"Entrar como administrador");
+  $("imp").hidden=!(adm&&canW);$("atr").hidden=!(adm&&mail&&ntOn);$("stcfg").hidden=!(adm&&canW);
+  $("adin").hidden=!!adm;$("adok").hidden=!adm;$("adquem").textContent=adm||""}
+$("admb").onclick=()=>{$("adm").textContent="";$("adu").value="";$("adp").value="";applyAdm();$("adlg").showModal();if(!adm)setTimeout(()=>$("adu").focus(),50)};
+$("adclose").onclick=()=>$("adlg").close();
+$("adgo").onclick=async()=>{const u=$("adu").value.trim().toLowerCase(),p=$("adp").value;if(!u||!p){$("adm").textContent="Informe usuário e senha.";return}
+  $("adgo").disabled=true;$("adm").textContent="Verificando…";
+  try{const x=(await admUsers()).find(z=>z.u===u);if(x&&await hashPw(p,unb(x.s))===x.h){adm=u;try{sessionStorage.setItem("cadpostes_adm",u)}catch(e){}$("adp").value="";$("adm").textContent="";applyAdm()}else $("adm").textContent="Usuário ou senha incorretos."}
+  catch(e){$("adm").textContent="Não foi possível verificar agora. Confira a conexão."}$("adgo").disabled=false};
+$("adp").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("adgo").click()}});
+$("adout").onclick=()=>{adm=null;try{sessionStorage.removeItem("cadpostes_adm")}catch(e){}applyAdm();$("adlg").close();msg("Você saiu do modo administrador.")};
+$("imp").addEventListener("click",()=>$("adlg").close(),true);$("stcfg").addEventListener("click",()=>$("adlg").close(),true);
+/* ---------- status (somente admin) ---------- */
+let stEd=[];
+const nTasks=id=>tasks.filter(t=>t.s===id).length;
+function stAbrir(){stEd=COLS.map(c=>({...c,orig:true,del:false,dest:""}));stSuja=false;$("stnovo").value="";$("stm").textContent="";stRender();if(!$("sdlg").open)$("sdlg").showModal()}
+function stRender(){const vivos=stEd.filter(c=>!c.del);
+  $("stlist").innerHTML=stEd.map((c,i)=>{const arq=c.id==="arquivo",n=c.orig?nTasks(c.id):0,iv=vivos.filter(x=>x.id!=="arquivo").indexOf(c);
+    if(c.del)return `<li class="tk-st del"><span><s>${esc(c.nome)}</s>${n?` <label>Mover ${n} tarefa${n==1?"":"s"} para <select data-stdest="${i}">${vivos.map(v=>`<option value="${esc(v.id)}"${c.dest===v.id?" selected":""}>${esc(v.nome)}</option>`).join("")}</select></label>`:""}</span><button type="button" class="tk-btn tk-ghost" data-stun="${i}">Desfazer</button></li>`;
+    return `<li class="tk-st"><i class="tk-dot" style="background:${c.cor}"></i><input data-stn="${i}" value="${esc(c.nome)}" maxlength="40" aria-label="Nome do status ${esc(c.nome)}">
+      ${arq?`<small>Status final</small>`:`<button type="button" data-stup="${i}" aria-label="Subir ${esc(c.nome)}"${iv<=0?" disabled":""}>↑</button><button type="button" data-stdn="${i}" aria-label="Descer ${esc(c.nome)}"${iv>=vivos.length-2?" disabled":""}>↓</button><button type="button" data-stx="${i}" aria-label="Excluir ${esc(c.nome)}"${vivos.length<=2?" disabled":""}>Excluir</button>`}</li>`}).join("")}
+$("stcfg").onclick=()=>stAbrir();
+$("sclose").onclick=$("scancel").onclick=()=>$("sdlg").close();
+$("stlist").addEventListener("input",e=>{const i=e.target.dataset.stn;if(i!=null){stEd[+i].nome=e.target.value;stSuja=true}});
+$("stlist").addEventListener("change",e=>{const i=e.target.dataset.stdest;if(i!=null){stEd[+i].dest=e.target.value;stSuja=true}});
+$("stlist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;stSuja=true;
+  const mv=(i,dir)=>{const ids=stEd.map((c,k)=>k).filter(k=>!stEd[k].del&&stEd[k].id!=="arquivo"),p=ids.indexOf(i),q=ids[p+dir];if(q==null)return;const t=stEd[i];stEd[i]=stEd[q];stEd[q]=t};
+  if(d.stup!=null)mv(+d.stup,-1);else if(d.stdn!=null)mv(+d.stdn,1);
+  else if(d.stx!=null){const c=stEd[+d.stx];if(c.orig){c.del=true;const v=stEd.find(x=>!x.del&&x!==c);c.dest=v?v.id:""}else stEd.splice(+d.stx,1)}
+  else if(d.stun!=null)stEd[+d.stun].del=false;
+  stRender()});
+$("stadd").onclick=()=>{const n=$("stnovo").value.trim();if(!n){$("stm").textContent="Digite o nome do novo status.";return}
+  const usadas=new Set(stEd.map(c=>c.cor)),cor=PAL.find(c=>!usadas.has(c))||PAL[stEd.length%PAL.length];
+  stEd.splice(stEd.findIndex(c=>c.id==="arquivo"),0,{id:"st_"+Date.now().toString(36),nome:n.slice(0,40),cor,orig:false,del:false,dest:""});$("stnovo").value="";$("stm").textContent="";stSuja=true;stRender()};
+$("stnovo").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("stadd").click()}});
+$("ssave").onclick=async()=>{if(!adm||!canW)return;const vivos=stEd.filter(c=>!c.del),nomes=vivos.map(c=>c.nome.trim());
+  if(nomes.some(n=>!n)){$("stm").textContent="Nenhum status pode ficar sem nome.";return}
+  if(new Set(nomes.map(n=>nzs(n))).size<nomes.length){$("stm").textContent="Há dois status com o mesmo nome.";return}
+  const mov=stEd.filter(c=>c.del&&c.orig&&nTasks(c.id));if(mov.some(c=>!vivos.some(v=>v.id===c.dest))){$("stm").textContent="Escolha para onde vão as tarefas dos status excluídos.";return}
+  const lista=vivos.map(c=>({id:c.id,nome:c.nome.trim(),cor:c.cor}));$("ssave").disabled=true;$("stm").textContent="Salvando…";
+  try{for(const c of mov){const L=tasks.filter(t=>t.s===c.id);let k=0;for(const t of L){await db.doc("tarefas/"+t.id).update({s:c.dest});if(++k%20==0)$("stm").textContent=`Movendo tarefas de ${c.nome}… ${k} de ${L.length}`}}
+    await db.doc("config/tarefas_status").set({lista,by:adm,at:Date.now()});setCols(lista);stSuja=false;$("sdlg").close();render();
+    msg("Status atualizados."+(mov.length?" Tarefas dos status excluídos foram movidas.":""))}
+  catch(e){$("stm").textContent="Não foi possível salvar. Verifique a conexão e tente de novo."}$("ssave").disabled=false};
 /* ---------- importação do Microsoft Planner ---------- */
 let XP=null,impL=null;
 const loadXLSX=()=>XP||(XP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>window.XLSX?ok(window.XLSX):no();sc.onerror=()=>{XP=null;no()};document.head.appendChild(sc)}));
@@ -257,7 +318,7 @@ function plTask(r,umap){
   const atrib=g("Atribuído a").split(";").map(x=>x.trim()).filter(Boolean),criador=g("Criado por").trim();
   const uid=n=>umap(n);const mem=[...new Set(atrib.map(uid).filter(Boolean))],own=uid(criador)||"";
   const pr=nzk(g("Prioridade")),p=/URGENTE|ALTA|IMPORTANTE/.test(pr)?"alta":/BAIXA/.test(pr)?"baixa":"media";
-  const s=BKT[nzk(g("Categoria"))]||(nzk(g("Status"))==="CONCLUIDA"?"arquivo":"asbuilt");
+  let s=BKT[nzk(g("Categoria"))]||(nzk(g("Status"))==="CONCLUIDA"?"arquivo":COLS[0].id);if(!NOME[s]){const nb=COLS.find(c=>nzk(c.nome)===nzk(g("Categoria")));s=nb?nb.id:COLS[0].id}
   const fd=v=>v?fmtFull(v):"",cria=dIso(r["Criado em"]),ini=dIso(r["Data de início"]),conc=dIso(r["Data de Conclusão"]),prazo=dIso(r["Data de conclusão"]);
   const nn=nzk(notas),extra=itens.filter(x=>!nn.includes(nzk(x)));
   const pl=[cria?"criada em "+fd(cria)+(criador?" por "+criador:""):"",ini?"início "+fd(ini):"",conc?"concluída em "+fd(conc)+(g("Concluída por")?" por "+g("Concluída por"):""):"",atrib.length?"atribuída a "+atrib.join(", "):""].filter(Boolean);
@@ -266,7 +327,7 @@ function plTask(r,umap){
   return{id,t:{c,t:nome.slice(0,300),os,end:end.slice(0,200),bai:bai.slice(0,80),loc:"",r:atrib.reduce((a,n)=>{const x=a?a+", "+n:n;return x.length<=60?x:a},""),f:f.slice(0,60),v:"",o,d:prazo,p,s,at:cria?Date.parse(cria+"T12:00:00"):Date.now(),own:own||me||"",mem:mem.length?mem:[own||me].filter(Boolean)}}
 }
 const isum=h=>{$("isum").innerHTML=h};
-$("imp").onclick=async()=>{impL=null;$("ifile").value="";isum("");$("igo").disabled=true;$("idelw").hidden=true;$("idlg").showModal()};
+$("imp").onclick=async()=>{if(!adm)return;impL=null;$("ifile").value="";isum("");$("igo").disabled=true;$("idelw").hidden=true;$("idlg").showModal()};
 $("iclose").onclick=$("icancel").onclick=()=>$("idlg").close();
 $("ifile").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$("igo").disabled=true;isum("Lendo a planilha…");
   try{const X=await loadXLSX(),wb=X.read(new Uint8Array(await fl.arrayBuffer()),{type:"array",cellDates:true});
@@ -289,7 +350,7 @@ $("ifile").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$("igo").
     $("idelw").hidden=!atuais.length;$("idelt").textContent=`Apagar as ${atuais.length} tarefa${atuais.length==1?"":"s"} que existem hoje no app (e os comentários delas) antes de importar`;
     $("igo").disabled=false;$("igo").textContent=`Importar ${L.length} tarefa${L.length==1?"":"s"}`;
   }catch(er){console.error(er);isum("Não consegui ler a planilha. Confira se é um arquivo .xlsx exportado do Planner.")}};
-$("igo").onclick=async()=>{if(!impL||!canW)return;const{L,atuais}=impL,del=!$("idelw").hidden&&$("idel").checked;$("igo").disabled=true;$("icancel").disabled=true;
+$("igo").onclick=async()=>{if(!impL||!canW||!adm)return;const{L,atuais}=impL,del=!$("idelw").hidden&&$("idel").checked;$("igo").disabled=true;$("icancel").disabled=true;
   const prog=t=>isum(`<p>${t}</p>`);let feitos=0;
   try{
     if(del){prog("Apagando as tarefas atuais…");for(const t of atuais){await db.doc("tarefas/"+t.id).delete();for(const c of cmOf(t.id))await db.doc("comentarios/"+c.id).delete()}}

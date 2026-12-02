@@ -4,14 +4,14 @@
   <div class="amb-logo amb-sm" role="img" aria-label="Âmbar Energia"><span class="amb-a">Âmbar</span><span class="amb-e">ENERGIA</span></div>
   <h1>Minhas tarefas</h1>
   <button class="tk-btn tk-ghost" id="tk-mailcfg" type="button" hidden>Aviso por e-mail</button>
-  <button class="tk-btn tk-ghost" id="tk-atr" type="button" hidden>Avisar atrasadas</button>
   <button class="tk-btn tk-ghost tk-bellb" id="tk-bell" type="button" aria-label="Notificações" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z" fill="currentColor"/></svg><span class="tk-bn" id="tk-belln" hidden></span></button>
-  <button class="tk-btn tk-ghost" id="tk-imp" type="button" hidden>Importar planilha</button>
+  <button class="tk-btn tk-ghost" id="tk-admb" type="button">Admin</button>
   <button class="tk-btn tk-ghost" id="tk-xls" type="button">Exportar Excel</button>
   <button class="tk-btn" id="tk-nova" type="button">Nova tarefa</button>
 </header>
 <div class="tk-bar">
   <input id="tk-busca" type="search" placeholder="Buscar por código, título, responsável ou fiscal" aria-label="Buscar tarefas">
+  <button class="tk-btn tk-ghost tk-fatr" id="tk-fatr" type="button" aria-pressed="false">Atrasadas</button>
   <span id="tk-conn" class="tk-conn" data-st="wait">Conectando…</span>
   <span id="tk-msg" class="tk-msg" role="status"></span>
 </div>
@@ -66,6 +66,33 @@
   <div class="tk-dh"><h2 id="tk-ndh">Notificações</h2><button type="button" class="tk-x" id="tk-nclose" aria-label="Fechar">×</button></div>
   <div class="tk-foot" style="justify-content:flex-start;margin:4px 0 8px"><button type="button" class="tk-btn tk-ghost" id="tk-nall">Marcar todas como lidas</button></div>
   <ul class="tk-nlist" id="tk-nlist"></ul>
+</dialog>
+<dialog id="tk-adlg" aria-labelledby="tk-adh">
+  <div class="tk-dh"><h2 id="tk-adh">Administrador</h2><button type="button" class="tk-x" id="tk-adclose" aria-label="Fechar">×</button></div>
+  <div id="tk-adin">
+    <p class="tk-hint">Use o mesmo usuário e senha da área Admin de Projetos.</p>
+    <label for="tk-adu">Usuário</label><input id="tk-adu" autocomplete="username" autocapitalize="none" maxlength="30">
+    <label for="tk-adp">Senha</label><input id="tk-adp" type="password" autocomplete="current-password" maxlength="100">
+    <p class="tk-hint tk-err" id="tk-adm" role="alert"></p>
+    <div class="tk-foot"><button type="button" class="tk-btn" id="tk-adgo">Entrar</button></div>
+  </div>
+  <div id="tk-adok" hidden>
+    <p>Conectado como <b id="tk-adquem"></b>.</p>
+    <div class="tk-admtools">
+      <button class="tk-btn tk-ghost" id="tk-stcfg" type="button" hidden>Status das tarefas</button>
+      <button class="tk-btn tk-ghost" id="tk-imp" type="button" hidden>Importar planilha</button>
+      <button class="tk-btn tk-ghost" id="tk-atr" type="button" hidden>Avisar atrasadas</button>
+    </div>
+    <div class="tk-foot"><button type="button" class="tk-btn tk-ghost" id="tk-adout">Sair do modo administrador</button></div>
+  </div>
+</dialog>
+<dialog id="tk-sdlg" aria-labelledby="tk-sdh">
+  <div class="tk-dh"><h2 id="tk-sdh">Status das tarefas</h2><button type="button" class="tk-x" id="tk-sclose" aria-label="Fechar">×</button></div>
+  <p class="tk-hint">Renomeie, reordene, exclua ou crie status. Arquivo é o status final e fica sempre por último.</p>
+  <ul class="tk-stl" id="tk-stlist"></ul>
+  <div class="tk-stadd"><input id="tk-stnovo" maxlength="40" placeholder="Nome do novo status" aria-label="Nome do novo status"><button type="button" class="tk-btn tk-ghost" id="tk-stadd">Adicionar</button></div>
+  <p class="tk-hint tk-err" id="tk-stm" role="status"></p>
+  <div class="tk-foot"><button type="button" class="tk-btn tk-ghost" id="tk-scancel">Cancelar</button><button type="button" class="tk-btn" id="tk-ssave">Salvar</button></div>
 </dialog>
 <dialog id="tk-idlg" aria-labelledby="tk-idh">
   <div class="tk-dh"><h2 id="tk-idh">Importar tarefas do Planner</h2><button type="button" class="tk-x" id="tk-iclose" aria-label="Fechar">×</button></div>
