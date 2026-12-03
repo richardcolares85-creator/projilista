@@ -255,7 +255,7 @@ async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",new T
 async function admUsers(){const d=await db.doc("cfg/users").get();const x=d&&d.exists?d.data()||{}:{};return Array.isArray(x.list)?x.list:[]}
 async function chkAdm(){let u=null;try{u=sessionStorage.getItem("cadpostes_adm")}catch(e){}adm=null;if(u&&db){try{if((await admUsers()).some(x=>x.u===u))adm=u}catch(e){}}applyAdm()}
 function applyAdm(){$("admb").textContent=adm?"Admin ✓":"Admin";$("admb").setAttribute("aria-label",adm?"Ferramentas de administrador ("+adm+")":"Entrar como administrador");
-  $("imp").hidden=!(adm&&canW);$("atr").hidden=!(adm&&ntOn&&canW);$("stcfg").hidden=!(adm&&canW);
+  $("imp").hidden=!(adm&&canW);$("atr").hidden=!(adm&&ntOn&&canW);$("stcfg").hidden=!(adm&&canW);$("stq").hidden=!(adm&&canW);
   $("adin").hidden=!!adm;$("adok").hidden=!adm;$("adquem").textContent=adm||""}
 $("admb").onclick=()=>{$("adm").textContent="";$("adu").value="";$("adp").value="";applyAdm();$("adlg").showModal();if(!adm)setTimeout(()=>$("adu").focus(),50)};
 $("adclose").onclick=()=>$("adlg").close();
@@ -275,7 +275,7 @@ function stRender(){const vivos=stEd.filter(c=>!c.del);
     if(c.del)return `<li class="tk-st del"><span><s>${esc(c.nome)}</s>${n?` <label>Mover ${n} tarefa${n==1?"":"s"} para <select data-stdest="${i}">${vivos.map(v=>`<option value="${esc(v.id)}"${c.dest===v.id?" selected":""}>${esc(v.nome)}</option>`).join("")}</select></label>`:""}</span><button type="button" class="tk-btn tk-ghost" data-stun="${i}">Desfazer</button></li>`;
     return `<li class="tk-st"><i class="tk-dot" style="background:${c.cor}"></i><input data-stn="${i}" value="${esc(c.nome)}" maxlength="40" aria-label="Nome do status ${esc(c.nome)}">
       ${arq?`<small>Status final</small>`:`<button type="button" data-stup="${i}" aria-label="Subir ${esc(c.nome)}"${iv<=0?" disabled":""}>↑</button><button type="button" data-stdn="${i}" aria-label="Descer ${esc(c.nome)}"${iv>=vivos.length-2?" disabled":""}>↓</button><button type="button" data-stx="${i}" aria-label="Excluir ${esc(c.nome)}"${vivos.length<=2?" disabled":""}>Excluir</button>`}</li>`}).join("")}
-$("stcfg").onclick=()=>stAbrir();
+$("stcfg").onclick=()=>stAbrir();$("stq").onclick=()=>{if(adm&&canW){stAbrir();setTimeout(()=>$("stnovo").focus(),50)}};
 $("sclose").onclick=$("scancel").onclick=()=>$("sdlg").close();
 $("stlist").addEventListener("input",e=>{const i=e.target.dataset.stn;if(i!=null){stEd[+i].nome=e.target.value;stSuja=true}});
 $("stlist").addEventListener("change",e=>{const i=e.target.dataset.stdest;if(i!=null){stEd[+i].dest=e.target.value;stSuja=true}});
