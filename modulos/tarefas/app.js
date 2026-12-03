@@ -96,7 +96,7 @@ async function boot(){
   $("memw").hidden=!(user&&user.directory);loadDir();
   if(user&&user.directory&&me){ntOn=true;$("bell").hidden=false;let lim=false;
     db.collection("notif/"+me+"/itens").onSnapshot(sn=>{nts=sn.docs.map(d=>{const x=d.data()||{};return{id:d.id,at:+x.at||0,tid:str(x.tid,80),tt:str(x.tt,200),txt:str(x.txt,600),by:str(x.by,200),lida:!!x.lida}}).sort((a,b)=>b.at-a.at);renderBell();
-      if(!lim){lim=true;nts.forEach((n,i)=>{if(n.lida||i>=300)db.doc("notif/"+me+"/itens/"+n.id).delete().catch(()=>{})})}},()=>{})}$("mailcfg").hidden=!(mail&&mail.setConfig);
+      if(!lim){lim=true;const v7=Date.now()-NT_DIAS*864e5;nts.forEach((n,i)=>{if(n.at<v7||i>=300)db.doc("notif/"+me+"/itens/"+n.id).delete().catch(()=>{})})}},()=>{})}$("mailcfg").hidden=!(mail&&mail.setConfig);
   let first=true;const tm=setTimeout(()=>{if(first)conn("off","Base não respondeu, tentando…")},10000);
   try{const d=await db.doc("config/tarefas_status").get();if(d&&d.exists)setCols((d.data()||{}).lista)}catch(e){}
   let unT=null,atK="";
@@ -229,12 +229,12 @@ $("dlg").addEventListener("click",e=>{const o=e.target.closest(".tk-sug [data-ui
   if(!e.target.closest(".tk-sug,#tk-memq,#tk-cmt")){hideSug($("memsug"));hideSug($("cmsug"))}});
 function renderBell(){const n=nts.filter(x=>!x.lida).length,b=$("belln");b.hidden=!n;b.textContent=n>99?"99+":String(n);$("bell").setAttribute("aria-label",n?`Notificações: ${n} não lida${n==1?"":"s"}`:"Notificações");
   if($("ndlg").open)renderNts();try{if(window.LN_ST)LN_ST()}catch(e){}}
-function renderNts(){const L=nts.filter(x=>!x.lida);$("nall").disabled=!L.length;
-  $("nlist").innerHTML=L.length?L.slice(0,150).map(x=>`<li><button type="button" class="tk-nt novo${/^TAREFA ATRASADA/.test(x.txt)?" atr":""}" data-nt="${esc(x.id)}"><span class="tk-ntt">${esc(x.tt||"Tarefa")}</span><span>${esc(x.txt)}</span><small>${dh(x.at)}</small></button></li>`).join(""):`<li class="tk-hint" style="padding:12px 4px">Nenhuma notificação nova.</li>`}
-const ntDel=x=>{x.lida=true;db.doc("notif/"+me+"/itens/"+x.id).delete().catch(()=>{})};
+function renderNts(){const v7=Date.now()-NT_DIAS*864e5,L=nts.filter(x=>x.at>=v7);$("nall").disabled=!L.some(x=>!x.lida);
+  $("nlist").innerHTML=L.length?L.slice(0,150).map(x=>`<li><button type="button" class="tk-nt${x.lida?"":" novo"}${/^TAREFA ATRASADA/.test(x.txt)?" atr":""}" data-nt="${esc(x.id)}"><span class="tk-ntt">${esc(x.tt||"Tarefa")}</span><span>${esc(x.txt)}</span><small>${dh(x.at)}</small></button></li>`).join(""):`<li class="tk-hint" style="padding:12px 4px">Nenhuma notificação nos últimos ${NT_DIAS} dias.</li>`}
+const NT_DIAS=7,ntDel=x=>{x.lida=true;db.doc("notif/"+me+"/itens/"+x.id).update({lida:1}).catch(()=>{})};
 $("bell").onclick=()=>{renderNts();$("ndlg").showModal()};
 $("nclose").onclick=()=>$("ndlg").close();
-$("nall").onclick=()=>{nts.filter(x=>!x.lida).forEach(ntDel);renderBell();renderNts();$("ndlg").close();msg("Notificações marcadas como lidas.")};
+$("nall").onclick=()=>{nts.filter(x=>!x.lida).forEach(ntDel);renderBell();renderNts();msg("Notificações marcadas como lidas.")};
 $("nlist").addEventListener("click",async e=>{const b=e.target.closest("[data-nt]");if(!b)return;const x=nts.find(n=>n.id===b.dataset.nt);if(!x)return;
   if(!x.lida){ntDel(x);renderBell()}
   let t=tasks.find(k=>k.id===x.tid);$("ndlg").close();if(!t&&db.collection("tarefas").where){await loadArq();t=tasks.find(k=>k.id===x.tid)}if(!t){msg("Esta tarefa não existe mais.");return}tab=t.s;render();abrir(t.id)});
