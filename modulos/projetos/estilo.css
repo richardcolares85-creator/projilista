@@ -189,3 +189,65 @@
 
 #mod-postes .rm-nt{display:flex;flex-direction:column;gap:6px;margin-top:4px}#mod-postes .rnt{width:100%;margin:0;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;font-size:16px;line-height:1.25;resize:none;box-sizing:border-box;min-height:0;height:52px}#mod-postes .rnt::placeholder{color:var(--mu);opacity:.75;font-size:13px}#mod-postes .rm-nta{min-height:36px;font-size:13px;padding:0 8px}
 #mod-postes .pobs{width:100%;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:16px;line-height:1.35;resize:vertical;min-height:84px}#mod-postes .pobs::placeholder{color:var(--mu);opacity:.75}
+#mod-postes.modo-obra #g-proj,#mod-postes.modo-obra #tb-ex,#mod-postes.modo-obra [data-a=tex],#mod-postes.modo-obra [data-a=goex],#mod-postes.modo-obra [data-a=gcex],#mod-postes.modo-obra [data-a=goram],#mod-postes.modo-obra [data-a=exall],#mod-postes.modo-obra [data-a=exret]{display:none!important}
+
+#mod-postes.modo-obra #geo,#mod-postes.modo-obra #mapa{display:none!important}
+
+#mod-postes{--cin:#5b4636}
+@media (prefers-color-scheme:dark){#mod-postes{--cin:#c9a27a}}
+#mod-postes .cz{fill:var(--cin);font-weight:600}
+#mod-postes #ptb .ptd{border:1px solid var(--bd);border-left:4px solid var(--cin);border-radius:14px;margin:12px 0 4px;background:var(--card);overflow:hidden}
+#mod-postes #ptb .ptd>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;min-height:48px}
+#mod-postes #ptb .ptd>summary::-webkit-details-marker{display:none}
+#mod-postes #ptb .ptd>summary::after{content:"▸";margin-left:auto;color:var(--mu);transition:transform .15s}
+#mod-postes #ptb .ptd[open]>summary::after{transform:rotate(90deg)}
+#mod-postes #ptb .pti{width:28px;height:28px;flex:none;color:var(--cin)}
+#mod-postes #ptb .ptt{display:flex;flex-direction:column;gap:4px;min-width:0}
+#mod-postes #ptb .ptv{display:flex;flex-wrap:wrap;gap:4px}
+#mod-postes #ptb .ptv>span{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--bd)}
+#mod-postes #ptb .ptv>.ptc{background:var(--cin);border-color:var(--cin);color:var(--card);font-weight:700}
+#mod-postes #ptb .ptbody{padding:0 12px 12px;border-top:1px solid var(--bd)}
+#mod-postes #ptb .pts-src{margin:10px 0 4px;font-size:13px;color:var(--mu)}
+#mod-postes #ptb .lk{background:none;border:0;padding:0;color:var(--tx);text-decoration:underline;font:inherit;cursor:pointer;min-height:0}
+#mod-postes #ptb .pts{border:0;margin:10px 0 0;padding:0;min-width:0}
+#mod-postes #ptb .pts legend{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin-bottom:4px;padding:0}
+#mod-postes #ptb .pts-r{display:grid;grid-template-columns:repeat(var(--n),1fr);border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
+#mod-postes #ptb .pts-r button{position:relative;min-height:44px;border:0;border-right:1px solid var(--bd);border-radius:0;background:transparent;color:var(--tx);font:inherit;font-size:14px;font-weight:600;padding:0 2px;cursor:pointer;margin:0}
+#mod-postes #ptb .pts-r button:last-child{border-right:0}
+#mod-postes #ptb .pts-r button[aria-pressed=true]{background:var(--cin);color:var(--card)}
+#mod-postes #ptb .pts-r button.cad::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
+#mod-postes #ptb .pts-r button:focus-visible{outline:2px solid var(--tx);outline-offset:-3px}
+#mod-postes #ptb .pth3{margin:16px 0 6px;font-size:15px}
+#mod-postes #ptb .ptl{display:flex;flex-direction:column;gap:8px}
+#mod-postes #ptb .ptg{border:1px solid var(--bd);border-radius:10px;overflow:hidden;--k:var(--mt)}
+#mod-postes #ptb .ptg-bt{--k:var(--bt)}
+#mod-postes #ptb .ptgh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 10px;background:var(--bg)}
+#mod-postes #ptb .ptgh .lv{font-size:11px;font-weight:800;color:#fff;background:var(--k);border-radius:6px;padding:2px 6px}
+#mod-postes #ptb .ptgh small{width:100%;color:var(--mu);font-size:12px}
+#mod-postes #ptb .ptr{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 10px;border-top:1px solid var(--bd)}
+#mod-postes #ptb .ptr>b{font-size:16px;color:var(--cin);font-variant-numeric:tabular-nums}
+#mod-postes #ptb .ptr small{grid-column:1/-1;color:var(--mu);font-size:12px}
+#mod-postes #ptb .ptn{margin-top:10px;font-size:13px;color:var(--mu)}
+#mod-postes #ptb .ptn summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+#mod-postes #ptb .ptn p{margin:4px 0 0}
+
+#mod-postes .it .czl{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;margin-top:4px;padding:0;border:0}
+#mod-postes .czl>em{font-style:normal;white-space:nowrap;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--cin);color:var(--cin);font-variant-numeric:tabular-nums}
+
+#mod-postes .sp-it .sp-bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#mod-postes .sp-it .sp-pl{color:var(--mt);font-weight:800}
+#mod-postes .sp-it .sp-add{border-color:var(--mt);color:var(--mt);font-weight:700}
+#mod-postes #sec-BT .sp-add{border-color:var(--bt);color:var(--bt)}
+#mod-postes #sec-BT .sp-pl{color:var(--bt)}
+#mod-postes #sec-BT .sp-on{outline-color:var(--bt)}
+#mod-postes #sec-BT .sp2b{border-color:var(--bt);background:color-mix(in srgb,var(--bt) 12%,var(--card))}
+#mod-postes .sp-on{outline:2px solid var(--mt);outline-offset:2px;border-radius:8px}
+#mod-postes .sp2b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--mt) 12%,var(--card));border:1px solid var(--mt)}
+#mod-postes .sp2b span{flex:1 1 100%;font-size:13px;color:var(--mu)}
+#mod-postes .sp2b button{margin-left:auto;min-height:40px;padding:0 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+
+#mod-postes .corq{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--mt);background:color-mix(in srgb,var(--mt) 10%,var(--card))}
+#mod-postes .corq>span{font-size:13px;color:var(--mu)}
+#mod-postes .corq .row{margin:2px 0 0}
+#mod-postes .corq .op{border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+

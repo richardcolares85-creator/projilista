@@ -46,7 +46,7 @@ min-height:100vh;background:var(--lbg);color:var(--link);font:16px/1.55 "Nunito 
 #launch .ln-main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 56px}
 #launch .ln-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 #launch .ln-btn{--c:var(--a-nv);display:flex;flex-direction:column;gap:12px;padding:24px;min-height:220px;background:var(--lcard);border:1px solid var(--lline);border-bottom:4px solid var(--c);border-radius:14px;color:var(--link);text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
-#launch .ln-proj{--c:var(--a-or)}#launch .ln-tar{--c:var(--a-cy2)}#launch .ln-qd{--c:#b3441a}
+#launch .ln-proj{--c:var(--a-or)}#launch .ln-obra{--c:#5d6d7e}#launch .ln-tar{--c:var(--a-cy2)}#launch .ln-qd{--c:#b3441a}
 #launch .ln-btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(43,46,59,.55)}
 #launch .ln-btn:focus-visible{outline:3px solid var(--a-or);outline-offset:3px}
 #launch .ln-ico{width:56px;height:56px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none;clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:14px}

@@ -5,7 +5,7 @@
    "id": "projetos",
    "pasta": "modulos/projetos",
    "container": "mod-postes",
-   "titulo": "Projetos e Obras",
+   "titulo": "Projetos",
    "rotas": [
     "inicio",
     "instalar",
@@ -16,17 +16,30 @@
     "cabos-existente",
     "admin",
     "projetos",
-    "ramais"
+    "ramais",
+    "obras",
+    "obras-instalar",
+    "obras-retirar",
+    "obras-cabos-instalar",
+    "obras-cabos-retirar",
+    "obras-projetos"
    ],
    "rolarAoTopo": false,
    "cartoes": [
     {
      "rota": "inicio",
-     "titulo": "Projetos e Obras",
+     "titulo": "Projetos",
      "texto": "Rede existente, materiais, cabos e ramais por poste.",
      "cor": "#e07a2e",
      "icone": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 2v20M6 6h12M8 10h8M9 22h6\"/></svg>",
      "status": true
+    },
+    {
+     "rota": "obras",
+     "titulo": "Obras",
+     "texto": "Postes, estruturas e cabos a instalar e a retirar.",
+     "cor": "#5d6d7e",
+     "icone": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 20h20M5 20V9l7-5 7 5v11M9 20v-6h6v6\"/></svg>"
     },
     {
      "rota": "admin",
