@@ -7,6 +7,7 @@ modulos.json        lista dos itens da página inicial (cartões, rotas e pastas
 modulos/projetos/   Projetos e Obras + Admin   (modulo.html, estilo.css, app.js)
 modulos/tarefas/    Tarefas                    (modulo.html, estilo.css, app.js)
 modulos/queda/      Queda de tensão            (modulo.html, estilo.css, app.js)
+modulos/blinda/     BLINDA+ (blindagem)        (app.html roda numa janela própria; dados no Firebase em blinda/dados)
 modulos/_modelo/    ponto de partida para um item novo (não aparece até entrar em modulos.json)
 _headers            faz o navegador sempre buscar a versão mais nova dos arquivos
 
@@ -23,3 +24,8 @@ ACRESCENTAR UM ITEM NOVO
 
 Para tirar um item da página inicial sem apagar a pasta: em modulos.json, acrescente
 "ativo": false na entrada dele.
+
+BLINDA+
+Os dados do BLINDA+ (planilha base e edições) ficam só no Firebase, em blinda/dados, nunca neste repositório.
+Na primeira abertura, um administrador carrega o arquivo BLINDA_dados.json.
+Para substituir a planilha base depois, entre em projilista.netlify.app/#blinda-importar.
