@@ -1156,7 +1156,13 @@ function doUndo(){const u=undo.pop();$('bUndo').disabled=!undo.length;if(!u)retu
 $('bUndo').onclick=doUndo;
 
 /* ---------- persistência ---------- */
-const sync=(t,warn)=>{$('sync').textContent=t;$('sync').classList.toggle('warn',!!warn)};
+const sync=(t,warn)=>{$('sync').textContent=t;$('sync').classList.toggle('warn',!!warn);$('sync').title=window.__PLDIAG?'Clique para ver o diagnóstico da conexão':''};
+function syncDiag(){const D=window.__PLDIAG;if(!D)return;const s=Math.round((Date.now()-D.t0)/1000),E=Object.entries(D.esc);
+  const txt=['BLINDA+ · diagnóstico da conexão','Página aberta há '+s+' s · navegador '+(navigator.onLine?'online':'OFFLINE'),'Modo: '+mode+' · somente leitura: '+(readOnly?'sim':'não')+' · pendentes de gravação: '+dirty.size,'',
+    ...E.map(([k,e])=>k+': '+e.n+' resposta(s), '+e.servidor+' do servidor'+(e.ms!=null?' (primeira em '+(e.ms/1000).toFixed(1)+' s)':' · NENHUMA do servidor')),'',
+    D.erros.length?'Erros:':'Nenhum erro registrado.',...D.erros.slice(-8).map(x=>x.em+' · '+x.k+' · '+(x.code||'')+' · '+x.msg)].join('\n');
+  openPop(`<div class="ttl">Diagnóstico da conexão</div><div class="imp"><textarea readonly class="pin" rows="14" style="width:100%;font:12px ui-monospace,monospace">${esc(txt)}</textarea><p class="cnote">Copie este texto e mande para o Claude.</p></div><div class="row2"><button class="btn" data-x>Fechar</button><button class="btn pri" data-cp>Copiar</button></div>`,null,true);pop.style.width='min(640px,calc(100vw - 16px))';
+  pop.onclick=e=>{if(e.target.closest('[data-x]'))closePop();else if(e.target.closest('[data-cp]')){navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Diagnóstico copiado'))}}}
 const dirty=new Set();let flushT,chain=Promise.resolve(),schemaChain=Promise.resolve();
 function persistRow(r){if(mode!=='db'){saveLocal();return}dirty.add(r);sync('Salvando…');clearTimeout(flushT);flushT=setTimeout(flush,350)}
 const inflight=new Map();
@@ -1610,7 +1616,7 @@ function projDialog(){if(!canV('lev')){toast('Só administradores gerais e admin
     pop.onclick=async e=>{if(e.target.closest('[data-x]'))return closePop();const b=e.target.closest('[data-rmp]');if(b&&await projSave(PROJ.filter(x=>x!==b.dataset.rmp))){draw();projRefresh()}}};draw()}
 function projRefresh(){if($('home').hidden)return;if(lws&&$('ws'))wsRefocus();else if(pws&&$('pws'))pwRefocus();else homeQueue()}
 function cadBtn(){applyRO();$('bCadP').hidden=!canV('lev');$('bAdmV').hidden=!isAdmin;$('bClean').hidden=platRO||!(isAdmin||myV().length);$('bImp').hidden=!canV('projeto');$('bImpP').hidden=!canV('prog')}
-$('bCadP').onclick=projDialog;$('bAdmV').onclick=admDialog;$('rbAlert').onclick=rduDialog;
+$('bCadP').onclick=projDialog;$('bAdmV').onclick=admDialog;$('sync').onclick=syncDiag;$('rbAlert').onclick=rduDialog;
 const orcIds=()=>new Set(ORC.map(x=>x[1]).filter(id=>id!=='p16'&&id!=='p3').concat(['p40','p41','p42',PJ.oe]));
 function cleanSecs(){const g=(c)=>grp(c),ok=c=>c.t!=='calc',ORCIDS=orcIds();
   return [['lev','Levantamento','grupo, responsáveis, data, situação e histórico de levantamento; pedido de RDU',schema.cols.filter(c=>g(c)==='levantamento'&&c.id!=='l6'&&ok(c)).map(c=>c.id).concat(['_lg','_lev','_lrdu','_prdu'])],

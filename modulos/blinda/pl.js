@@ -7,10 +7,14 @@ let DB=null,U=null;
 /* o Firebase roda na janela de cima e só aceita objetos criados lá: copia cada valor gravado para aquela janela */
 let PJ=JSON;try{PJ=window.parent.JSON}catch(e){}
 const toP=d=>d==null?d:PJ.parse(JSON.stringify(d));
-const wDoc=r=>Object.assign({},r,{set:d=>r.set(toP(d)),update:d=>r.update(toP(d)),collection:c=>wCol(r.collection(c))});
+/* diagnóstico da conexão: quando cada escuta recebeu dados do servidor e qual erro deu */
+const DIAG=window.__PLDIAG={t0:Date.now(),esc:{},erros:[]};
+const wSnap=(r,nome)=>(next,err)=>{const k=nome.replace(PFX,'');DIAG.esc[k]=DIAG.esc[k]||{n:0,servidor:0,ms:null};
+  return r.onSnapshot(s=>{const e=DIAG.esc[k];e.n++;if(!(s.metadata&&s.metadata.fromCache)){e.servidor++;if(e.ms==null)e.ms=Date.now()-DIAG.t0}next(s)},x=>{DIAG.erros.push({k,code:x&&x.code,msg:String(x&&x.message||x).slice(0,200),em:new Date().toLocaleTimeString('pt-BR')});if(err)err(x)})};
+const wDoc=r=>Object.assign({},r,{set:d=>r.set(toP(d)),update:d=>r.update(toP(d)),collection:c=>wCol(r.collection(c)),onSnapshot:wSnap(r,r.path||'doc')});
 const wQ=q=>Object.assign({},q);
-const wCol=c=>Object.assign({},c,{doc:id=>wDoc(c.doc(id)),add:async d=>wDoc(await c.add(toP(d))),where:(f,op,v)=>wQ(c.where(f,op,toP(v)))});
-const wrapDb=D=>({doc:p=>wDoc(D.doc(PFX+p)),collection:p=>wCol(D.collection(PFX+p))});
+const wCol=c=>Object.assign({},c,{onSnapshot:wSnap(c,c.path||'col'),doc:id=>wDoc(c.doc(id)),add:async d=>wDoc(await c.add(toP(d))),where:(f,op,v)=>wQ(c.where(f,op,toP(v)))});
+const wrapDb=D=>({doc:p=>wDoc(Object.assign(D.doc(PFX+p),{path:p})),collection:p=>wCol(Object.assign(D.collection(PFX+p),{path:p}))});
 const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 const gerais=async()=>{try{const s=await DB.doc('config/admvisao').get(),v=s.exists?s.data():null;return v&&Array.isArray(v.gerais)?v.gerais.map(String):[]}catch(e){return []}};
 const wrapUser=u=>Object.assign({},u,{isOwner:async()=>false,canEdit:async()=>{const g=await gerais();if(!g.length)return true;return g.includes(String(await u.id()||''))}});
