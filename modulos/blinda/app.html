@@ -2036,6 +2036,8 @@ function nfOf(v){const hoje=isoD(new Date()),out=[],add=(n,t,lvl,go)=>{if(n)out.
 let NFC=null;const nfAll=()=>{if(!NFC){NFC={};for(const v of VKEYS)try{NFC[v]=nfOf(v)}catch(e){NFC[v]=[]}setTimeout(()=>NFC=null,0)}return NFC};
 function bellHtml(v){const L=nfAll()[v]||[],n=L.reduce((s,x)=>s+(x.lvl==='h'?1:0),0)||L.length,me=isVAdm(v);if(!L.length)return `<button class="vbell off" data-bell="${v}" title="Nada pendente nesta visão">🔔</button>`;
   return `<button class="vbell${L.some(x=>x.lvl==='esp')?' esp':L.some(x=>x.lvl==='h')?' hot':''}${me?' me':''}" data-bell="${v}" title="${esc(L.length+' aviso(s)'+(me?' · você é admin desta visão':''))}">🔔<i>${fmtN(L.length)}</i></button>`}
+let BELLT=null;
+function bellsRefresh(){NFC=null;for(const b of document.querySelectorAll('.vbell[data-bell]')){const t=document.createElement('template');t.innerHTML=bellHtml(b.dataset.bell);b.replaceWith(t.content.firstChild)}}
 function bellPop(v,anchor){const L=nfAll()[v]||[],A=(ADMV[v]||[]);
   openPop(`<div class="ttl">🔔 ${esc(VNAME[v])}</div><div class="imp">${L.length?`<div class="nfl">${L.map((x,i)=>`<div class="nfi ${x.lvl}${x.go?' go':''}"${x.go?` data-nfa="${i}" role="button" tabindex="0" title="Ver"`:''}>${x.lvl==='esp'?'<b>🚨</b>':'<b>'+fmtN(x.n)+'</b>'}<span>${esc(x.t)}</span>${x.go?'<em class="nfgo">ver →</em>':''}</div>`).join('')}</div>`:'<p class="vsub" style="margin:0">Nenhuma ação pendente nesta visão.</p>'}
     <p class="cnote" id="nfadm" style="margin-top:10px">${A.length?'Admins desta visão: …':'Nenhum admin específico cadastrado para esta visão.'}${isVAdm(v)?' <b>Você é admin desta visão.</b>':''}</p></div>
@@ -2086,7 +2088,7 @@ async function rduAuto(r,grupo,quiet){if(rduOf(r))return true;const cI=findCol('
 async function rduFila(){if(RBRUN||readOnly)return;const L=prduList();if(!L.length||!rbFree().length)return;RBRUN=true;let n=0;
   try{for(const r of L){if(!rbFree().length)break;if(await rduAuto(r,(prdu(r)||{}).grupo,true))n++}}finally{RBRUN=false}
   if(n){toast(fmtN(n)+' pedido(s) de RDU da fila atendido(s) pelo repositório');if(!$('home').hidden)homeQueue()}}
-function rbChanged(){rbAlertDraw();if(!$('pop').hidden&&$('rbdlg'))rduDialogDraw();clearTimeout(RBT);RBT=setTimeout(rduFila,1500)}
+function rbChanged(){rbAlertDraw();clearTimeout(BELLT);BELLT=setTimeout(bellsRefresh,300);if(!$('pop').hidden&&$('rbdlg'))rduDialogDraw();clearTimeout(RBT);RBT=setTimeout(rduFila,1500)}
 let RBV={pg:0,tab:'livres'};
 function rduDialog(){RBV={pg:0,tab:'livres'};openPop('<div id="rbdlg"></div>',null,true);pop.style.width='min(720px,calc(100vw - 16px))';rduDialogDraw();
   pop.onclick=e=>{const t=e.target.closest('[data-rbt],[data-rbpg],[data-rbadd],[data-rbdel],[data-x]');if(!t)return;const d=t.dataset;
@@ -2273,7 +2275,7 @@ function ggWire(){const W=$('gws');if(!W)return;const w=gws,f=w.f;const keep=()=
 let ggRAF=0,ggFoc=null,ggKO=false;function ggRefocus(id,ko){if(id)ggFoc=id;if(ko)ggKO=true;if(ggRAF)return;ggRAF=requestAnimationFrame(()=>{ggRAF=0;const fid=ggFoc,k=ggKO;ggFoc=null;ggKO=false;if(gws&&$('gws')){const a=document.activeElement,pos=a&&a.selectionStart;$('hres').innerHTML=ggRender();ggWire();if(k){const dd=document.querySelector('#gws .rdd');if(dd)dd.open=true}if(fid){const i=$(fid);if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}}})}
 /* ---------- página inicial (consulta + painel) ---------- */
 let restrict=null,restrictRank=null,homeT=null;
-const homeQueue=()=>{clearTimeout(homeT);homeT=setTimeout(homeRes,120)};
+const homeQueue=()=>{clearTimeout(homeT);homeT=setTimeout(()=>{homeRes();bellsRefresh()},120)};
 const gids=g=>schema.cols.filter(c=>grp(c)===g).map(c=>c.id);
 const VDEF={get lev(){return KEYS.concat(['c10','c14','c7','p16'],gids('levantamento'))},get base(){return gids('base').concat(['l3','l4'])},
   get projeto(){return KEYS.concat(['l4','l3'],gids('projeto'))},
@@ -2371,7 +2373,7 @@ $('bHome').onclick=goHome;
     if(d.exall){if(d.exall==='ask'){expConf=true;return homeRes()}expConf=false;if(d.exall==='yes'){const ex=($('hres')._rows||[]).filter(isExp);setExp(ex,'NAO');toast(fmtN(ex.length)+' instalações liberadas')}return homeDraw()}
     const tog=(k,v)=>{RQ[k]=RQ[k].includes(v)?RQ[k].filter(x=>x!==v):RQ[k].concat(v)};
     if(d.vis&&lws&&d.vis!=='lev'){}
-    if(d.bell){return bellPop(d.bell,b)}
+    if(d.bell){bellsRefresh();return bellPop(d.bell,document.querySelector('.vbell[data-bell="'+d.bell+'"]')||b)}
     if(d.vis){ODF=null;RQ.visao=d.vis;RQ.abertos=[d.vis]}else if(false){const A=RQ.abertos||[];if(A.includes(d.vis))RQ.abertos=A.filter(x=>x!==d.vis);else{RQ.abertos=A.concat(d.vis);RQ.visao=d.vis}}
     else if(d.pre){const p=PRESETS.find(x=>x[0]===d.pre);RQ=Object.assign(RQ0(),{vcols:RQ.vcols,ano:RQ.ano,bairros:RQ.bairros,abertos:RQ.abertos},JSON.parse(JSON.stringify(p[2])))}
     else if(d.per){RQ.per=d.per;if(d.pc==='proj'||d.pc==='lev')RQ.campo=d.pc;else if(RQ.campo==='proj'||RQ.campo==='lev')RQ.campo='prog'}
