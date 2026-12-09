@@ -6,6 +6,8 @@ let ready;window.__fbReady=new Promise(r=>ready=r);
 if(typeof firebase==="undefined"){g("fb-msg").textContent="Não foi possível carregar o Firebase. Verifique a internet e recarregue a página.";return}
 firebase.initializeApp(cfg);
 const auth=firebase.auth(),fs=firebase.firestore();
+/* conexão por long polling: funciona atrás de proxy, firewall, antivírus e bloqueadores que seguram a conexão contínua do Firestore */
+try{fs.settings({experimentalForceLongPolling:true,merge:true})}catch(e){console.warn('Firestore settings',e)}
 const code=e=>(console.error("Firestore",e),{code:e&&e.code==="permission-denied"?"invalid_argument":e&&e.code==="resource-exhausted"?"quota_exceeded":"unavailable",message:String(e&&e.message||e)});
 const wrap=p=>p.catch(e=>{throw code(e)});
 /* Firestore não aceita listas dentro de listas: esses documentos vão como texto JSON */
