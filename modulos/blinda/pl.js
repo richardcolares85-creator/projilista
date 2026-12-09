@@ -4,7 +4,13 @@
 let up=null;try{up=window.parent&&window.parent!==window?window.parent.claude:null}catch(e){}
 const PFX='blinda/dados/';
 let DB=null,U=null;
-const wrapDb=D=>({doc:p=>D.doc(PFX+p),collection:p=>D.collection(PFX+p)});
+/* o Firebase roda na janela de cima e só aceita objetos criados lá: copia cada valor gravado para aquela janela */
+let PJ=JSON;try{PJ=window.parent.JSON}catch(e){}
+const toP=d=>d==null?d:PJ.parse(JSON.stringify(d));
+const wDoc=r=>Object.assign({},r,{set:d=>r.set(toP(d)),update:d=>r.update(toP(d)),collection:c=>wCol(r.collection(c))});
+const wQ=q=>Object.assign({},q);
+const wCol=c=>Object.assign({},c,{doc:id=>wDoc(c.doc(id)),add:async d=>wDoc(await c.add(toP(d))),where:(f,op,v)=>wQ(c.where(f,op,toP(v)))});
+const wrapDb=D=>({doc:p=>wDoc(D.doc(PFX+p)),collection:p=>wCol(D.collection(PFX+p))});
 const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 const gerais=async()=>{try{const s=await DB.doc('config/admvisao').get(),v=s.exists?s.data():null;return v&&Array.isArray(v.gerais)?v.gerais.map(String):[]}catch(e){return []}};
 const wrapUser=u=>Object.assign({},u,{isOwner:async()=>false,canEdit:async()=>{const g=await gerais();if(!g.length)return true;return g.includes(String(await u.id()||''))}});
