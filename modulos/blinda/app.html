@@ -1192,8 +1192,11 @@ async function connect(){
   const done=m=>{if(!m.fromCache){got++;if(got>=4){clearTimeout(to);if(!dirty.size)sync('Salvo na nuvem')}}};
   db.doc('config/esquema').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Array.isArray(v.cols)&&v.cols.length)schema=migrate(JSON.parse(JSON.stringify(v)))}else if(!s.metadata.fromCache)schema=defaultSchema();
     if(!editing)refresh(true);done(s.metadata)},err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
-  db.collection('edicoes').onSnapshot(s=>{const m=new Map();for(const doc of s.docs){const r=fromId(doc.id);if(validKey(r))m.set(r,fixObj({...doc.data()}))}
-    for(const r of new Set([...dirty,...inflight.keys()])){if(edits.has(r))m.set(r,edits.get(r));else m.delete(r)}edits=m;if(!editing)refresh(true);done(s.metadata)},err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
+  let edChk=false;const onEd=s=>{const m=new Map();for(const doc of s.docs){const r=fromId(doc.id);if(validKey(r))m.set(r,fixObj({...doc.data()}))}
+    for(const r of new Set([...dirty,...inflight.keys()])){if(edits.has(r))m.set(r,edits.get(r));else m.delete(r)}edits=m;if(!editing)refresh(true);done(s.metadata);
+    /* às vezes o Firebase não avisa quando o servidor só confirma a cópia local: pede a confirmação direto */
+    if(s.metadata&&s.metadata.fromCache&&!edChk){edChk=true;setTimeout(()=>db.collection('edicoes').get().then(x=>{if(x&&x.metadata&&!x.metadata.fromCache)onEd(x);else edChk=false}).catch(()=>{edChk=false}),1500)}};
+  db.collection('edicoes').onSnapshot(onEd,err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
   db.collection('novas').onSnapshot(s=>{const m=new Map();for(const doc of s.docs){const k=doc.id,d=doc.data();if(validKey(k)&&d&&typeof d.t==='number')m.set(k,{t:d.t,after:typeof d.after==='string'?d.after:undefined,before:typeof d.before==='string'?d.before:undefined})}
     novas=m;buildOrder();if(!editing)refresh(true);done(s.metadata)},err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
   db.collection('levgrupos').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v&&typeof v.nome==='string')m.set(d.id,{nome:fixS(v.nome),resp:Array.isArray(v.resp)?v.resp.map(String):[],criado:String(v.criado||''),data:/^\d{4}-\d{2}-\d{2}$/.test(v.data||'')?v.data:''})}LG=keepFresh(m,LG);if(!$('home').hidden&&RQ.visao==='lev'&&!lws)homeQueue()},()=>{});
