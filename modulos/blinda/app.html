@@ -320,7 +320,7 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 .band>*,.hhero>*{position:relative;z-index:1}.hhero{position:relative;overflow:hidden}
 .brandlab{display:flex;flex-direction:column;line-height:1.05}.brandlab small{font:500 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--tint);opacity:.95}
 .brand h1 .plus{color:var(--amb-orange)}
-.rbfill{border-color:var(--amb-orange)!important}.jusby{display:block;color:var(--mute);font-size:11.5px;font-weight:500}.bfil .exhead{margin-bottom:14px}.bfil .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--head)}
+.rbfill{border-color:var(--amb-orange)!important}.medt{display:block;color:var(--sel);font-size:11.5px;font-weight:600}.jusby{display:block;color:var(--mute);font-size:11.5px;font-weight:500}.bfil .exhead{margin-bottom:14px}.bfil .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--head)}
 .bfil .seg button{height:40px;padding:0 14px;border:0;background:transparent;color:var(--ink);font:600 13.5px Inter;cursor:pointer}.bfil .seg button+button{border-left:1px solid var(--line)}
 .bfil .seg button[aria-pressed=true]{background:var(--band);color:#fff}
 .bfil .bfg{display:grid;grid-template-columns:auto minmax(220px,1fr) auto;gap:18px;align-items:start}.bfil h4{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:600}
@@ -462,6 +462,7 @@ function migrate(sc){const a=sc.cols.find(c=>c.id==='c20'),b=sc.cols.find(c=>c.i
     const st=sc.cols.find(c=>c.id==='p1');if(st&&st.opts&&!st.opts.includes('CANCELADO'))st.opts.push('CANCELADO')}
   if(!(sc.v>=17)){sc.v=17;const st=sc.cols.find(c=>c.id==='o41');if(st&&st.opts&&!st.opts.includes('DESISTENCIA'))st.opts.push('DESISTENCIA')}
   if(!(sc.v>=18)){sc.v=18;const o=sc.cols.find(c=>c.id==='o34');if(o&&o.opts)for(const x of ['CONCLUIDO','DESISTENCIA'])if(!o.opts.includes(x))o.opts.push(x)}
+  if(!(sc.v>=19)){sc.v=19;if(!sc.cols.some(c=>c.id==='m1')){const at=sc.cols.reduce((k,c,i)=>grp(c)==='levantamento'?i:k,-1)+1||sc.cols.length;sc.cols.splice(at,0,{id:'m1',name:'NUMERO DO MEDIDOR',g:'levantamento',t:'texto',w:170},{id:'m2',name:'TIPO DE MEDIDOR',g:'levantamento',t:'lista',opts:['SGREDE','POWER MANAGER','EASYTRAFO'],w:170})}}
   return sc}
 const colById=id=>schema.cols.find(c=>c.id===id);
 const findCol=(id,name)=>colById(id)||schema.cols.find(c=>c.name.toUpperCase()===name);
@@ -587,6 +588,7 @@ function setCells(list,record=true){ // list: [{r,id,v}]
     if(bad.length){setTimeout(()=>rduPrompt(bad[0].r,{v:bad[0].v,t:bad[0].t,more:bad.length-1}),0);if(!list.length){refresh(true);return}}}
   for(const x of list)if(x.id==='p16'&&String(x.v??'').trim())rbBind(x.r,x.v);
   if(record)list=pjHooks(list);
+  {const add=[];for(const x of list)if(x.id==='m1'&&!list.some(y=>y.r===x.r&&y.id==='m2')){const n=String(x.v??'').replace(/\D/g,'').length;add.push({r:x.r,id:'m2',v:MEDT[n]||''})}if(add.length)list=list.concat(add)}
   if(record&&!list.some(x=>x.id==='_jus')){const by=new Map();for(const x of list)if(JUSC.includes(x.id)){if(!by.has(x.r))by.set(x.r,[]);by.get(x.r).push(x)}
     for(const [r,L] of by){const v=Object.assign({},jget(r,'_jus')||{});let ch=false;const p1n=(()=>{const y=[...list].reverse().find(y=>y.r===r&&y.id==='p1');return norm(y?y.v:val(r,colById('p1')||{id:'p1'}))})(),j7n=(()=>{const y=[...list].reverse().find(y=>y.r===r&&y.id==='j7');return y?String(y.v||''):String(val(r,colById('j7')||{id:'j7'})||'')})();
       for(const x of L){if(x.id==='p13'&&p1n!=='CANCELADO'&&!j7n){if(v.p13){delete v.p13;ch=true}continue}const t=String(x.v??'').trim();if(t&&String(val(r,colById(x.id)||{id:x.id})??'').trim()!==t){v[x.id]={id:ME||'',em:new Date().toISOString()};ch=true}else if(!t&&v[x.id]){delete v[x.id];ch=true}}
@@ -989,6 +991,8 @@ const reprogOf=r=>jget(r,'_reprog');
 const sthOf=r=>jget(r,'_sth')||[];
 /* quem preencheu cada justificativa: _jus = {coluna:{id,em}}; nomes resolvidos na hora de mostrar */
 const JUSC=['o42','p13','c4'];
+const MEDT={4:'SGREDE',6:'POWER MANAGER',8:'EASYTRAFO'};
+const medTxt=r=>{const a=String(val(r,colById('m1')||{id:'m1'})||'').trim(),b=String(val(r,colById('m2')||{id:'m2'})||'').trim();return a?'Medidor '+a+(b?' · '+b:''):''};
 const jusOf=(r,col)=>{const v=jget(r,'_jus');return v&&v[col]||null};
 const NM=new Map(),NMQ=new Set();let NMT=null;
 function nameOf(id){if(!id)return '';if(NM.has(id))return NM.get(id);NMQ.add(id);clearTimeout(NMT);NMT=setTimeout(nmFetch,60);return '…'}
@@ -1530,7 +1534,7 @@ function wsMemRows(){const Q=norm(lws.q),cI=findCol('c5','INSTALAÇÃO'),cB=find
   if(Q.length>=2)L=L.filter(r=>norm(cI?val(r,cI):'').includes(Q)||norm(cB?val(r,cB):'').includes(Q)||norm(lws.mem.get(r).rdu).includes(Q));return L}
 const pager=(n,pg,attr)=>{const np=Math.max(1,Math.ceil(n/LWN));return n>LWN?`<div class="lpag"><button class="btn" ${attr}="-1"${pg?'':' disabled'}>‹ Anterior</button><span>${fmtN(pg*LWN+1)}–${fmtN(Math.min(n,pg*LWN+LWN))} de ${fmtN(n)}</span><button class="btn" ${attr}="1"${pg<np-1?'':' disabled'}>Próxima ›</button></div>`:''};
 function wsCells(r){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cU=colById('c10'),cT=colById('c14'),cP=colById('c7'),cM=colById('c18'),lnk=cM?String(val(r,cM)):'';
-  return `<td><b>${esc(cI?disp(cI,val(r,cI)):'')}</b><small>${esc(cB?val(r,cB):'')}${psLev(r)?' <span class="chip k5" title="'+esc('Programação '+brD(progDate(r)))+'">Programada sem levantamento</span>':''}</small></td><td class="n">${esc(cU?disp(cU,val(r,cU)):'')}</td><td class="n">${esc(disp({t:'numero'},lv(r,'pb')))}</td><td class="n">${esc(cT?disp(cT,val(r,cT)):'')}</td><td class="n">${esc(cP?disp(cP,val(r,cP)):'')}</td><td>${/^https:\/\//.test(lnk)?`<a href="${esc(lnk)}" target="_blank" rel="noopener">mapa ↗</a>`:'<span class="vsub">—</span>'}</td>`}
+  return `<td><b>${esc(cI?disp(cI,val(r,cI)):'')}</b><small>${esc(cB?val(r,cB):'')}${psLev(r)?' <span class="chip k5" title="'+esc('Programação '+brD(progDate(r)))+'">Programada sem levantamento</span>':''}${medTxt(r)?'<span class="medt">'+esc(medTxt(r))+'</span>':''}</small></td><td class="n">${esc(cU?disp(cU,val(r,cU)):'')}</td><td class="n">${esc(disp({t:'numero'},lv(r,'pb')))}</td><td class="n">${esc(cT?disp(cT,val(r,cT)):'')}</td><td class="n">${esc(cP?disp(cP,val(r,cP)):'')}</td><td>${/^https:\/\//.test(lnk)?`<a href="${esc(lnk)}" target="_blank" rel="noopener">mapa ↗</a>`:'<span class="vsub">—</span>'}</td>`}
 function wsRender(){const w=lws,M=wsMemRows(),np=Math.max(1,Math.ceil(M.length/LWN));if(w.pg>=np)w.pg=np-1;
   let re=0,ca=0;for(const o of w.mem.values()){if(o.sit==='REALIZADO')re++;else if(o.sit==='CANCELADO')ca++}
   const A=wsAddRows(),anp=Math.max(1,Math.ceil(A.length/LWN));if(w.apg>=anp)w.apg=anp-1;
@@ -1790,7 +1794,7 @@ function pwAddRows(){const w=pws,a=w.af,Q=norm(w.aq),D=digits(w.aq),cA=findCol('
 function pwMemRows(){const Q=norm(pws.q),cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cR=colById('p16');let L=[...pws.mem.keys()];
   if(Q.length>=2)L=L.filter(r=>norm(cI?val(r,cI):'').includes(Q)||norm(cB?val(r,cB):'').includes(Q)||(cR&&norm(val(r,cR)).includes(Q)));return L}
 function pwCells(r){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cR=colById('p16'),s=levSit(r);
-  return `<td><b>${esc(cI?disp(cI,val(r,cI)):'')}</b><small>${esc(cB?val(r,cB):'')}</small></td><td>${esc(cR?val(r,cR):'')||'<span class="vsub">—</span>'}</td><td>${s==='REALIZADO'?'<span class="chip k3">LEVANTADA</span><small>'+esc(brD(lv(r,'d'))||'')+'</small>':s==='CANCELADO'?'<span class="chip k5">CANCELADA</span>':s==='PENDENTE'?'<span class="chip k0">PENDENTE</span>':'<span class="vsub">—</span>'}</td>`}
+  return `<td><b>${esc(cI?disp(cI,val(r,cI)):'')}</b><small>${esc(cB?val(r,cB):'')}${medTxt(r)?'<span class="medt">'+esc(medTxt(r))+'</span>':''}</small></td><td>${esc(cR?val(r,cR):'')||'<span class="vsub">—</span>'}</td><td>${s==='REALIZADO'?'<span class="chip k3">LEVANTADA</span><small>'+esc(brD(lv(r,'d'))||'')+'</small>':s==='CANCELADO'?'<span class="chip k5">CANCELADA</span>':s==='PENDENTE'?'<span class="chip k0">PENDENTE</span>':'<span class="vsub">—</span>'}</td>`}
 function pwAskMerge(v,others){const w=pws,hoje=isoD(new Date());let n=0,ab=0;for(const g of others)for(const r of g.rows){n++;if(!pjDone(pjFromRow(r)))ab++}
   const T=others.slice().sort((a,b)=>String(a.criado).localeCompare(String(b.criado)))[0];
   openPop(`<div class="ttl">${esc(v)} já tem projetos</div><div class="imp">
@@ -2340,11 +2344,11 @@ let restrict=null,restrictRank=null,homeT=null;
 const homeQueue=()=>{clearTimeout(homeT);homeT=setTimeout(()=>{homeRes();bellsRefresh()},120)};
 const gids=g=>schema.cols.filter(c=>grp(c)===g).map(c=>c.id);
 const VDEF={get lev(){return KEYS.concat(['c10','c14','c7','p16'],gids('levantamento'))},get base(){return gids('base').concat(['l3','l4'])},
-  get projeto(){return KEYS.concat(['l4','l3'],gids('projeto'))},
+  get projeto(){return KEYS.concat(['l4','l3','m1','m2'],gids('projeto'))},
   prog:['c25','c0','c5','c18','g1','g2','g3','c10','l6','c14','p16','l4','l3','p1','j1','j5','j6','p3','o41','o27','o28'],
   get obras(){return KEYS.concat(schema.cols.filter(c=>grp(c)==='obra').map(c=>c.id))}};
 const VNAME={lev:'Visão Levantamento',base:'Visão Base',projeto:'Visão Projeto',prog:'Visão Programações',obras:'Visão Obras'};
-const vcand=v=>v==='prog'?KEYS.map(colById).filter(Boolean).concat(schema.cols.filter(c=>!KEYS.includes(c.id)&&grp(c)!=='fechamento')):v==='base'?schema.cols.filter(c=>grp(c)==='base'||c.id==='l3'||c.id==='l4'):v==='lev'?schema.cols.filter(c=>grp(c)==='base'||grp(c)==='levantamento'||c.id==='p16'):KEYS.map(colById).filter(Boolean).concat(v==='projeto'?['l4','l3'].map(colById).filter(Boolean):[]).concat(schema.cols.filter(c=>grp(c)===(v==='obras'?'obra':'projeto')||(v==='obras'&&MIRROR.fechamento(c)&&false)));
+const vcand=v=>v==='prog'?KEYS.map(colById).filter(Boolean).concat(schema.cols.filter(c=>!KEYS.includes(c.id)&&grp(c)!=='fechamento')):v==='base'?schema.cols.filter(c=>grp(c)==='base'||c.id==='l3'||c.id==='l4'):v==='lev'?schema.cols.filter(c=>grp(c)==='base'||grp(c)==='levantamento'||c.id==='p16'):KEYS.map(colById).filter(Boolean).concat(v==='projeto'?['l4','l3','m1','m2'].map(colById).filter(Boolean):[]).concat(schema.cols.filter(c=>grp(c)===(v==='obras'?'obra':'projeto')||(v==='obras'&&MIRROR.fechamento(c)&&false)));
 const vcolsOf=v=>{const C=RQ.vcols&&RQ.vcols[v];const L=(C&&C.length?C:null)||VDEF[v]||VDEF.obras;return L.filter(id=>colById(id))};
 function vbadge(v,q=RQ){if(v==='lev')return q.lgrp.length+q.lsit.length+(q.lrdu!=='todos'?1:0)+(q.lmapa!=='todos'?1:0)+(q.linst?1:0)+Object.values(q.lr||{}).filter(([a,b])=>a!==''&&a!=null||b!==''&&b!=null).length+(q.campo==='lev'&&q.per!=='todos'?1:0);if(v==='base')return (q.exp?1:0)+q.mot.length+q.rede.length;if(v==='prog')return 0;if(v==='projeto')return (q.orc!=='todos'?1:0)+q.stp.length+q.plsit.length+q.pgrp.length+(q.campo==='proj'&&q.per!=='todos'?1:0);return q.status.length+q.ctr.length+(['prog','conc','ence'].includes(q.campo)&&q.per!=='todos'?1:0)}
 function ctxRows(){const q=RQ,cA=findCol('c25','ANO'),cB=findCol('c0','NOME_BAIRRO'),bs=new Set(q.bairros);return active.filter(r=>(!q.ano||!cA||String(val(r,cA))===q.ano)&&(!bs.size||!cB||bs.has(String(val(r,cB)))))}
