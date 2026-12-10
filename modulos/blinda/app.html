@@ -320,7 +320,7 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 .band>*,.hhero>*{position:relative;z-index:1}.hhero{position:relative;overflow:hidden}
 .brandlab{display:flex;flex-direction:column;line-height:1.05}.brandlab small{font:500 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--tint);opacity:.95}
 .brand h1 .plus{color:var(--amb-orange)}
-.rbfill{border-color:var(--amb-orange)!important}.bfil .exhead{margin-bottom:14px}.bfil .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--head)}
+.rbfill{border-color:var(--amb-orange)!important}.jusby{display:block;color:var(--mute);font-size:11.5px;font-weight:500}.bfil .exhead{margin-bottom:14px}.bfil .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--head)}
 .bfil .seg button{height:40px;padding:0 14px;border:0;background:transparent;color:var(--ink);font:600 13.5px Inter;cursor:pointer}.bfil .seg button+button{border-left:1px solid var(--line)}
 .bfil .seg button[aria-pressed=true]{background:var(--band);color:#fff}
 .bfil .bfg{display:grid;grid-template-columns:auto minmax(220px,1fr) auto;gap:18px;align-items:start}.bfil h4{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:600}
@@ -542,7 +542,7 @@ function paint(force){
     cols.forEach((c,ci)=>{const v=val(r,c);let inner=esc(disp(c,v));
       if(c.t==='lista'&&v!==''){const k=(c.opts||[]).indexOf(v),u=String(v).toUpperCase();const kk=/CANCEL/.test(u)?5:/CONCLU|^ENCE|APROVADO|ENTREGUE/.test(u)?3:k<0?0:k%5;inner=`<span class="chip k${kk}">${inner}</span>`}
       const cls='c'+(typeof v==='number'?' n':'')+(isEdited(r,c)?' e':'')+((c.t==='calc'&&!isEdited(r,c)&&v!=='')||isLeg(r,c)?' auto':'')+(c===cS&&expK(v)==='SIM'?' sim':'')+(sel&&sel.vi===vi&&sel.ci===ci?' sel':'');
-      h+=`<div class="${cls}" data-v="${vi}" data-ci="${ci}" style="width:${c.w}px"${isLeg(r,c)?` title="${c.id==='l4'?'Vem da obra concluída (STATUS OBRA)':'Vem da DATA DE ENTREGA DO PROJETO'}"`:''}>${inner}</div>`});
+      h+=`<div class="${cls}" data-v="${vi}" data-ci="${ci}" style="width:${c.w}px"${isLeg(r,c)?` title="${c.id==='l4'?'Vem da obra concluída (STATUS OBRA)':'Vem da DATA DE ENTREGA DO PROJETO'}"`:JUSC.includes(c.id)&&jusOf(r,c.id)?` title="${esc(jusTip(r,c.id))}"`:''}>${inner}</div>`});
     h+='</div>'}
   rowsEl.innerHTML=h+(view.length?'':'<div class="empty">Nenhuma linha atende aos filtros.</div>');
 }
@@ -587,6 +587,10 @@ function setCells(list,record=true){ // list: [{r,id,v}]
     if(bad.length){setTimeout(()=>rduPrompt(bad[0].r,{v:bad[0].v,t:bad[0].t,more:bad.length-1}),0);if(!list.length){refresh(true);return}}}
   for(const x of list)if(x.id==='p16'&&String(x.v??'').trim())rbBind(x.r,x.v);
   if(record)list=pjHooks(list);
+  if(record&&!list.some(x=>x.id==='_jus')){const by=new Map();for(const x of list)if(JUSC.includes(x.id)){if(!by.has(x.r))by.set(x.r,[]);by.get(x.r).push(x)}
+    for(const [r,L] of by){const v=Object.assign({},jget(r,'_jus')||{});let ch=false;const p1n=(()=>{const y=[...list].reverse().find(y=>y.r===r&&y.id==='p1');return norm(y?y.v:val(r,colById('p1')||{id:'p1'}))})(),j7n=(()=>{const y=[...list].reverse().find(y=>y.r===r&&y.id==='j7');return y?String(y.v||''):String(val(r,colById('j7')||{id:'j7'})||'')})();
+      for(const x of L){if(x.id==='p13'&&p1n!=='CANCELADO'&&!j7n){if(v.p13){delete v.p13;ch=true}continue}const t=String(x.v??'').trim();if(t&&String(val(r,colById(x.id)||{id:x.id})??'').trim()!==t){v[x.id]={id:ME||'',em:new Date().toISOString()};ch=true}else if(!t&&v[x.id]){delete v[x.id];ch=true}}
+      if(ch)list=list.concat([{r,id:'_jus',v:Object.keys(v).length?JSON.stringify(v):''}])}}
   const op=[];const touched=new Set();
   for(let {r,id,v} of list){if(id[0]!=='_')v=fixS(v);const e=edits.get(r)||{};const had=id in e;op.push({r,id,had,old:e[id],v});e[id]=v;edits.set(r,e);touched.add(r)}
   if(record){undo.push({t:'cells',op});$('bUndo').disabled=false}
@@ -983,13 +987,22 @@ function progRows(rdu){const R=norm(rdu),cP=colById('p16'),cO=colById('o1');cons
 const jget=(r,id)=>{try{const v=raw(r,{id});return v?JSON.parse(v):null}catch(e){return null}};
 const reprogOf=r=>jget(r,'_reprog');
 const sthOf=r=>jget(r,'_sth')||[];
-const sthAdd=(r,e,base)=>{const H=(base||sthOf(r)).slice();H.push(Object.assign({em:isoD(new Date())},e));return {r,id:'_sth',v:JSON.stringify(H)}};
+/* quem preencheu cada justificativa: _jus = {coluna:{id,em}}; nomes resolvidos na hora de mostrar */
+const JUSC=['o42','p13','c4'];
+const jusOf=(r,col)=>{const v=jget(r,'_jus');return v&&v[col]||null};
+const NM=new Map(),NMQ=new Set();let NMT=null;
+function nameOf(id){if(!id)return '';if(NM.has(id))return NM.get(id);NMQ.add(id);clearTimeout(NMT);NMT=setTimeout(nmFetch,60);return '…'}
+async function namesFor(ids){const need=[...new Set(ids)].filter(i=>i&&!NM.has(i));if(!need.length)return;let ps={};try{if(USR&&USR.profiles)ps=await USR.profiles(need)||{}}catch(e){}for(const i of need)NM.set(i,(ps[i]&&ps[i].name)||(i===ME?'você':'usuário sem nome'))}
+async function nmFetch(){const ids=[...NMQ];NMQ.clear();await namesFor(ids);if(!$('home').hidden)homeQueue()}
+const porTxt=id=>id?nameOf(id):'';
+const jusTip=(r,col)=>{const j=jusOf(r,col);return j&&j.id?'Justificado por '+porTxt(j.id)+(j.em?' em '+brD(String(j.em).slice(0,10)):''):''};
+const sthAdd=(r,e,base)=>{const H=(base||sthOf(r)).slice();H.push(Object.assign({em:isoD(new Date())},ME?{por:ME}:{},e));return {r,id:'_sth',v:JSON.stringify(H)}};
 const FINAL=['CONCLUIDO','PARCIAL','CANCELADO','DESISTENCIA'];
 function sthResumo(r){const H=sthOf(r),cnt=k=>H.filter(e=>e.st===k).length,np=Math.max(num(val(r,colById('o26')||{id:'o26'}))||0,H.filter(e=>e.st==='PROGRAMADA').length);
   const parts=[];if(np)parts.push('programada '+np+'×');for(const [k,l] of [['PARCIAL','parcial'],['REPROGRAMADO','reprogramada'],['CANCELADO','cancelada'],['DESISTENCIA','desistência']]){const n=cnt(k);if(n)parts.push(n+' '+l)}
-  const tip=H.filter(e=>e.st!=='ENVIADA').map(e=>brD(e.data||e.em)+' · '+({PROGRAMADA:'Programada',REPROGRAMADO:'Reprogramada',CONCLUIDO:'Concluída',PARCIAL:'Parcial',CANCELADO:'Cancelada',DESISTENCIA:'Desistência',DESFEITO:'Marcação desfeita'}[e.st]||e.st)+(e.sm?' · SM '+e.sm:'')+(e.mot?' · '+e.mot:'')).join('\n');
+  const tip=H.filter(e=>e.st!=='ENVIADA').map(e=>brD(e.data||e.em)+' · '+({PROGRAMADA:'Programada',REPROGRAMADO:'Reprogramada',CONCLUIDO:'Concluída',PARCIAL:'Parcial',CANCELADO:'Cancelada',DESISTENCIA:'Desistência',DESFEITO:'Marcação desfeita'}[e.st]||e.st)+(e.sm?' · SM '+e.sm:'')+(e.mot?' · '+e.mot:'')+(e.por?' · por '+porTxt(e.por):'')).join('\n');
   const last=[...H].reverse().find(e=>e.mot&&['PARCIAL','CANCELADO','DESISTENCIA'].includes(e.st));
-  return parts.length?{txt:parts.join(' · ')+(last?' · último motivo: '+last.mot.toLowerCase():''),tip}:null}const concList=r=>jget(r,'_conc')||[];
+  return parts.length?{txt:parts.join(' · ')+(last?' · último motivo: '+last.mot.toLowerCase()+(last.por?' (por '+porTxt(last.por)+')':''):''),tip}:null}const concList=r=>jget(r,'_conc')||[];
 function concSnap(r){const o={};for(const c of schema.cols){const g=grp(c);if(g!=='projeto'&&g!=='obra'&&g!=='fechamento')continue;const v=val(r,c);if(v!==''&&v!=null)o[c.id]=v}return o}
 const RPM=['CORREÇÃO DE ESTRUTURAS','ACRÉSCIMO DE CAIXAS','SUBSTITUIÇÃO DO TRANSFORMADOR','NOVA DIVISÃO DO CIRCUITO','COMISSIONAMENTO'];
 function reprogAsk(r,cb){const cI=findCol('c5','INSTALAÇÃO'),cC=colById('o40'),dc=cC?String(val(r,cC)||''):'';
@@ -1002,7 +1015,7 @@ function reprogAsk(r,cb){const cI=findCol('c5','INSTALAÇÃO'),cC=colById('o40')
   const get=()=>{const v=(pop.querySelector('input[name=rpm]:checked')||{}).value;if(v==null)return '';return v==='o'?up(o.value.trim()):RPM[+v]};
   const chk=()=>{const v=(pop.querySelector('input[name=rpm]:checked')||{}).value;o.hidden=v!=='o';ok.disabled=!($('rpc').checked&&get())};
   pop.onchange=chk;o.oninput=chk;
-  pop.onclick=e=>{if(e.target.closest('[data-x]')){closePop();toast('Nova programação cancelada');return}if(e.target.closest('[data-ok]')&&!ok.disabled){const m=get();closePop();cb({motivo:m,em:isoD(new Date()),concAnt:dc})}}}
+  pop.onclick=e=>{if(e.target.closest('[data-x]')){closePop();toast('Nova programação cancelada');return}if(e.target.closest('[data-ok]')&&!ok.disabled){const m=get();closePop();cb({motivo:m,em:isoD(new Date()),concAnt:dc,por:ME||''})}}}
 function rpOrcDone(r,how){const p=reprogOf(r);if(!p||p.orc)return null;p.orc=isoD(new Date());p.orcModo=how;return {r,id:'_reprog',v:JSON.stringify(p)}}
 function orcOptional(r){openPop(`<div class="ttl">Orçamento adicional (opcional)</div><div class="imp"><p style="margin:0">Se esta nova programação tem um orçamento próprio, importe-o agora: os valores dele serão <b>somados</b> aos dados que já estão na planilha. Sem orçamento, a programação segue normalmente e nada é somado.</p></div>
     <div class="row2"><button class="btn" data-x>Seguir sem orçamento</button><button class="btn pri" data-ok>⤒ Importar orçamento</button></div>`,null,true);
@@ -1215,6 +1228,7 @@ let downloads=null;
 async function initUser(){try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;USR=u;isAdmin=mode==='local'?true:!!(u&&await u.canEdit());if(u&&u.id)ME=String(await u.id()||'')}catch(e){}cadBtn();if(!$('home').hidden)homeRes()}
 async function initDownloads(){try{downloads=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}$('bExp').hidden=!downloads;if(!$('home').hidden)homeQueue()}
 /* abas de histórico na exportação */
+function jusIds(rows){const S=new Set();for(const r of rows){const j=jget(r,'_jus');if(j)for(const k in j)if(j[k]&&j[k].id)S.add(j[k].id);for(const id of ['_sth','_pjh','_conc'])for(const e of (jget(r,id)||[]))if(e&&(e.por||(e.rep&&e.rep.por)))S.add(e.por||e.rep.por);const rp=jget(r,'_reprog');if(rp&&rp.por)S.add(rp.por)}return [...S]}
 function histSheets(wb,rows){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),g=(r,id)=>{const c=colById(id);return c?String(val(r,c)??''):''},
     dt=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):(v||'')},
     J=(r,id)=>{try{const v=raw(r,{id});return v?JSON.parse(v):null}catch(e){return null}},
@@ -1223,29 +1237,31 @@ function histSheets(wb,rows){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c
   const add=(name,head,data)=>{const aoa=[head,...data];const ws=XLSX.utils.aoa_to_sheet(aoa,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=head.map(h=>({wch:Math.min(40,Math.max(12,h.length+2))}));if(data.length)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:data.length,c:head.length-1}})};XLSX.utils.book_append_sheet(wb,ws,name)};
   const ST=[],PR=[],CO=[],RP=[],LV2=[],PJ2=[],OR=[];
   for(const r of rows){const I=id(r),H=J(r,'_sth')||[];
-    for(const e of H)ST.push([...I,dt(e.data),LAB[e.st]||e.st,e.st==='DESFEITO'&&e.de?(LAB[e.de]||e.de):'',e.mot||'',e.sm||'',e.grupo||'',dt(e.em),e.origem||'app']);
+    for(const e of H)ST.push([...I,dt(e.data),LAB[e.st]||e.st,e.st==='DESFEITO'&&e.de?(LAB[e.de]||e.de):'',e.mot||'',e.sm||'',e.grupo||'',dt(e.em),e.origem||'app',e.por?NM.get(e.por)||'':'']);
     const st=norm(g(r,'o41'));if(!H.some(e=>FINAL.includes(e.st))&&['CONCLUIDO','PARCIAL','CANCELADO','DESISTENCIA','DIV CKT'].includes(st))ST.push([...I,dt(g(r,'o40')||g(r,'o27')),LAB[st]||st,'',g(r,'o42'),g(r,'o28'),g(r,'g1'),'','planilha (situação atual)']);
     if(g(r,'o34')&&!H.some(e=>FINAL.includes(e.st)))ST.push([...I,dt(g(r,'o27')),LAB[norm(g(r,'o34'))]||g(r,'o34'),'',g(r,'o35'),g(r,'o28'),'','','planilha (status mais recente)']);
     const P=progs(r),gc=gconf(r);for(const x of P)PR.push([...I,x.sm||'',x.pm||'',dt(x.data),x.hora||'',x.finalidade||'',x.local||'',x.tecnico||'',x.fiscal||'',x.contratada||'',x.contrato||'',num(x.ebp)??'',num(x.ebl)??'',x.postes??'',x.trafos??'',Array.isArray(x.servicos)?x.servicos.map(v=>typeof v==='string'?v:Object.values(v||{}).join(' ')).join(' | '):(x.servicos||''),Array.isArray(x.insts)?x.insts.join(', '):(x.insts||''),gc&&gc.sm===x.sm?'SIM':'',x.fonte||'',x.arq||'',dt(x.em),x.nprog||'',x.stcron||'',x.caixa??'',x.uc??'',x.lml13??'',x.lml10??'',x.lvp??'',x.lvl??'',x.smlvl||'',x.pmlvl||'',x.reserva||'',x.custeio||'',x.envio||'',x.publicacao||'',dt(x.aberturasm)]);
     if(!P.length&&g(r,'o28'))PR.push([...I,g(r,'o28'),'',dt(g(r,'o27')),'','','','',g(r,'o29'),'',g(r,'o30'),num(g(r,'o31'))??'','','','','','','','planilha (mais recente)','','','','','','','','','','','','','','','','','']);
-    for(const c of J(r,'_conc')||[]){CO.push([...I,dt(c.data),dt(c.marcada),c.rep?c.rep.motivo||'':'',c.origem||'app']);if(c.rep)RP.push([...I,c.rep.motivo||'',dt(c.rep.em),dt(c.rep.concAnt),c.rep.sm||'',dt(c.rep.data),c.rep.orcModo||'','concluída depois'])}
-    const rp=J(r,'_reprog');if(rp)RP.push([...I,rp.motivo||'',dt(rp.em),dt(rp.concAnt),rp.sm||'',dt(rp.data),rp.orcModo||'','em aberto']);
+    for(const c of J(r,'_conc')||[]){CO.push([...I,dt(c.data),dt(c.marcada),c.rep?c.rep.motivo||'':'',c.origem||'app']);if(c.rep)RP.push([...I,c.rep.motivo||'',dt(c.rep.em),dt(c.rep.concAnt),c.rep.sm||'',dt(c.rep.data),c.rep.orcModo||'','concluída depois',c.rep.por?NM.get(c.rep.por)||'':''])}
+    const rp=J(r,'_reprog');if(rp)RP.push([...I,rp.motivo||'',dt(rp.em),dt(rp.concAnt),rp.sm||'',dt(rp.data),rp.orcModo||'','em aberto',rp.por?NM.get(rp.por)||'':'']);
     for(const e of J(r,'_lev')||[])LV2.push([...I,dt(e.em),e.grupo||'',e.acao||e.sit||'',e.de||'',e.desit||'',dt(e.data)]);
-    for(const e of J(r,'_pjh')||[])PJ2.push([...I,dt(e.em),e.grupo||'',e.acao||'',e.mot||'',dt(e.pz),e.de||'']);
+    for(const e of J(r,'_pjh')||[])PJ2.push([...I,dt(e.em),e.grupo||'',e.acao||'',e.mot||'',dt(e.pz),e.de||'',e.por?NM.get(e.por)||'':'']);
     for(const e of hist(r))OR.push([...I,e.rdu||'',e.arq||'',dt(e.em),e.modo||''])}
   const H0=['INSTALACAO','BAIRRO','RDU'];
-  add('STATUS DAS PROGRAMACOES',[...H0,'DATA DA OBRA','STATUS','STATUS DESFEITO','MOTIVO','SM','GRUPO DE PROGRAMACAO','REGISTRADO EM','ORIGEM'],ST);
+  add('STATUS DAS PROGRAMACOES',[...H0,'DATA DA OBRA','STATUS','STATUS DESFEITO','MOTIVO','SM','GRUPO DE PROGRAMACAO','REGISTRADO EM','ORIGEM','REGISTRADO POR'],ST);
   add('PROGRAMACOES (SM)',[...H0,'SM','PM','DATA','HORA','FINALIDADE','LOCAL','TECNICO','FISCAL','CONTRATADA','CONTRATO','TURMAS PESADAS','TURMAS LEVES','POSTES','TRAFOS','SERVICOS','INSTALACOES CITADAS','CONFIRMADA NO GRUPO','FONTE','ARQUIVO','IMPORTADA EM','Nº DA PROGRAMACAO','STATUS NO CRONOGRAMA','CAIXA','UC','LML 13M','LML 10M','LVP','LVL','SM LVL','PM LVL','RESERVA DE MATERIAL','CUSTEIO/INVESTIMENTO','ENVIO DA PROGRAMACAO','PUBLICACAO','ABERTURA DA SM'],PR);
   add('CONCLUSOES',[...H0,'DATA DA CONCLUSAO','MARCADA EM','MOTIVO DA REPROGRAMACAO','ORIGEM'],CO);
-  add('REPROGRAMACOES',[...H0,'MOTIVO','REGISTRADA EM','CONCLUSAO ANTERIOR','SM','DATA','ORCAMENTO ADICIONAL','SITUACAO'],RP);
+  add('REPROGRAMACOES',[...H0,'MOTIVO','REGISTRADA EM','CONCLUSAO ANTERIOR','SM','DATA','ORCAMENTO ADICIONAL','SITUACAO','REGISTRADO POR'],RP);
   add('HIST LEVANTAMENTO',[...H0,'EM','GRUPO','ACAO','GRUPO ANTERIOR','SITUACAO ANTERIOR','DATA'],LV2);
-  add('HIST PROJETO',[...H0,'EM','GRUPO','ACAO','MOTIVO','PRAZO','GRUPO ANTERIOR'],PJ2);
+  add('HIST PROJETO',[...H0,'EM','GRUPO','ACAO','MOTIVO','PRAZO','GRUPO ANTERIOR','POR'],PJ2);
   add('ORCAMENTOS IMPORTADOS',[...H0,'RDU DO ARQUIVO','ARQUIVO','IMPORTADO EM','MODO'],OR);
+  {const JC={o42:'MOTIVO DO STATUS DA OBRA',p13:'STATUS DE ANDAMENTO/ MOTIVO DO CANCELAMENTO',c4:'MOTIVO EXPURGO'},JS=[];for(const r of rows){const j=jget(r,'_jus');if(!j)continue;for(const k of JUSC)if(j[k])JS.push([...id(r),JC[k],g(r,k),j[k].id?NM.get(j[k].id)||'':'',dt(String(j[k].em||'').slice(0,10))])}
+   add('JUSTIFICATIVAS',[...H0,'COLUNA','JUSTIFICATIVA','PREENCHIDA POR','EM'],JS)}
   add('RDUS',['RDU','INSTALACAO','SITUACAO','ORIGEM','GRUPO','ATRIBUIDO EM','CADASTRADO EM'],[...RB.values()].sort((a,b)=>coll.compare(a.rdu,b.rdu)).map(b=>[b.rdu,b.inst,b.inst?'ATRIBUIDO':'LIVRE',b.origem==='repositorio'?'repositório':'planilha/manual',b.grupo||'',dt(b.em),dt(b.criado)]))}
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 $('bExp').onclick=async()=>{try{toast('Preparando arquivo…');await loadXLSX();
     const aoa=[cols.map(c=>c.name),...view.map(r=>cols.map(c=>{const v=val(r,c);return v==null?'':c.t==='data'?disp(c,v):v}))];
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'BLINDA+');histSheets(wb,view);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'BLINDA+');await namesFor(jusIds(view));histSheets(wb,view);
     const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
     await downloads.save({filename:'BLINDA+.xlsx',data:new Blob([buf])});toast('Arquivo salvo')}
   catch(e){if(e&&e.code==='declined')return;toast('Não foi possível exportar agora.')}};
@@ -1344,7 +1360,7 @@ async function repExport(rows,cs,t1,t2){try{toast('Preparando arquivo…');await
   const dt=v=>{const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):v};
   const aoa=[[t1],[t2||'Todas as datas'],[],cs.map(c=>c.name),...rows.map(r=>cs.map(c=>{const v=val(r,c);return v==null?'':c.t==='data'?dt(v):v}))];
   const ws=XLSX.utils.aoa_to_sheet(aoa,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=cs.map(c=>({wch:Math.min(40,Math.max(10,c.name.length+2))}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:3,c:0},e:{r:3+rows.length,c:cs.length-1}})};
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Relatório');histSheets(wb,rows);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Relatório');await namesFor(jusIds(rows));histSheets(wb,rows);
   const name=(t1+(t2?' '+t2:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').slice(0,80)||'Relatorio';
   await downloads.save({filename:name+'.xlsx',data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])});toast('Arquivo salvo')}
   catch(e){if(e&&e.code==='declined')return;toast('Não foi possível exportar agora.')}}
@@ -1520,7 +1536,7 @@ function wsRender(){const w=lws,M=wsMemRows(),np=Math.max(1,Math.ceil(M.length/L
   const A=wsAddRows(),anp=Math.max(1,Math.ceil(A.length/LWN));if(w.apg>=anp)w.apg=anp-1;
   const cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','ANO');const bairros=[...new Set(active.filter(r=>!isExp(r)).map(r=>cB?String(val(r,cB)):''))].filter(Boolean).sort(coll.compare),anos=[...new Set(active.map(r=>cA?String(val(r,cA)):''))].filter(Boolean).sort();
   const rg=(id,l)=>{const v=w.af.r[id]||['',''];return `<label class="wf"><span>${l}</span><span class="wmm"><input type="number" class="pin" data-war="${id}:0" value="${esc(v[0]??'')}" placeholder="mín."><input type="number" class="pin" data-war="${id}:1" value="${esc(v[1]??'')}" placeholder="máx."></span></label>`};
-  return `<div class="ws" id="ws"><div class="wsbar"><button class="btn" data-wback>← Voltar para a Visão Levantamento</button><span class="wsst">${w.dirty?'<b>Alterações não salvas</b>':'Tudo salvo'}</span>${(()=>{const n=[...w.mem].filter(([r,o])=>!String(o.rdu||'').trim()&&!rduOf(r)).length;return n?`<button class="btn rbfill" data-wrbfill title="Reserva um RDU livre do repositório para cada instalação do grupo que ainda não tem RDU">🔢 Preencher RDUs do repositório · ${fmtN(n)}</button>`:''})()}<button class="btn" data-wdel>Excluir grupo</button><button class="bigbtn" data-wsave${w.dirty?'':' disabled'}>Salvar grupo</button></div>
+  return `<div class="ws" id="ws"><div class="wsbar"><button class="btn" data-wback>← Voltar para a Visão Levantamento</button><span class="wsst">${w.dirty?'<b>Alterações não salvas</b>':'Tudo salvo'}</span>${(()=>{const n=[...w.mem].filter(([r,o])=>!String(o.rdu||'').trim()&&!rduOf(r)).length;return n?`<button class="btn rbfill" data-wrbfill title="Reserva um RDU livre do repositório para cada instalação do grupo que ainda não tem RDU">🔢 Preencher RDUs do repositório · ${fmtN(n)}</button>`:''})()}<button class="btn wabtn" data-wsend${w.mem.size?'':' disabled'} title="Texto do grupo com o mapa de cada instalação, para o WhatsApp">📲 Enviar levantamento</button><button class="btn" data-wdel>Excluir grupo</button><button class="bigbtn" data-wsave${w.dirty?'':' disabled'}>Salvar grupo</button></div>
   <section class="dcard wshead"><label class="wf"><span>Data do levantamento</span><input type="date" class="pin" id="wdata" value="${esc(w.data||'')}" style="max-width:220px"><small class="vsub" style="font-weight:400">${w.data?'Instalações marcadas como levantadas recebem esta data como data do levantamento.':'Sem data definida: as levantadas recebem a data do dia da marcação.'}</small></label><label class="wf"><span>Nome do grupo</span><input class="pin wname" id="wname" value="${esc(w.nome)}"></label>
     <div class="wf"><span>Responsáveis pelo levantamento</span><div class="ppl">${w.resp.map((p,i)=>`<span class="pp">${esc(p)}<button type="button" data-wprm="${i}" title="Remover">×</button></span>`).join('')||'<span class="vsub">Ninguém ainda</span>'}</div>
       ${pjSel('wpnew',w.resp,true)}</div>
@@ -1578,6 +1594,7 @@ function wsWire(){const W=$('ws');if(!W)return;const w=lws;
     if(d.wback!=null){if(w.dirty){openPop(`<div class="ttl">Sair sem salvar?</div><p style="margin:0 8px">As alterações deste grupo ainda não foram salvas.</p><div class="row2"><button class="btn" data-x>Continuar editando</button><button class="btn" data-lose>Sair sem salvar</button><button class="btn pri" data-savego>Salvar e sair</button></div>`,null,true);
         pop.onclick=async ev=>{if(ev.target.closest('[data-x]'))closePop();else if(ev.target.closest('[data-lose]')){closePop();lws=null;homeDraw()}else if(ev.target.closest('[data-savego]')){closePop();await wsSave();lws=null;homeDraw()}};return}lws=null;return homeDraw()}
     if(d.wsave!=null)return wsSave();
+    if(d.wsend!=null)return levEnviar();
     if(d.wrbfill!=null){if(readOnly){toast(roMsg());return}const L=[...w.mem].filter(([r,o])=>!String(o.rdu||'').trim()&&!rduOf(r)).map(([r])=>r),F=rbFree().length;
       if(!F){toast('O repositório de RDU não tem números livres. Peça a um admin de Levantamento ou Programações para cadastrar.');return}
       openPop(`<div class="ttl">Preencher RDUs do repositório</div><div class="imp"><p style="margin:0 0 8px"><b>${fmtN(L.length)}</b> instalação(ões) deste grupo estão sem RDU. O repositório tem <b>${fmtN(F)}</b> RDU(s) livre(s).</p><p class="cnote" style="margin:0">${F<L.length?'Só as primeiras '+fmtN(F)+' instalações serão preenchidas. ':''}Cada RDU fica preso para sempre à instalação que o recebeu e já vai para a planilha base.</p></div><div class="row2"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Preencher ${fmtN(Math.min(F,L.length))}</button></div>`,null,true);pop.onclick=null;
@@ -1763,7 +1780,7 @@ function pjAddMember(r){const w=pws,hoje=isoD(new Date());let base=hoje;for(cons
   w.mem.set(r,Object.assign(pjFromRow(r),{at:hoje,pz:nextBiz(base),novo:true}));w.dirty=true}
 function pjHist(r){let h=[];try{h=JSON.parse(raw(r,{id:'_pjh'})||'[]')}catch(e){}const cI=findCol('c5','INSTALAÇÃO');
   const lab=x=>({MESCLADA:'Veio do grupo '+(x.de||'?')+' (grupos mesclados)',INCLUIDA:'Atribuída ao grupo',RETIRADA:'Retirada do grupo',PROJETO:'Projeto elaborado',CANCELADO_P:'Projeto cancelado'+(x.mot?' · '+x.mot:''),CANCELADO_X:'Cancelamento desfeito',PROJETO_X:'Projeto desmarcado',ORCAMENTO:'Orçamento elaborado',ORCAMENTO_X:'Orçamento desmarcado',PRAZO:'Prazo alterado para '+brD(x.pz||'')})[x.acao]||(x.acao==='TRANSFERIDA'?'Transferida de '+(x.de||'?'):x.acao||'');
-  openPop(`<div class="ttl">Histórico de projeto · ${esc(cI?val(r,cI):'')}</div><div class="imp">${h.length?`<div class="hlist">${h.slice().reverse().map(x=>`<div class="hit"><b>${esc(brD(x.em)||'')}</b><span><b>${esc(x.grupo||'')}</b> · ${esc(lab(x))}</span></div>`).join('')}</div>`:'<p class="vsub">Sem histórico de grupos de projeto ainda.</p>'}</div><div class="row2"><button class="btn pri" data-x>Fechar</button></div>`,null,true);
+  openPop(`<div class="ttl">Histórico de projeto · ${esc(cI?val(r,cI):'')}</div><div class="imp">${h.length?`<div class="hlist">${h.slice().reverse().map(x=>`<div class="hit"><b>${esc(brD(x.em)||'')}</b><span><b>${esc(x.grupo||'')}</b> · ${esc(lab(x))}${x.por?'<small class="jusby">por '+esc(porTxt(x.por))+'</small>':''}</span></div>`).join('')}</div>`:'<p class="vsub">Sem histórico de grupos de projeto ainda.</p>'}</div><div class="row2"><button class="btn pri" data-x>Fechar</button></div>`,null,true);
   pop.style.width='min(520px,calc(100vw - 16px))';pop.onclick=e=>{if(e.target.closest('[data-x]'))closePop()}}
 function pwAddRows(){const w=pws,a=w.af,Q=norm(w.aq),D=digits(w.aq),cA=findCol('c25','ANO'),cB=findCol('c0','NOME_BAIRRO'),cI=findCol('c5','INSTALAÇÃO'),cR=colById('p16'),bs=new Set(a.bairros);
   const L=active.filter(r=>{if(w.mem.has(r)||isExp(r))return false;if(a.ano&&cA&&String(val(r,cA))!==a.ano)return false;if(bs.size&&cB&&!bs.has(String(val(r,cB))))return false;
@@ -1798,7 +1815,7 @@ function pwRender(){const w=pws,M=pwMemRows(),hoje=isoD(new Date()),np=Math.max(
   const A=pwAddRows(),anp=Math.max(1,Math.ceil(A.length/LWN));if(w.apg>=anp)w.apg=anp-1;
   const cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','ANO');const bairros=[...new Set(active.filter(r=>!isExp(r)).map(r=>cB?String(val(r,cB)):''))].filter(Boolean).sort(coll.compare),anos=[...new Set(active.map(r=>cA?String(val(r,cA)):''))].filter(Boolean).sort();
  const ck=(o,k,lab,r)=>`<button class="ck${o[k]?' on':''}${k==='ca'?' cx':''}" data-pck="${k}" data-pr="${esc(kid(r))}" title="${o[k]?'Desmarcar':'Marcar'} ${lab.toLowerCase()}"><i>${o[k]?'✓':''}</i><span>${lab}<small>${o[k]?esc(brD(o[k])):'não marcado'}</small></span></button>`;
-  const stH=o=>{const s=pjStatus(o);return s==='CANCELADO'?`<span class="chip k5">CANCELADO</span>${o.mot?'<small class="vsub" style="display:block">'+esc(o.mot)+'</small>':''}`:s==='CONCLUIDO'?'<span class="chip k3">CONCLUIDO</span>':s?'<span class="chip k2">FALTA ORCAMENTO</span>':'<span class="chip k0">EM PROJETO</span>'};
+  const stH=(o,r)=>{const s=pjStatus(o);return s==='CANCELADO'?`<span class="chip k5">CANCELADO</span>${o.mot?'<small class="vsub" style="display:block">'+esc(o.mot)+(r&&o.mot===String(val(r,colById('p13')||{id:'p13'})||'')&&jusOf(r,'p13')&&jusOf(r,'p13').id?' · por '+esc(porTxt(jusOf(r,'p13').id)):'')+'</small>':''}`:s==='CONCLUIDO'?'<span class="chip k3">CONCLUIDO</span>':s?'<span class="chip k2">FALTA ORCAMENTO</span>':'<span class="chip k0">EM PROJETO</span>'};
   return `<div class="ws" id="pws"><div class="wsbar"><button class="btn" data-pback>← Voltar para a Visão Projeto</button><span class="wsst">${w.dirty?'<b>Alterações não salvas</b>':'Tudo salvo'}</span><button class="btn" data-pdel>Excluir grupo</button><button class="bigbtn" data-psave${w.dirty?'':' disabled'}>Salvar grupo</button></div>
   <section class="dcard wshead"><label class="wf"><span>Nome do grupo</span><input class="pin wname" id="pname" value="${esc(w.nome)}"></label>
     <div class="wf"><span>Projetista responsável</span>${pjSel('ppnew',w.resp,false)}</div>
@@ -1808,7 +1825,7 @@ function pwRender(){const w=pws,M=pwMemRows(),hoje=isoD(new Date()),np=Math.max(
     <div class="ptab ltab"><table><thead><tr><th>Instalação</th><th>RDU</th><th>Levantamento</th><th>Atribuição</th><th>Prazo</th><th>Elaboração</th><th>Status</th><th></th></tr></thead><tbody>
     ${M.slice(w.pg*LWN,w.pg*LWN+LWN).map(r=>{const o=w.mem.get(r),k=esc(kid(r)),late=!pjDone(o)&&o.pz&&o.pz<hoje;return `<tr>${pwCells(r)}<td>${esc(brD(o.at))}</td>
       <td><input type="date" class="lrdu pz${late?' late':''}" data-ppz="${k}" value="${esc(o.pz)}">${late?'<small class="og blk">vencido</small>':''}</td>
-      <td class="cks">${ck(o,'pe','Projeto elaborado',r)}${ck(o,'ca','Cancelado',r)}</td><td>${stH(o)}</td>
+      <td class="cks">${ck(o,'pe','Projeto elaborado',r)}${ck(o,'ca','Cancelado',r)}</td><td>${stH(o,r)}</td>
       <td class="lact"><button class="btn sm" data-pimp="${k}" title="Ler o orçamento (.xlsm) desta instalação">⤒ Orçamento</button><button class="ib rm" data-phist="${k}">Histórico</button><button class="ib rm" data-prm="${k}">Tirar</button>${o.novo&&pOther(r)?`<small class="og">sai de ${esc(pOther(r).nome)} ao salvar</small>`:''}</td></tr>`}).join('')}</tbody></table></div>${pager(M.length,w.pg,'data-ppg')}`:'<p class="vsub" style="margin-top:10px">O grupo ainda não tem instalações. Use a busca abaixo para atribuir.</p>'}</section>
   <section class="dcard levcard"><div class="exhead"><div><h3>Atribuir instalações</h3><p>Levantadas aparecem primeiro, depois as canceladas e as demais. Expurgadas não aparecem.</p></div></div>
     <div class="wfil"><label class="wf wide"><span>Busca</span><input type="search" id="paq" class="pin" placeholder="Instalação, bairro ou RDU" value="${esc(w.aq)}"></label>
@@ -1824,7 +1841,7 @@ function pwRender(){const w=pws,M=pwMemRows(),hoje=isoD(new Date()),np=Math.max(
 async function pwSave(){const w=pws;if(readOnly){toast(roMsg());return}const nome=up(($('pname')?.value||w.nome).trim());if(!nome){toast('Dê um nome ao grupo.');return}w.nome=nome;
   const resp=w.resp.join('; '),L=[],hoje=isoD(new Date()),cP=colById('p1'),set=(r,id,v)=>{const c=id[0]==='_'?{id}:colById(id);if(!c)return;if(String(raw(r,c)??'')!==String(v??''))L.push({r,id,v})};
   const h0=r=>{try{return JSON.parse(raw(r,{id:'_pjh'})||'[]')}catch(x){return []}};
-  for(const [r,o] of w.mem){const old=w.orig.get(r),h=h0(r),n0=h.length,e=x=>h.push(Object.assign({em:hoje,grupo:nome},x));
+  for(const [r,o] of w.mem){const old=w.orig.get(r),h=h0(r),n0=h.length,e=x=>h.push(Object.assign({em:hoje,grupo:nome},ME?{por:ME}:{},x));
     if(!old){const pg=pgKey(r),gm=w.merged&&w.merged.get(pg);e(gm!=null?{acao:'MESCLADA',de:gm}:pg&&pg!==w.id?{acao:'TRANSFERIDA',de:String(pjv(r,'g')||'')}:{acao:'INCLUIDA'})}
     const o0=old||pjFromRow(r),pe0=o0.pe,oe0=o0.oe,ca0=o0.ca;
     if(pe0!==o.pe)e({acao:o.pe?'PROJETO':'PROJETO_X'});if(oe0!==o.oe)e({acao:o.oe?'ORCAMENTO':'ORCAMENTO_X'});if(old&&old.pz!==o.pz)e({acao:'PRAZO',pz:o.pz});if(ca0!==o.ca)e(o.ca?{acao:'CANCELADO_P',mot:o.mot}:{acao:'CANCELADO_X'});
@@ -1926,11 +1943,11 @@ function odRows(day){const C=id=>colById(id),cP=C('o27'),cC=C('o40'),out=[];
   for(const r of active){let L,pend=false,gn='',hist=null;if(ggKey(r)){const c=gconf(r),G=GG.get(ggKey(r));gn=G?G.nome:'';if(c&&G&&G.enviado&&c.data===day){L=progs(r).filter(p=>p.sm===c.sm);if(!L.length)L=[{data:day,sm:c.sm}]}else{const HS=[...sthOf(r)].reverse();hist=HS.find(e=>(FINAL.includes(e.st)||e.st==='REPROGRAMADO')&&e.data===day)||HS.find(e=>e.st==='PROGRAMADA'&&e.data===day&&e.origem);if(!hist)continue;if(hist.st==='PROGRAMADA')hist=Object.assign({},hist,{st:'SEM DESFECHO'});L=progs(r).filter(p=>p.sm===hist.sm)}}else{L=progs(r).filter(p=>p.data===day&&!p.hist);if(!L.length&&raw(r,{id:'_sth'})){const HS=[...sthOf(r)].reverse();hist=HS.find(e=>(FINAL.includes(e.st)||e.st==='REPROGRAMADO')&&e.data===day&&e.origem)||HS.find(e=>e.st==='PROGRAMADA'&&e.data===day&&e.origem);if(hist){if(hist.st==='PROGRAMADA')hist=Object.assign({},hist,{st:'SEM DESFECHO'});L=progs(r).filter(p=>p.sm===hist.sm&&p.data===day);if(!L.length)L=[{data:day,sm:hist.sm}];gn=brD(day)}}}const mr=cP?String(val(r,cP)||''):'',cc=cC?String(val(r,cC)||''):'';
     if(!ggKey(r)&&!L.length&&mr!==day&&cc!==day)continue;const p=L[L.length-1]||null,g=id=>{const c=C(id);return c?String(val(r,c)||''):''};
     out.push({r,sm:p?p.sm||'':mr===day?g('o28'):'',hora:p?p.hora||'':'',fiscal:p?p.fiscal||p.tecnico||'':mr===day?g('o29'):'',contrato:p?p.contrato||'':mr===day?g('o30'):'',
-      ebp:num(p?p.ebp:mr===day?g('o31'):'')||0,ebl:num(p&&p.ebl)||0,fin:p?p.finalidade||'':'',st:hist?hist.st:norm(g('o41'))||'PROGRAMADO',mot:hist?hist.mot||'':g('o42'),conc:cc===day,dt:hist?hist.em:cc,pend,gn,hist:!!hist})}
+      ebp:num(p?p.ebp:mr===day?g('o31'):'')||0,ebl:num(p&&p.ebl)||0,fin:p?p.finalidade||'':'',st:hist?hist.st:norm(g('o41'))||'PROGRAMADO',mot:hist?hist.mot||'':g('o42'),por:hist?hist.por||'':((jusOf(r,'o42')||{}).id||''),conc:cc===day,dt:hist?hist.em:cc,pend,gn,hist:!!hist})}
   return out.sort((a,b)=>String(a.hora||'99').localeCompare(String(b.hora||'99'))||coll.compare(a.sm,b.sm))}
 function odCard(o){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cR=colById('p16'),stl=s=>s.charAt(0)+s.slice(1).toLowerCase();return `<div class="odo${o.pend?' pend':''}" style="--c:${ODC[o.st]||'#8a9590'}"><div class="odt"><b>${esc(cI?val(o.r,cI):'')}</b>${o.day?`<span class="oddate">${esc(brD(o.day).slice(0,5))}</span>`:''}<span class="odstt">${esc(stl(o.st))}</span><button class="odop" data-odopen="${esc(kid(o.r))}" title="Abrir na planilha">↗</button></div>
     <small>${esc(cB?val(o.r,cB):'')}</small>${o.pend?`<span class="odpend" title="Grupo ${esc(o.gn)}: falta importar o PDF da programação na Visão Programações">⤒ Falta upload da programação</span>`:''}
-    <dl>${o.hora?`<dt>Hora</dt><dd>${esc(o.hora)}</dd>`:''}${o.sm?`<dt>SM</dt><dd>${esc(o.sm)}</dd>`:''}${cR&&val(o.r,cR)?`<dt>RDU</dt><dd>${esc(val(o.r,cR))}</dd>`:''}${o.ebp||o.ebl?`<dt>Turmas</dt><dd>${o.ebp?o.ebp+' pesada(s)':''}${o.ebp&&o.ebl?' · ':''}${o.ebl?o.ebl+' leve(s)':''}</dd>`:''}${o.fiscal?`<dt>Fiscal</dt><dd>${esc(o.fiscal)}</dd>`:''}${o.contrato?`<dt>Contrato</dt><dd>${esc(o.contrato)}</dd>`:''}${o.st==='CANCELADO'&&o.mot?`<dt>Motivo</dt><dd>${esc(o.mot)}</dd>`:''}<dt>Mapa</dt><dd>${(()=>{const m=mapOf(o.r);return m?`<a href="${esc(m)}" target="_blank" rel="noopener" class="odmap">📍 Abrir no mapa</a>`:'<span class="vsub">sem localização</span>'})()}</dd>${['CONCLUIDO','PARCIAL','CANCELADO'].includes(o.st)&&o.dt?`<dt>Marcada</dt><dd>${esc(brD(o.dt))}</dd>`:''}</dl>
+    <dl>${o.hora?`<dt>Hora</dt><dd>${esc(o.hora)}</dd>`:''}${o.sm?`<dt>SM</dt><dd>${esc(o.sm)}</dd>`:''}${cR&&val(o.r,cR)?`<dt>RDU</dt><dd>${esc(val(o.r,cR))}</dd>`:''}${o.ebp||o.ebl?`<dt>Turmas</dt><dd>${o.ebp?o.ebp+' pesada(s)':''}${o.ebp&&o.ebl?' · ':''}${o.ebl?o.ebl+' leve(s)':''}</dd>`:''}${o.fiscal?`<dt>Fiscal</dt><dd>${esc(o.fiscal)}</dd>`:''}${o.contrato?`<dt>Contrato</dt><dd>${esc(o.contrato)}</dd>`:''}${o.mot&&o.st!=='CONCLUIDO'?`<dt>Motivo</dt><dd>${esc(o.mot)}${o.por?`<small class="jusby">por ${esc(porTxt(o.por))}</small>`:''}</dd>`:''}<dt>Mapa</dt><dd>${(()=>{const m=mapOf(o.r);return m?`<a href="${esc(m)}" target="_blank" rel="noopener" class="odmap">📍 Abrir no mapa</a>`:'<span class="vsub">sem localização</span>'})()}</dd>${['CONCLUIDO','PARCIAL','CANCELADO'].includes(o.st)&&o.dt?`<dt>Marcada</dt><dd>${esc(brD(o.dt))}</dd>`:''}</dl>
     ${o.hist?'<div class="odact"><span class="vsub" style="font-size:12px">Registro do dia · a instalação já seguiu para outra programação</span></div>':`<div class="odact">${[['CONCLUIDO','Concluída'],['PARCIAL','Parcial'],['CANCELADO','Cancelada'],['DESISTENCIA','Desistência']].map(([k,l])=>`<button class="odb${o.st===k?' on':''}" data-odst="${k}" data-odr="${esc(kid(o.r))}" style="--b:${ODC[k]}" title="${o.st===k?'Desmarcar':'Marcar como '+l.toLowerCase()}">${l}</button>`).join('')}</div>`}</div>`}
 let ODF=null;
 function odPendDays(){const hoje=isoD(new Date()),S=new Set();for(const g of ggList()){if(!g.enviado)continue;for(const r of g.rows){if(stOf(r)!=='PROGRAMADO')continue;const d=(gconf(r)||{}).data||g.data;if(d<hoje)S.add(d)}}return [...S].sort()}
@@ -1958,14 +1975,29 @@ function progTexto(day,L){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0',
     if(o.pend)lines.push('⚠ Programação ainda sem upload');else if(['CONCLUIDO','PARCIAL','CANCELADO'].includes(o.st))lines.push('Status: '+stl(o.st)+(o.mot?' ('+o.mot+')':''));
     lines.push(mp?'📍 '+mp:'📍 sem localização no cadastro');lines.push('')});
   return lines.join('\n').trim()}
-function progEnviar(){const hoje=isoD(new Date()),day=ODAY||hoje,L=odRows(day);if(!L.length){toast('Nenhuma obra neste dia');return}let txt=progTexto(day,L);
-  openPop(`<div class="ttl">Enviar programação · ${esc(brD(day))}</div><div class="imp"><p style="margin:0 0 8px">Texto pronto para o WhatsApp, com o link do mapa de cada obra. Dá para ajustar antes de enviar.</p>
+function shareDlg(title,intro,txt,fname){
+  openPop(`<div class="ttl">${esc(title)}</div><div class="imp"><p style="margin:0 0 8px">${esc(intro)}</p>
     <textarea id="pgtx" class="pin" style="width:100%;height:340px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px;resize:vertical">${esc(txt)}</textarea></div>
     <div class="row2"><button class="btn" data-x>Fechar</button>${downloads?'<button class="btn" data-txt>⤓ Baixar .txt</button>':''}<button class="btn" data-cp>⧉ Copiar texto</button><a class="btn pri" id="pgwa" href="#" target="_blank" rel="noopener">WhatsApp</a></div>`,null,true);
   pop.style.width='min(640px,calc(100vw - 16px))';const ta=$('pgtx'),wa=$('pgwa');const upd=()=>{txt=ta.value;wa.href='https://wa.me/?text='+encodeURIComponent(txt)};upd();ta.oninput=upd;
   pop.onclick=async e=>{if(e.target.closest('[data-x]'))return closePop();
     if(e.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(txt);toast('Texto copiado')}catch(x){ta.select();try{document.execCommand('copy');toast('Texto copiado')}catch(y){toast('Selecione o texto e copie')}}return}
-    if(e.target.closest('[data-txt]')&&downloads){try{await downloads.save({filename:'PROGRAMACAO_'+day.split('-').reverse().join('-')+'.txt',data:new Blob([txt],{type:'text/plain;charset=utf-8'})});toast('Arquivo salvo')}catch(x){toast('Não foi possível salvar o arquivo')}}}}
+    if(e.target.closest('[data-txt]')&&downloads){try{await downloads.save({filename:fname,data:new Blob([txt],{type:'text/plain;charset=utf-8'})});toast('Arquivo salvo')}catch(x){toast('Não foi possível salvar o arquivo')}}}}
+function progEnviar(){const hoje=isoD(new Date()),day=ODAY||hoje,L=odRows(day);if(!L.length){toast('Nenhuma obra neste dia');return}
+  shareDlg('Enviar programação · '+brD(day),'Texto pronto para o WhatsApp, com o link do mapa de cada obra. Dá para ajustar antes de enviar.',progTexto(day,L),'PROGRAMACAO_'+day.split('-').reverse().join('-')+'.txt')}
+function levTexto(w){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cU=findCol('c10','QTDE UCS TOTAL'),cK=findCol('c14','TAMANHO DO CKT'),cR=colById('p16');
+  const M=[...w.mem],uc=M.reduce((s,[r])=>s+(cU?num(val(r,cU))||0:0),0),km=M.reduce((s,[r])=>s+(cK?num(val(r,cK))||0:0),0),B=[...new Set(M.map(([r])=>cB?String(val(r,cB)):'').filter(Boolean))];
+  const lines=[`*LEVANTAMENTO · ${up(w.nome||'')}*`];if(w.data)lines.push(`${wdName(w.data).toUpperCase()} ${brD(w.data)}`);
+  if(w.resp.length)lines.push('Responsáveis: '+w.resp.join(', '));
+  lines.push(`${M.length} instalação(ões) · ${fmtN(uc)} UC${km?' · '+fmtN(Math.round(km))+' m de circuito':''}${B.length?' · '+B.length+' bairro(s)':''}`,'');
+  M.forEach(([r,o],i)=>{const mp=mapOf(r),rdu=String(o.rdu||'').trim()||(cR?val(r,cR):'');
+    lines.push(`*${i+1}. ${cI?val(r,cI):''} · ${cB?val(r,cB):''}*`);
+    const d=[cU&&val(r,cU)!==''&&'UC: '+val(r,cU),cK&&(num(val(r,cK))||0)>0&&'Circuito: '+fmtN(Math.round(num(val(r,cK))))+' m',rdu&&'RDU: '+rdu].filter(Boolean).join(' | ');if(d)lines.push(d);
+    if(o.sit==='REALIZADO')lines.push('✓ Levantada'+(o.ds?' em '+brD(o.ds):''));else if(o.sit==='CANCELADO')lines.push('✕ Cancelada');
+    lines.push(mp?'📍 '+mp:'📍 sem localização no cadastro');lines.push('')});
+  return lines.join('\n').trim()}
+function levEnviar(){const w=lws;if(!w)return;if(!w.mem.size){toast('O grupo não tem instalações');return}
+  shareDlg('Enviar levantamento · '+(w.nome||''),'Texto pronto para o WhatsApp, com o link do mapa de cada instalação do grupo. Dá para ajustar antes de enviar.',levTexto(w),'LEVANTAMENTO_'+String(w.nome||'grupo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').slice(0,60)+'.txt')}
 function odDraw(){const el=$('odc');if(!el)return;el.outerHTML=odHome();odWire();const dd=$('oddash');if(dd)dd.innerHTML=odDash()}
 function odDash(){const hoje=isoD(new Date()),day=ODAY||hoje,L=odRows(day),rows=L.map(o=>o.r),lab=day===hoje?'hoje':brD(day);
   if(!L.length)return `<p class="rempty">Nenhuma obra em ${esc(lab)}. Os números e gráficos abaixo acompanham o dia escolhido em Obras do dia.</p>`;
@@ -1999,7 +2031,7 @@ function odWire(){const W=$('odc');if(!W)return;
       const apply=mot=>{const L=[{r,id:'o41',v:k},{r,id:'o40',v:k==='CANCELADO'?'':hoje},sthAdd(r,{st:k,data:dayO,sm:smO,mot:mot||'',grupo:grO}),{r,id:'o34',v:k},{r,id:'o35',v:mot||''}];if(fl(true))L.push(fl(true));if(k!=='CONCLUIDO')L.push({r,id:'o42',v:mot||''});else L.push({r,id:'o42',v:''});setCells(L);toast(nm+': '+k.toLowerCase()+' em '+brD(hoje));odDraw()};
       if(k==='CONCLUIDO'){const rp=reprogOf(r);const fin=dt=>{const C=concList(r);C.push({data:dt,marcada:hoje,rep:rp||undefined,snap:concSnap(r)});const L=[{r,id:'o41',v:'CONCLUIDO'},{r,id:'o40',v:dt},{r,id:'o42',v:''},{r,id:'_conc',v:JSON.stringify(C)},sthAdd(r,{st:'CONCLUIDO',data:dayO,sm:smO,grupo:grO}),{r,id:'o34',v:'CONCLUIDO'},{r,id:'o35',v:''}];if(fl(true))L.push(fl(true));if(rp)L.push({r,id:'_reprog',v:''});setCells(L);toast(nm+': concluída em '+brD(dt));odDraw()};
         if(!rp||!rp.concAnt)return fin(hoje);
-        openPop(`<div class="ttl">Data da conclusão · ${esc(nm)}</div><div class="imp"><p style="margin:0">Esta obra foi reprogramada (${esc(rp.motivo||'')}) depois de já ter sido concluída em <b>${esc(brD(rp.concAnt))}</b>. Qual data de conclusão deve ficar na planilha?</p></div>
+        openPop(`<div class="ttl">Data da conclusão · ${esc(nm)}</div><div class="imp"><p style="margin:0">Esta obra foi reprogramada (${esc(rp.motivo||'')}${rp.por?' · por '+esc(porTxt(rp.por)):''}) depois de já ter sido concluída em <b>${esc(brD(rp.concAnt))}</b>. Qual data de conclusão deve ficar na planilha?</p></div>
           <div class="row2"><button class="btn" data-x>Voltar</button><button class="btn" data-ant>Manter ${esc(brD(rp.concAnt))}</button><button class="btn pri" data-nova>Atualizar para ${esc(brD(hoje))}</button></div>`,null,true);
         pop.style.width='min(520px,calc(100vw - 16px))';pop.onclick=e=>{if(e.target.closest('[data-x]'))closePop();else if(e.target.closest('[data-ant]')){closePop();fin(rp.concAnt)}else if(e.target.closest('[data-nova]')){closePop();fin(hoje)}};return}
       const T={CANCELADO:['Cancelar','Marcar como cancelada','ex.: chuva, falta de material'],PARCIAL:['Marcar como parcial','Marcar como parcial','ex.: faltou trecho, retorno amanhã'],DESISTENCIA:['Registrar desistência','Registrar desistência','ex.: cliente não autorizou, área sem acesso']}[k];
@@ -2027,7 +2059,7 @@ function semOrcCard(){const L=semOrcList();if(!L.length)return '';const np=Math.
   return `<section class="dcard alertc amb" id="ocard"><button class="ochd" data-och><h3>Projetos sem orçamento <span class="ocn">${fmtN(L.length)}</span></h3><span>▴ Ocultar</span></button><div class="exhead"><div><p>Projetos elaborados que ainda não têm orçamento, e instalações concluídas que foram reprogramadas e precisam de orçamento adicional, pela data de programação mais próxima. ${urg?`<b>${fmtN(urg)}</b> já têm programação.`:''} Os sem programação ficam por último.</p></div></div>
   <div class="ptab ltab"><table><thead><tr><th>Instalação</th><th>RDU</th><th>Programação</th><th>Grupo de projeto</th><th>Projeto elaborado</th><th>Orçamento</th></tr></thead><tbody>${L.slice(OCP*10,OCP*10+10).map(r=>{const d=progDate(r),k=esc(kid(r)),dd=d?Math.round((new Date(d+'T12:00:00')-new Date(hoje+'T12:00:00'))/864e5):null;
     const rp=rpOpen(r)?reprogOf(r):null;
-    return `<tr><td><b>${esc(cI?val(r,cI):'')}</b><small>${esc(cB?val(r,cB):'')}</small>${rp?`<span class="chip k5" title="Concluída em ${esc(brD(rp.concAnt||''))} e reprogramada: ${esc(rp.motivo||'')}">Reprogramada · ${esc((rp.motivo||'').toLowerCase())}</span>`:''}</td><td>${esc(rduOf(r))||'—'}</td><td>${d?`<b>${esc(brD(d))}</b><small class="${dd<=1?'late':''}">${dd<0?'há '+(-dd)+' dia(s)':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' dias'}</small>`:'<span class="vsub">sem programação</span>'}</td>
+    return `<tr><td><b>${esc(cI?val(r,cI):'')}</b><small>${esc(cB?val(r,cB):'')}</small>${rp?`<span class="chip k5" title="Concluída em ${esc(brD(rp.concAnt||''))} e reprogramada: ${esc(rp.motivo||'')}${rp.por?' · por '+esc(porTxt(rp.por)):''}">Reprogramada · ${esc((rp.motivo||'').toLowerCase())}</span>`:''}</td><td>${esc(rduOf(r))||'—'}</td><td>${d?`<b>${esc(brD(d))}</b><small class="${dd<=1?'late':''}">${dd<0?'há '+(-dd)+' dia(s)':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' dias'}</small>`:'<span class="vsub">sem programação</span>'}</td>
     <td>${esc(pjv(r,'g')||'—')}<small>${esc(pjv(r,'r')||'')}</small></td><td>${esc(brD(pjv(r,'pe'))||'✓')}</td>
     <td class="lact"><button class="ck" data-ocok="${k}"><i></i><span>${rp?'Orçamento adicional':'Orçamento elaborado'}<small>${rp?'importar soma aos dados':'não marcado'}</small></span></button><button class="btn sm" data-ocimp="${k}" title="Ler o orçamento (.xlsm) desta instalação">⤒ Importar</button></td></tr>`}).join('')}</tbody></table></div>
   ${L.length>10?`<div class="lpag"><button class="btn" data-ocpg="-1"${OCP?'':' disabled'}>‹ Anterior</button><span>${fmtN(OCP*10+1)}–${fmtN(Math.min(L.length,OCP*10+10))} de ${fmtN(L.length)}</span><button class="btn" data-ocpg="1"${OCP<np-1?'':' disabled'}>Próxima ›</button></div>`:''}</section>`}
