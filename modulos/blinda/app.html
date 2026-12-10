@@ -323,9 +323,9 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 .rbfill{border-color:var(--amb-orange)!important}.medt{display:block;color:var(--sel);font-size:11.5px;font-weight:600}.jusby{display:block;color:var(--mute);font-size:11.5px;font-weight:500}.bfil .exhead{margin-bottom:14px}.bfil .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--head)}
 .bfil .seg button{height:40px;padding:0 14px;border:0;background:transparent;color:var(--ink);font:600 13.5px Inter;cursor:pointer}.bfil .seg button+button{border-left:1px solid var(--line)}
 .bfil .seg button[aria-pressed=true]{background:var(--band);color:#fff}
-.bfil .bfg{display:grid;grid-template-columns:auto minmax(220px,1fr) auto;gap:18px;align-items:start}.bfil h4{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:600}
+.bfil .bfano{height:40px;min-width:150px}.bfil .bfg{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-start}.bfil .bfg>div{flex:0 0 auto}.bfil .bfg>div:nth-child(3){flex:1 1 240px}.bfil h4{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:600}
 .bfil .bfb .bl{max-height:280px;overflow:auto}.bfil .bfb summary{min-width:220px}.bfuc{display:flex;align-items:center;gap:8px}.bfuc input{width:96px}
-@media (max-width:900px){.bfil .bfg{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1479,9 +1479,10 @@ function expList(ex){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME
     +(f.length>expLim?`<button class="link" data-exmore style="color:var(--sel);height:40px">Mostrar mais ${fmtN(Math.min(30,f.length-expLim))} de ${fmtN(f.length-expLim)}</button>`:'')}
 const UCP=[['','','Todas'],['','50','até 50'],['51','100','51 a 100'],['101','200','101 a 200'],['201','','acima de 200']];
 function baseFil(rows){const q=RQ,cB=findCol('c0','NOME_BAIRRO'),B=[...new Set(active.map(r=>String(cB?val(r,cB):'').trim()).filter(Boolean).map(up))].sort(coll.compare),cUC=colById('c10');
-  const uc=rows.reduce((s,r)=>s+(cUC?num(val(r,cUC))||0:0),0),nexp=rows.filter(isExp).length,on=(q.exp?1:0)+(q.bairros.length?1:0)+((q.ucmin!==''||q.ucmax!=='')?1:0);
+  const cA=findCol('c25','ANO'),AN=[...new Set(active.map(r=>String(cA?val(r,cA):'').trim()).filter(Boolean))].sort().reverse();
+  const uc=rows.reduce((s,r)=>s+(cUC?num(val(r,cUC))||0:0),0),nexp=rows.filter(isExp).length,on=(q.ano?1:0)+(q.exp?1:0)+(q.bairros.length?1:0)+((q.ucmin!==''||q.ucmax!=='')?1:0);
   return `<section class="dcard bfil"><div class="exhead"><div><h3>Filtros da Visão Base${on?` · <span class="vsub">${on} ativo(s)</span>`:''}</h3><p>${fmtN(rows.length)} instalação(ões) · ${fmtN(uc)} UC · ${fmtN(nexp)} expurgada(s)</p></div>${on?'<button class="btn" data-bfclr>Limpar filtros</button>':''}</div>
-  <div class="bfg"><div><h4>Expurgo</h4><div class="seg">${[['','Todas'],['NAO','Não expurgadas'],['SIM','Expurgadas']].map(([k,l])=>`<button type="button" data-exp="${k}" aria-pressed="${(q.exp||'')===k}">${l}</button>`).join('')}</div></div>
+  <div class="bfg"><div><h4>Ano</h4><select class="pin bfano" data-k="ano"><option value="">Todos os anos</option>${AN.map(a=>`<option${q.ano===a?' selected':''}>${esc(a)}</option>`).join('')}</select></div><div><h4>Expurgo</h4><div class="seg">${[['','Todas'],['NAO','Não expurgadas'],['SIM','Expurgadas']].map(([k,l])=>`<button type="button" data-exp="${k}" aria-pressed="${(q.exp||'')===k}">${l}</button>`).join('')}</div></div>
   <div><h4>Bairro</h4><details class="rdd bfb"><summary class="pin">${q.bairros.length?esc(q.bairros.length===1?q.bairros[0]:q.bairros.length+' bairros'):'Todos os bairros'}</summary><div class="bl"><label><input type="checkbox" data-bball${q.bairros.length?'':' checked'}> <b>Todos</b></label>${B.map(b=>`<label><input type="checkbox" data-bbai="${esc(b)}"${q.bairros.includes(b)?' checked':''}>${esc(b)}</label>`).join('')}</div></details></div>
   <div><h4>Quantidade de UC (QTDE UCS TOTAL)</h4><div class="bfuc"><input class="pin" type="number" min="0" placeholder="mín." data-k="ucmin" value="${esc(q.ucmin||'')}"><span>a</span><input class="pin" type="number" min="0" placeholder="máx." data-k="ucmax" value="${esc(q.ucmax||'')}"></div>
     <div class="rchips" style="margin-top:6px">${UCP.map(([a,b,l])=>`<button type="button" class="rchip${(q.ucmin||'')===a&&(q.ucmax||'')===b?' on':''}" data-ucp="${a}|${b}">${l}</button>`).join('')}</div></div></div></section>`}
@@ -2447,7 +2448,7 @@ $('bHome').onclick=goHome;
     else if(d.per){RQ.per=d.per;if(d.pc==='proj'||d.pc==='lev')RQ.campo=d.pc;else if(RQ.campo==='proj'||RQ.campo==='lev')RQ.campo='prog'}
     else if(d.lgrp)tog('lgrp',d.lgrp);else if(d.plsit)tog('plsit',d.plsit);else if(d.pgrp)tog('pgrp',d.pgrp);else if(d.lsit)tog('lsit',d.lsit);else if(d.lrdu2)RQ.lrdu=d.lrdu2;else if(d.lmapa)RQ.lmapa=d.lmapa;
     else if(d.st)tog('status',d.st);else if(d.mot)tog('mot',d.mot);else if(d.rede)tog('rede',d.rede);else if(d.stp)tog('stp',d.stp);else if(d.ctr)tog('ctr',d.ctr);
-    else if(d.orc)RQ.orc=d.orc;else if(d.exp!=null)RQ.exp=d.exp;else if(d.ucp!=null){const [a,b]=d.ucp.split('|');RQ.ucmin=a;RQ.ucmax=b}else if(d.bfclr!=null){RQ.exp='';RQ.bairros=[];RQ.ucmin='';RQ.ucmax=''}
+    else if(d.orc)RQ.orc=d.orc;else if(d.exp!=null)RQ.exp=d.exp;else if(d.ucp!=null){const [a,b]=d.ucp.split('|');RQ.ucmin=a;RQ.ucmax=b}else if(d.bfclr!=null){RQ.ano='';RQ.exp='';RQ.bairros=[];RQ.ucmin='';RQ.ucmax=''}
     else if(d.vc){const v=RQ.visao,L=vcolsOf(v);RQ.vcols=Object.assign({},RQ.vcols,{[v]:L.includes(d.vc)?L.filter(x=>x!==d.vc):vcand(v).map(c=>c.id).filter(id=>id===d.vc||L.includes(id))})}
     else if(d.vclr){const z=RQ0();if(d.vclr==='lev'){RQ.lgrp=[];RQ.lsit=[];RQ.lrdu='todos';RQ.lmapa='todos';RQ.lr={};RQ.linst='';if(RQ.campo==='lev'){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}else if(d.vclr==='base'){RQ.exp='';RQ.mot=[];RQ.rede=[]}else if(d.vclr==='projeto'){RQ.orc='todos';RQ.stp=[];RQ.plsit=[];RQ.pgrp=[];if(RQ.campo==='proj'){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}else{RQ.status=[];RQ.ctr=[];if(['prog','conc','ence'].includes(RQ.campo)){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}}
     else if(d.vcdef){const o=Object.assign({},RQ.vcols);delete o[d.vcdef];RQ.vcols=o}
