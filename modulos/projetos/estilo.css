@@ -251,3 +251,8 @@
 #mod-postes .corq .row{margin:2px 0 0}
 #mod-postes .corq .op{border:1px solid var(--bd);border-radius:8px;background:var(--card)}
 
+#mod-postes .nvl{display:inline-flex}
+#mod-postes .nvl .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#mod-postes select.nv{font:inherit;font-weight:800;font-size:14px;min-height:36px;padding:2px 26px 2px 10px;border-radius:8px;border:1.5px solid var(--mt);color:var(--mt);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 9px center;appearance:none;-webkit-appearance:none;cursor:pointer}
+#mod-postes #sec-BT select.nv{border-color:var(--bt);color:var(--bt)}
+
