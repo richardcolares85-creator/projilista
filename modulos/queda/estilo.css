@@ -67,3 +67,5 @@
 #mod-queda .qd-imp p{margin:0 0 8px}
 #mod-queda .qd-warn{color:var(--amber);font-weight:700}
 @media(max-width:600px){#mod-queda table{font-size:13px}#mod-queda .stack thead{display:none}#mod-queda .stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}#mod-queda .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}#mod-queda .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}#mod-queda .stack td:empty{display:none}#mod-queda .seg{border-right:0}}
+
+.vlen{width:84px;min-height:36px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;padding:2px 6px;border:1px solid var(--bd,#ccd);border-radius:8px;background:var(--card,#fff);color:inherit}

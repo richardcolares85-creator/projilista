@@ -78,9 +78,9 @@ function tables(){
    :'<tr><td colspan="5" class="mute">Nenhum poste ainda.</td></tr>')+'</tbody>';
  $('#tS').innerHTML='<thead><tr><th>Vão</th><th class="n">Comprimento (m)</th><th>Cabo</th><th class="n">Corrente (A)</th><th class="n">Queda no vão (%)</th></tr></thead><tbody>'+
   (S.spans.length?S.spans.map(s=>{const r=R.span[s.id],a=P(r?r.from:s.a),b=P(r?r.to:s.b),c=C(s.cabo);
-   return `<tr data-s="${esc(s.id)}"><td><b>${esc(a?.nome)} → ${esc(b?.nome)}</b>${s.imp?`<br><small class="mute">${esc(s.imp)}</small>`:''}</td><td class="n">${fmt(s.len,1)}</td><td>${esc(cl(c))}</td><td class="n">${r?fmt(r.I,1):'–'}${r&&r.np>1?`<br><small class="mute">${r.np} em paralelo</small>`:''}</td><td class="n">${r?fmt(r.pct,2):'–'}</td></tr>`}).join('')
+   return `<tr data-s="${esc(s.id)}"><td><b>${esc(a?.nome)} → ${esc(b?.nome)}</b>${s.imp?`<br><small class="mute">${esc(s.imp)}</small>`:''}</td><td class="n"><input class="vlen" type="number" inputmode="decimal" min="0" step="1" value="${Math.round((+s.len||0)*10)/10}" data-vs="${esc(s.id)}" aria-label="Comprimento do vão ${esc(a?.nome)} – ${esc(b?.nome)} em metros"></td><td>${esc(cl(c))}</td><td class="n">${r?fmt(r.I,1):'–'}${r&&r.np>1?`<br><small class="mute">${r.np} em paralelo</small>`:''}</td><td class="n">${r?fmt(r.pct,2):'–'}</td></tr>`}).join('')
    :'<tr><td colspan="5" class="mute">Nenhum vão ainda.</td></tr>')+'</tbody>'}
-for(const t of ['#tP','#tS'])$(t).addEventListener('click',e=>{const r=e.target.closest('tr[data-p],tr[data-s]');if(!r)return;
+for(const t of ['#tP','#tS'])$(t).addEventListener('click',e=>{if(e.target.closest('input'))return;const r=e.target.closest('tr[data-p],tr[data-s]');if(!r)return;
  select(r.dataset.p?{t:'p',id:r.dataset.p}:{t:'s',id:r.dataset.s});draw();svg.scrollIntoView({behavior:'smooth',block:'center'})});
 
 function pairOff(){const g={},o={};S.spans.forEach(v=>{const k=[v.a,v.b].sort().join('|');(g[k]=g[k]||[]).push(v.id)});for(const k in g)g[k].forEach((id,i)=>o[id]=(i-(g[k].length-1)/2)*12);return o}
@@ -161,10 +161,10 @@ svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!g)return;const
  const dx=q.x-g.q0.x,dy=q.y-g.q0.y;if(!g.moved&&Math.hypot(dx,dy)<6)return;
  const movePole=g.t==='p'&&mode!=='link'&&mode!=='trafo';
  if(!g.moved){g.moved=true;if(movePole)snap()}
- if(movePole){const p=P(g.id);p.x=g.px+dx/view.s;p.y=g.py+dy/view.s}else{view.x=g.vx-dx/view.s;view.y=g.vy-dy/view.s}
+ if(movePole){const p=P(g.id);p.x=g.px+dx/view.s;p.y=g.py+dy/view.s;S.spans.forEach(s=>{if(s.a===p.id||s.b===p.id){const a=P(s.a),b=P(s.b);if(a&&b)s.len=Math.max(1,Math.round(Math.hypot(a.x-b.x,a.y-b.y)))}});R=calc(S.trafo)}else{view.x=g.vx-dx/view.s;view.y=g.vy-dy/view.s}
  draw()});
 svg.addEventListener('pointerup',e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!g)return;
- if(g.t==='pinch'){if(!pts.size)g=null;return}if(!g.moved)tap(g,loc(e));else save();g=null});
+ if(g.t==='pinch'){if(!pts.size)g=null;return}if(!g.moved)tap(g,loc(e));else if(g.t==='p'&&mode!=='link'&&mode!=='trafo'){update();if(sel)panel()}else save();g=null});
 svg.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);g=null});
 svg.addEventListener('wheel',e=>{e.preventDefault();const q=loc(e),w=toW(q);view.s=clampS(view.s*Math.exp(-e.deltaY*0.0015));view.x=w.x-q.x/view.s;view.y=w.y-q.y/view.s;draw()},{passive:false});
 function zoom(f){const W=svg.clientWidth,H=svg.clientHeight,w=toW({x:W/2,y:H/2});view.s=clampS(view.s*f);view.x=w.x-W/2/view.s;view.y=w.y-H/2/view.s;draw()}
@@ -289,6 +289,7 @@ ROOT.querySelectorAll('.bPdf').forEach(b=>b.onclick=()=>exportPDF(b));
 function loadAll(){MF.forEach(([id,k])=>$('#'+id).value=S.meta[k]??'');select(sel);cabos();update()}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 loadAll();msg();
+$('#tS').addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('vlen'))return;const s=S.spans.find(x=>x.id===t.dataset.vs);if(!s)return;snap();s.len=Math.max(0,+String(t.value).replace(',','.')||0);update();if(sel&&sel.t==='s'&&sel.id===s.id)panel()});
 window.QD={show(){requestAnimationFrame(()=>{fit();msg()})},libFor,state:()=>S};
 return window.QD};
 
