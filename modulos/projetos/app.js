@@ -124,7 +124,7 @@ const bomList=()=>P.view=="cabos"?[cd()]:scope=="poste"?[cd()]:P.postes.filter(p
 function renderBom(){renderBom0();if(P.view=="cabos"&&P.tab=="inst"&&Object.keys(bomEff(cd())).length){const b=$("#bom");if(b)b.insertAdjacentHTML("beforeend",`<p class="mu bj-help">Quantidades com folga: +3% no peso dos cabos nus, cordoalhas e mensageiro; +5% em multiplex, Space e concêntrico (arredondado para cima, em metros).</p>`)}}
 function renderBom0(){if(P.tab=="ex"){$("#bh").textContent=P.view=="cabos"?"Cabos existentes":"Rede existente";$("#scp").hidden=true;$("#bom").innerHTML=`<p class="mu">A rede existente não gera lista de material. O que for cadastrado aqui aparece nos menus A INSTALAR e A RETIRAR como referência.</p>`;return;}$("#bh").textContent=(P.view=="cabos"?"Lista de cabos: "+(P.tab=="ret"?"A RETIRAR":"A INSTALAR"):"Lista de materiais: "+tabLb()+(EQF?" · Equipe "+EQF:""));$("#scp").hidden=P.view=="cabos";$("#scp").innerHTML=[["poste","Este poste"],["all","Todos os postes"]].map(([v,l])=>`<button class="chip${scope==v?" on":""}" data-a="sc" data-v="${v}">${l}</button>`).join("");
 if(P.view!="cabos"&&P.tab!="ex"&&scope=="poste"){renderBomAj();return;}const b=bom(bomList()),adj=P.view!="cabos"&&scope!="poste"?new Set(P.postes.flatMap(p=>Object.keys(p[P.tab].AJ||{}))):new Set();$("#bom").innerHTML=b.length?b.map(([c,v])=>`<div class="br"><span class="bc">${c}</span><span class="bd">${esc(des(c).replace(/\s+/g," ").trim())}</span><span class="bq">${fq(v)} ${esc((D.M[c]||["",""])[1])}${adj.has(c)?`<small class="bj-n" style="display:block;text-align:right">ajustado</small>`:""}</span></div>`).join("")+(P.view!="cabos"?`<p class="mu bj-help">Soma de todos os postes, já com os ajustes. Para ajustar uma linha, escolha “Este poste”.</p>`:cabNote()):`<p class="mu">Adicione estruturas para ver os materiais.</p>`;}
-function renderInfo(){for(const k in P.info)$("#f-"+k).value=P.info[k];const fe=$("#f-equipe");if(fe)fe.closest("div").hidden=MODE==="obra";EQF=null;renderEqMenu();}
+function renderInfo(){setTimeout(renderOff,0);for(const k in P.info)$("#f-"+k).value=P.info[k];const fe=$("#f-equipe");if(fe)fe.closest("div").hidden=MODE==="obra";EQF=null;renderEqMenu();}
 const PMS=[["poste","Por poste"],["total","Lista única"],["both","Ambas"]];
 function renderPm(){$("#pm").innerHTML=PMS.map(([v,l])=>`<button class="chip${P.mode==v?" on":""}" data-a="pm" data-v="${v}" aria-pressed="${P.mode==v}">${l}</button>`).join("");}
 function renderTabs(){const cb=P.view=="cabos";$("#vl").textContent=cb?"CABOS":"POSTES";["#nav","#head","#geo","#ptb","#s","#cwrap"].forEach(s=>{$(s).toggleAttribute("hidden",cb);});["ex","inst","ret"].forEach(k=>{const b=$("#tb-"+k);b.classList.toggle("on",P.tab==k);b.setAttribute("aria-pressed",P.tab==k);});}
@@ -429,7 +429,7 @@ let DB=null,adminUser=null,upl={app:null,ferr:null,cabos:null},CAT={app:null,fer
 try{adminUser=sessionStorage.getItem("cadpostes_adm");}catch(e){}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getDB(){if(DB!==null)return DB||null;try{if(typeof claude!=="undefined")DB=await Promise.race([claude.use("db"),sleep(3500).then(()=>null)]);}catch(e){}DB=DB||false;return DB||null;}
-async function cget(n){const d=await getDB();if(d){const s=await d.doc("cfg/"+n).get();return s.exists?s.data():null;}try{return JSON.parse(localStorage.getItem(CFG+n));}catch(e){return null;}}
+async function cget(n){const d=await getDB();if(d){try{const s=await d.doc("cfg/"+n).get(),v=s.exists?s.data():null;try{localStorage.setItem(CFG+n,JSON.stringify(v))}catch(e){}return v}catch(e){try{return JSON.parse(localStorage.getItem(CFG+n))}catch(_){return null}}}try{return JSON.parse(localStorage.getItem(CFG+n));}catch(e){return null;}}
 async function cset(n,o){const d=await getDB();if(d){await d.doc("cfg/"+n).set(o);return;}localStorage.setItem(CFG+n,JSON.stringify(o));}
 async function cdel(n){const d=await getDB();if(d){await d.doc("cfg/"+n).delete();return;}localStorage.removeItem(CFG+n);}
 const errW="Não foi possível gravar. Seu acesso pode ser somente leitura (é preciso nível Contribuidor ou superior no compartilhamento).";
@@ -1076,6 +1076,40 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ce]");if(!
  if(a=="nova"){const i=$("#ceqn"),v=i?i.value.trim().replace(/\s+/g," "):"";if(!v)return;eqRem(v);D[k]=D[k]||{};if(!(v in D[k]))D[k][v]=0;renderAcc();const n=document.querySelector(`.ceq-ed [data-cet="${CSS.escape(v)}"]`);n&&n.focus()}});
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.cet==null)return;const box=t.closest(".ceq-ed"),k=box.dataset.key,D=EQDo(),v=parseFloat(String(t.value).replace(",","."));D[k]=D[k]||{};if(v>0)D[k][t.dataset.cet]=Math.round(v*100)/100;else delete D[k][t.dataset.cet];if(!Object.keys(D[k]).length)delete D[k];save();
  const tot=(ckeys().find(x=>x[0]==k)||[0,0])[1],soma=Object.values(D[k]||{}).reduce((a,x)=>a+(x==="*"?0:x),0),un=box.querySelector("b").textContent.split(" ").slice(-4)[0];const s=box.querySelector(".ceq-s");if(s){s.className="ceq-s"+(soma>tot?" err":"");s.textContent=`Distribuído ${fq(Math.min(soma,tot))} de ${fq(tot)}`+(soma>tot?" · passou do total":soma<tot?` · faltam ${fq(Math.round((tot-soma)*100)/100)}`:" · completo")}});
+
+
+const OFF={pronto:null,uso:null,persist:null,busy:false,msg:""};
+const offOk=()=>MODE==="obra"&&!!window.PROJILISTA&&"serviceWorker" in navigator&&"caches" in window;
+async function offCheck(){try{const ks=await caches.keys(),k=ks.find(n=>n.startsWith("projilista-"));let ok=false;if(k){const c=await caches.open(k);ok=!!(await c.match("index.html"))&&!!(await c.match("modulos/projetos/app.js"))&&!!(await c.match("https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"))}
+ OFF.pronto=ok&&!!navigator.serviceWorker.controller}catch(e){OFF.pronto=false}
+ try{OFF.persist=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;OFF.uso=est?est.usage:null}catch(e){}}
+async function renderOff(){const el=$("#offc");if(!el)return;if(!offOk()){el.hidden=true;return}el.hidden=false;await offCheck();
+ const on=navigator.onLine,mb=v=>v==null?"":(v/1048576).toLocaleString("pt-BR",{maximumFractionDigits:1})+" MB",ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ el.className=OFF.pronto&&OFF.persist?"ok":"";
+ el.innerHTML=`<div class="of-h"><h3 id="offc-t">Obras sem internet</h3><span class="of-net ${on?"on":"off"}">${on?"Com internet":"Sem internet"}</span></div>
+ <ul class="of-l">
+  <li class="${OFF.pronto?"y":"n"}">${OFF.pronto?"✓ Obras abre neste celular sem internet.":"✗ Obras ainda não está guardado neste celular."}</li>
+  <li class="${OFF.persist?"y":"n"}">${OFF.persist?"✓ Obras e fotos guardadas de forma permanente neste celular.":"✗ O navegador pode apagar os dados se o celular ficar sem espaço."}${OFF.uso!=null?` <small>(${mb(OFF.uso)} em uso)</small>`:""}</li>
+  <li class="${inst?"y":"n"}">${inst?"✓ Instalado na tela inicial.":"Dica: instale na tela inicial para abrir como um aplicativo."}</li>
+ </ul>
+ <div class="row">${OFF.pronto&&OFF.persist?"":`<button class="btn pri" data-of="prep"${OFF.busy||!on?" disabled":""}>${OFF.busy?"Preparando…":"Preparar este celular"}</button>`}${!inst&&window.__pwaPrompt?`<button class="btn" data-of="inst">Instalar na tela inicial</button>`:""}${OFF.pronto&&OFF.persist?`<button class="btn" data-of="prep"${OFF.busy||!on?" disabled":""}>${OFF.busy?"Atualizando…":"Atualizar arquivos offline"}</button>`:""}</div>
+ ${!inst&&!window.__pwaPrompt?`<p class="mu of-n">${ios?"No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.":"No Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”."}</p>`:""}
+ ${!on&&!OFF.pronto?`<p class="err of-n">Conecte à internet uma vez para preparar o celular.</p>`:""}
+ ${OFF.msg?`<p class="mu of-n" role="status">${esc(OFF.msg)}</p>`:""}
+ <details class="of-d"><summary>O que funciona sem internet</summary><p>Só o módulo Obras funciona sem internet: abrir, lançar postes, estruturas, cabos e equipes, tirar fotos, salvar e gerar o PDF e a planilha. Tudo fica salvo neste celular.</p><p>O resto do app continua precisando de internet: Projetos, Tarefas, Queda de tensão, BLINDA+, a identificação por foto (IA), o mapa e o primeiro login com e-mail e senha neste celular.</p></details>`}
+async function offPrep(){if(OFF.busy)return;OFF.busy=true;OFF.msg="";renderOff();
+ try{if(navigator.storage&&navigator.storage.persist)OFF.persist=await navigator.storage.persist()}catch(e){}
+ try{let reg=await navigator.serviceWorker.getRegistration();if(!reg)reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;const sw=navigator.serviceWorker.controller||reg.active;
+  const r=await new Promise(res=>{const t=setTimeout(()=>res(null),60000);const h=e=>{if(e.data&&e.data.t==="aquecido"){clearTimeout(t);navigator.serviceWorker.removeEventListener("message",h);res(e.data)}};navigator.serviceWorker.addEventListener("message",h);sw&&sw.postMessage({t:"aquecer"})});
+  OFF.msg=r?(r.falha?`Guardados ${r.ok} de ${r.total} arquivos. Tente de novo com internet melhor.`:`Pronto: ${r.ok} arquivos guardados neste celular.`):"Demorou demais. Tente de novo.";
+  if(!navigator.serviceWorker.controller)OFF.msg+=" Feche e abra o app de novo para concluir.";}
+ catch(e){OFF.msg="Não foi possível preparar: "+(e&&e.message||e)}
+ if(OFF.persist===false)OFF.msg+=" O navegador não liberou o armazenamento permanente; instalar na tela inicial costuma resolver.";
+ OFF.busy=false;renderOff()}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-of]");if(!b||b.disabled)return;
+ if(b.dataset.of=="prep")offPrep();
+ if(b.dataset.of=="inst"&&window.__pwaPrompt){const p=window.__pwaPrompt;window.__pwaPrompt=null;p.prompt();try{await p.userChoice}catch(e){}renderOff()}});
+addEventListener("online",()=>renderOff());addEventListener("offline",()=>renderOff());addEventListener("pwa-prompt",()=>renderOff());
 
 (window.__fbReady||Promise.resolve()).then(boot);
 if(window.PROJILISTA)PROJILISTA.registrar("projetos",{status(){const n=window.PL_NPROJ?PL_NPROJ("proj"):0;return n?(n==1?"1 projeto salvo":n+" projetos salvos"):""}});

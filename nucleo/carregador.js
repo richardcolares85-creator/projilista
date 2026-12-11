@@ -30,7 +30,7 @@ function shell(){
   const h=location.hash.replace("#",""),m=rotaDe[h];
   g("launch").hidden=!!m;
   document.querySelectorAll("#pl-mods .pl-mod").forEach(el=>el.hidden=!m||el.id!==m.container);
-  g("pl-wait").hidden=!m||PL.pronto;if(m&&PL.pronto&&m.falhou){g("pl-wait").hidden=false;g("pl-wait").textContent="Não foi possível carregar "+m.titulo+". Recarregue a página."}
+  g("pl-wait").hidden=!m||PL.pronto;if(m&&PL.pronto&&m.falhou){g("pl-wait").hidden=false;g("pl-wait").textContent=navigator.onLine?"Não foi possível carregar "+m.titulo+". Recarregue a página.":m.titulo+" precisa de internet. Sem internet, só Obras funciona."}
   document.title=m?m.titulo+" · Projilista":"Projilista";
   if(m&&PL.pronto){if(m.rolarAoTopo!==false)scrollTo(0,0);const a=PL.mods[m.id];if(a&&a.aoAbrir)try{a.aoAbrir(h)}catch(e){console.error(e)}}
   if(!m){stats();scrollTo(0,0)}

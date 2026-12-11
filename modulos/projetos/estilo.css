@@ -308,3 +308,20 @@
 #mod-postes .ceq-nova input{flex:1;min-width:0}
 #mod-postes .ceq-s{margin:0;font-size:13px;color:var(--mu)}
 
+#mod-postes #offc{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--bd);border-left:6px solid #c0392b}
+#mod-postes #offc.ok{border-left-color:#1e8e4e}
+#mod-postes #offc[hidden]{display:none}
+#mod-postes #offc .of-h{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#mod-postes #offc h3{margin:0;font-size:17px}
+#mod-postes #offc .of-net{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+#mod-postes #offc .of-net.on{background:#e3f4ea;color:#176b3a}
+#mod-postes #offc .of-net.off{background:#fde8e6;color:#a5281b}
+#mod-postes #offc .of-l{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+#mod-postes #offc .of-l li.y{color:#176b3a;font-weight:600}
+#mod-postes #offc .of-l li.n{color:var(--tx)}
+#mod-postes #offc .of-l small{color:var(--mu);font-weight:400}
+#mod-postes #offc .of-n{margin:8px 0 0;font-size:13px}
+#mod-postes #offc .of-d{margin-top:8px;font-size:13px;color:var(--mu)}
+#mod-postes #offc .of-d summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+#mod-postes #offc .of-d p{margin:4px 0}
+
