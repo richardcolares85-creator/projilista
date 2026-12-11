@@ -335,6 +335,7 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
     <div class="acts">
       <button class="hbtn" id="bFil" aria-expanded="false" hidden>⚲ Filtros<span id="filN"></span></button>
       <button class="hbtn pri" id="bImp" title="Ler um orçamento (RDU…-OR.xlsm) e preencher as colunas de projeto">⤒ Importar orçamento</button>
+      <button class="hbtn" id="bMapa" title="Mapa de todas as instalações, numa nova janela">🗺 Mapa</button>
       <button class="hbtn" id="bAdmV" hidden title="Quem é admin de cada visão">🛡 Admins das visões</button>
       <button class="hbtn" id="bCadP" hidden title="Lista de projetistas usada nos grupos de levantamento e de projeto">👤 Cadastrar projetista</button>
       <button class="hbtn pri" id="bImpP" title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>
@@ -374,6 +375,103 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 </section>
 <div class="pop" id="pop" hidden></div>
 <script src="pl.js"></script>
+<script type="text/plain" id="mapaTpl"><!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLINDA+ · Mapa das instalações</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--band:#2a6593;--ink:#20222d;--mute:#5f6274;--line:#e2e3ec;--head:#f3f3f8;--or:#f4a25b}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font:14px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+body{display:grid;grid-template-columns:320px 1fr;grid-template-rows:52px 1fr}
+header{grid-column:1/-1;background:var(--band);color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:5px solid var(--or)}
+header b{font-size:18px}header b i{font-style:normal;color:var(--or)}header span{opacity:.85}header .sp{flex:1}
+header button{height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:600 13px Inter;padding:0 12px;cursor:pointer}
+aside{overflow:auto;padding:12px 14px 30px;border-right:1px solid var(--line);background:#fff}
+h4{margin:14px 0 6px;font-size:12px;color:var(--mute);font-weight:600;text-transform:none}
+select,input[type=number],input[type=search]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:14px Inter;background:#fff}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+.list{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 6px;margin-top:6px}
+.list label,.ck{display:flex;gap:7px;align-items:center;padding:3px 0;cursor:pointer;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);background:var(--head);border-radius:999px;padding:5px 10px;font:500 12.5px Inter;cursor:pointer;display:flex;gap:6px;align-items:center}
+.chips button.on{background:var(--band);color:#fff;border-color:var(--band)}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.cnt{margin:10px 0 0;padding:10px;border-radius:10px;background:var(--head);font-weight:600}
+.cnt small{display:block;font-weight:400;color:var(--mute)}
+.clr{margin-top:12px;width:100%;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;font:600 13px Inter;cursor:pointer}
+#map{height:100%}.lb{background:rgba(255,255,255,.92);border:1px solid #c9ccd8;border-radius:6px;padding:2px 6px;font:600 11px Inter;color:#20222d;box-shadow:none;white-space:nowrap}
+.lb::before{display:none}.hint{position:absolute;z-index:500;top:10px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.15);display:none}
+.pp b{font-size:14px}.pp table{border-collapse:collapse;margin-top:4px}.pp td{padding:1px 8px 1px 0;font-size:12.5px}.pp td:first-child{color:var(--mute)}
+#leg{background:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:12px;line-height:1.7}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52px 45vh 1fr}aside{order:3}}
+</style></head><body>
+<header><b>BLINDA<i>+</i></b><span>Mapa das instalações</span><div class="sp"></div><button id="reload" title="Busca de novo os dados do BLINDA+">↻ Atualizar dados</button><button id="fit">Enquadrar</button></header>
+<aside>
+  <div class="cnt" id="cnt">Carregando…</div>
+  <h4>Rótulos no mapa</h4>
+  <label class="ck"><input type="checkbox" data-lb="i" checked> Instalação</label>
+  <label class="ck"><input type="checkbox" data-lb="k"> kVA</label>
+  <label class="ck"><input type="checkbox" data-lb="u"> Qtde UC</label>
+  <label class="ck"><input type="checkbox" data-lb="pb"> % UC blindada</label>
+  <h4>Ano</h4><select id="fano"><option value="">Todos os anos</option></select>
+  <h4>Bairro</h4><input type="search" id="fbq" placeholder="Buscar bairro"><div class="list" id="fbai"></div>
+  <h4>Potência (kVA)</h4><div class="list" id="fpot" style="max-height:130px"></div>
+  <h4>Quantidade de UC</h4><div class="row"><input type="number" id="fumin" min="0" placeholder="mín."><span>a</span><input type="number" id="fumax" min="0" placeholder="máx."></div>
+  <h4>Status do projeto</h4><div class="chips" id="fsp"></div>
+  <h4>Status da obra</h4><div class="chips" id="fso"></div>
+  <h4>Outros</h4><label class="ck"><input type="checkbox" id="fexp"> Incluir expurgadas</label>
+  <button class="clr" id="clr">Limpar filtros</button>
+</aside>
+<div id="mw" style="position:relative;min-height:0;min-width:0"><div id="map" style="position:absolute;inset:0"></div><div class="hint" id="hint">Aproxime o mapa para ver os rótulos</div></div>
+<script>
+(function(){const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=ini;sc.onerror=()=>{document.getElementById("cnt").textContent="Não foi possível carregar o mapa (sem internet?)."};document.head.appendChild(sc);
+function ini(){
+const COL={'CONCLUIDO':'#0aac23','PARCIAL':'#fbb315','CANCELADO':'#dc3c3d','PROGRAMADO':'#257de0','DESISTENCIA':'#7b5cc4','DIV CKT':'#8a8f98','PROGRAMAR':'#f47230','PREVISTO':'#9fb4c8','SEM STATUS':'#c7c9d3'};
+const SPC={'CONCLUIDO':'#0aac23','FALTA ORCAMENTO':'#fbb315','EM PROJETO':'#257de0','CANCELADO':'#dc3c3d','SEM PROJETO':'#c7c9d3'};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
+let D=[],F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),exp:false},LB={i:true,k:false,u:false,pb:false},cur=[];
+const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([-3.07,-60.02],12);
+const base={'Mapa':L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'© OpenStreetMap · © CARTO'}),
+ 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
+base['Mapa'].addTo(map);L.control.layers(base,null,{position:'topright'}).addTo(map);
+const pts=L.layerGroup().addTo(map),lbs=L.layerGroup().addTo(map);
+const leg=L.control({position:'bottomright'});leg.onAdd=()=>{const d=L.DomUtil.create('div');d.id='leg';d.innerHTML='<b>Status da obra</b><br>'+Object.entries(COL).map(([k,c])=>`<span class="dot" style="background:${c}"></span> ${k.charAt(0)+k.slice(1).toLowerCase()}`).join('<br>');return d};leg.addTo(map);
+function load(){try{D=Array.from(window.opener&&window.opener.__blMapData?window.opener.__blMapData():[])}catch(e){D=[]}
+  if(!D.length){$('cnt').innerHTML='Sem dados. Abra o mapa pelo botão 🗺 Mapa do BLINDA+.';return}
+  const anos=[...new Set(D.map(d=>d.a).filter(Boolean))].sort().reverse();$('fano').innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>`<option${F.ano===a?' selected':''}>${esc(a)}</option>`).join('');
+  drawBai();const pot=[...new Set(D.map(d=>d.k).filter(v=>v!=null))].sort((a,b)=>a-b);
+  $('fpot').innerHTML=pot.map(p=>`<label><input type="checkbox" data-p="${p}"${F.p.has(String(p))?' checked':''}> ${fmt(p)} kVA <small style="color:#888">(${D.filter(d=>d.k===p).length})</small></label>`).join('')||'<small>—</small>';
+  chips('fsp',SPC,F.sp,D.map(d=>d.sp));chips('fso',COL,F.so,D.map(d=>d.so));draw(true)}
+function drawBai(){const q=$('fbq').value.trim().toUpperCase(),B=[...new Set(D.map(d=>d.b).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  $('fbai').innerHTML=B.filter(b=>!q||b.toUpperCase().includes(q)).map(b=>`<label><input type="checkbox" data-b="${esc(b)}"${F.b.has(b)?' checked':''}> ${esc(b)}</label>`).join('')||'<small>Nenhum bairro</small>'}
+function chips(id,C,S,vals){const n={};for(const v of vals)n[v]=(n[v]||0)+1;$(id).innerHTML=Object.keys(C).filter(k=>n[k]).map(k=>`<button type="button" data-c="${esc(k)}" class="${S.has(k)?'on':''}"><span class="dot" style="background:${C[k]}"></span>${esc(k.charAt(0)+k.slice(1).toLowerCase())} · ${n[k]}</button>`).join('')}
+function pass(d){if(!F.exp&&d.x)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(F.p.size&&!F.p.has(String(d.k)))return false;
+  if(F.umin!==''&&!(d.u>=+F.umin))return false;if(F.umax!==''&&!(d.u<=+F.umax))return false;if(F.sp.size&&!F.sp.has(d.sp))return false;if(F.so.size&&!F.so.has(d.so))return false;return true}
+function pop(d){return `<div class="pp"><b>${esc(d.i)}</b><br>${esc(d.b)} · ${esc(d.a)}<table>
+  <tr><td>Potência</td><td>${fmt(d.k)} kVA</td></tr><tr><td>Qtde UC</td><td>${fmt(d.u)}</td></tr><tr><td>% UC blindada</td><td>${d.pb==null?'—':fmt(d.pb)+'%'}</td></tr>
+  <tr><td>RDU</td><td>${esc(d.rdu||'—')}</td></tr><tr><td>Projeto</td><td>${esc(d.sp)}</td></tr><tr><td>Obra</td><td>${esc(d.so)}</td></tr>${d.med?`<tr><td>Medidor</td><td>${esc(d.med)}</td></tr>`:''}</table>
+  ${d.m?`<a href="${esc(d.m)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}</div>`}
+function draw(fit){cur=D.filter(pass);pts.clearLayers();
+  for(const d of cur)L.circleMarker([d.lat,d.lng],{radius:6,color:'#fff',weight:1.5,fillColor:COL[d.so]||'#c7c9d3',fillOpacity:.92}).bindPopup(()=>pop(d)).addTo(pts);
+  const uc=cur.reduce((s,d)=>s+(d.u||0),0);$('cnt').innerHTML=`${cur.length.toLocaleString('pt-BR')} instalação(ões) no mapa<small>${uc.toLocaleString('pt-BR')} UC · de ${D.length.toLocaleString('pt-BR')} com localização</small>`;
+  if(fit&&cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05));labels()}
+function labels(){lbs.clearLayers();const on=Object.keys(LB).filter(k=>LB[k]);$('hint').style.display='none';if(!on.length)return;
+  if(map.getZoom()<15){$('hint').style.display='block';return}const B=map.getBounds();let n=0;
+  for(const d of cur){if(!B.contains([d.lat,d.lng]))continue;if(++n>500)break;
+    const t=[LB.i&&d.i,LB.k&&d.k!=null&&fmt(d.k)+' kVA',LB.u&&d.u!=null&&fmt(d.u)+' UC',LB.pb&&d.pb!=null&&fmt(d.pb)+'% blind.'].filter(Boolean).join(' · ');
+    if(t)L.tooltip({permanent:true,direction:'right',offset:[7,0],className:'lb',interactive:false}).setLatLng([d.lat,d.lng]).setContent(esc(t)).addTo(lbs)}}
+map.on('moveend zoomend',labels);
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.lb){LB[t.dataset.lb]=t.checked;return labels()}
+  if(t.id==='fano')F.ano=t.value;else if(t.dataset.b!=null){t.checked?F.b.add(t.dataset.b):F.b.delete(t.dataset.b)}else if(t.dataset.p!=null){t.checked?F.p.add(t.dataset.p):F.p.delete(t.dataset.p)}
+  else if(t.id==='fumin')F.umin=t.value;else if(t.id==='fumax')F.umax=t.value;else if(t.id==='fexp')F.exp=t.checked;else return;draw(true)});
+$('fbq').oninput=drawBai;
+document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){const S=c.parentElement.id==='fsp'?F.sp:F.so,k=c.dataset.c;S.has(k)?S.delete(k):S.add(k);c.classList.toggle('on');draw(true)}});
+$('clr').onclick=()=>{F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),exp:false};$('fumin').value='';$('fumax').value='';$('fexp').checked=false;$('fbq').value='';load()};
+$('reload').onclick=load;$('fit').onclick=()=>{if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05))};
+load();
+}})();
+<\/script></body></html>
+</script>
 <script>
 {
 const RH=30,HH=52,NW=58;
@@ -1643,7 +1741,15 @@ function projDialog(){if(!canV('lev')){toast('Só administradores gerais e admin
     pop.onclick=async e=>{if(e.target.closest('[data-x]'))return closePop();const b=e.target.closest('[data-rmp]');if(b&&await projSave(PROJ.filter(x=>x!==b.dataset.rmp))){draw();projRefresh()}}};draw()}
 function projRefresh(){if($('home').hidden)return;if(lws&&$('ws'))wsRefocus();else if(pws&&$('pws'))pwRefocus();else homeQueue()}
 function cadBtn(){applyRO();$('bCadP').hidden=!canV('lev');$('bAdmV').hidden=!isAdmin;$('bClean').hidden=platRO||!(isAdmin||myV().length);$('bImp').hidden=!canV('projeto');$('bImpP').hidden=!canV('prog')}
-$('bCadP').onclick=projDialog;$('bAdmV').onclick=admDialog;$('sync').onclick=syncDiag;$('rbAlert').onclick=rduDialog;
+$('bCadP').onclick=projDialog;$('bAdmV').onclick=admDialog;$('bMapa').onclick=mapaAbrir;
+function projSt(r){if(pjCanc(r))return 'CANCELADO';if(obProj(r))return obOrc(r)?'CONCLUIDO':'FALTA ORCAMENTO';return String(pjv(r,'g')||'').trim()?'EM PROJETO':'SEM PROJETO'}
+window.__blMapData=()=>{const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','ANO'),cK=findCol('c7','POT_NOM'),cU=colById('c10'),cM=colById('m1');const out=[];
+  for(const r of active){const p=coordOf(r);if(!p)continue;const so=stOf(r),pb=num(lv(r,'pb'));
+    out.push({lat:p[0],lng:p[1],i:String(cI?val(r,cI):''),b:String(cB?val(r,cB):'').trim().toUpperCase(),a:String(cA?val(r,cA):''),k:cK?num(val(r,cK)):null,u:cU?num(val(r,cU)):null,pb:pb==null?null:pb,sp:projSt(r),so:so==='(vazio)'?'SEM STATUS':so,x:isExp(r),rdu:rduOf(r),m:mapOf(r),med:medTxt(r).replace(/^Medidor /,'')})}
+  return out};
+function mapaAbrir(){let w=null;try{w=window.open('','blinda_mapa','width=1320,height=860')}catch(e){}
+  if(!w){toast('O navegador bloqueou a nova janela do mapa. Permita pop-ups para este site e clique de novo.');return}
+  try{const t=document.getElementById('mapaTpl').textContent.replace(/<\\\/script>/g,'</'+'script>');const u=URL.createObjectURL(new Blob([t],{type:'text/html;charset=utf-8'}));w.location.href=u;w.focus();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){console.error(e);toast('Não foi possível abrir o mapa aqui. No Projilista ele abre numa nova janela.')}}$('sync').onclick=syncDiag;$('rbAlert').onclick=rduDialog;
 const orcIds=()=>new Set(ORC.map(x=>x[1]).filter(id=>id!=='p16'&&id!=='p3').concat(['p40','p41','p42',PJ.oe]));
 function cleanSecs(){const g=(c)=>grp(c),ok=c=>c.t!=='calc',ORCIDS=orcIds();
   return [['lev','Levantamento','grupo, responsáveis, data, situação e histórico de levantamento; pedido de RDU',schema.cols.filter(c=>g(c)==='levantamento'&&c.id!=='l6'&&ok(c)).map(c=>c.id).concat(['_lg','_lev','_lrdu','_prdu'])],
