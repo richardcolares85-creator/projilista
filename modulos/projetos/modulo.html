@@ -7,7 +7,7 @@
 <div><label for="f-rdu">RDU</label><input id="f-rdu" data-f="rdu" maxlength="40" autocomplete="off"></div>
 <div><label for="f-tecnico">Técnico</label><input id="f-tecnico" data-f="tecnico" maxlength="40" autocomplete="off"></div>
 <div><label for="f-sm">SM</label><input id="f-sm" data-f="sm" maxlength="40" autocomplete="off"></div>
-<div><label for="f-equipe">EQUIPE</label><input id="f-equipe" data-f="equipe" maxlength="40" autocomplete="off"><div id="eqch" role="radiogroup" aria-labelledby="eqch-l" hidden></div></div>
+<div><label for="f-equipe">EQUIPE</label><input id="f-equipe" data-f="equipe" maxlength="40" autocomplete="off"></div>
 <div><label for="f-data">DATA</label><input id="f-data" data-f="data" type="date"></div>
 </div>
 <details class="grp" id="g-proj"><summary><span class="gt">PROJETO</span><span class="gs">Rede existente: postes, cabos e ramais</span></summary><div class="gb"><p class="mu">Cadastre o que já existe no local. Não gera material e aparece como referência nos menus da obra.</p>
@@ -15,8 +15,8 @@
 <button class="big ex" data-a="gcex"><span>CABOS EXISTENTES</span><small>Condutores da rede atual · não gera material</small><small id="hce"></small></button>
 <button class="big ex rmb" data-a="goram"><span>RAMAIS</span><small>Ramais monofásicos, bifásicos e trifásicos por poste</small><small id="hra"></small></button>
 </div></details>
-<section id="eqall" hidden aria-live="polite"></section>
 <details class="grp" id="g-obra" open><summary><span class="gt">OBRA E FISCALIZAÇÃO</span><span class="gs">Materiais e cabos a instalar e a retirar</span></summary><div class="gb"><p class="mu">Só o que for lançado aqui gera lista de material.</p>
+<div id="eqmenu" hidden></div>
 <button class="big inst" data-a="goinst"><span>MATERIAIS INSTALAR</span><small>Estruturas e materiais a instalar · até 40 postes</small><small id="hi"></small></button>
 <button class="big ret" data-a="goret"><span>MATERIAIS RETIRAR</span><small>Materiais retirados · mesmos postes</small><small id="hr"></small></button>
 <button class="big inst" data-a="gcinst"><span>CABOS A INSTALAR</span><small>Fotos e lista de cabos</small><small id="hci"></small></button>
