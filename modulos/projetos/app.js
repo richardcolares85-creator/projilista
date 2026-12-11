@@ -121,13 +121,13 @@ function bomEff(p){const q=bomRaw(p);if(p.AJ)for(const c in p.AJ)if(c in q)q[c]=
 function bom(list){const m={};list.forEach(p=>{const q=bomEff(p);for(const c in q)m[c]=(m[c]||0)+q[c];});return Object.entries(m).sort((a,b)=>a[0]-b[0]);}
 const bomList=()=>P.view=="cabos"?[cd()]:scope=="poste"?[cd()]:P.postes.map(p=>p[P.tab]);
 function renderBom(){renderBom0();if(P.view=="cabos"&&P.tab=="inst"&&Object.keys(bomEff(cd())).length){const b=$("#bom");if(b)b.insertAdjacentHTML("beforeend",`<p class="mu bj-help">Quantidades com folga: +3% no peso dos cabos nus, cordoalhas e mensageiro; +5% em multiplex, Space e concêntrico (arredondado para cima, em metros).</p>`)}}
-function renderBom0(){if(P.tab=="ex"){$("#bh").textContent=P.view=="cabos"?"Cabos existentes":"Rede existente";$("#scp").hidden=true;$("#bom").innerHTML=`<p class="mu">A rede existente não gera lista de material. O que for cadastrado aqui aparece nos menus A INSTALAR e A RETIRAR como referência.</p>`;return;}$("#bh").textContent=(P.view=="cabos"?"Lista de cabos: "+(P.tab=="ret"?"A RETIRAR":"A INSTALAR"):"Lista de materiais: "+tabLb());$("#scp").hidden=P.view=="cabos";$("#scp").innerHTML=[["poste","Este poste"],["all","Todos os postes"]].map(([v,l])=>`<button class="chip${scope==v?" on":""}" data-a="sc" data-v="${v}">${l}</button>`).join("");
+function renderBom0(){if(P.tab=="ex"){$("#bh").textContent=P.view=="cabos"?"Cabos existentes":"Rede existente";$("#scp").hidden=true;$("#bom").innerHTML=`<p class="mu">A rede existente não gera lista de material. O que for cadastrado aqui aparece nos menus A INSTALAR e A RETIRAR como referência.</p>`;return;}$("#bh").textContent=(P.view=="cabos"?"Lista de cabos: "+(P.tab=="ret"?"A RETIRAR":"A INSTALAR")+(MODE==="obra"&&String(P.info.equipe||"").trim()?" · Equipe "+P.info.equipe:""):"Lista de materiais: "+tabLb()+(MODE==="obra"&&String(P.info.equipe||"").trim()?" · Equipe "+P.info.equipe:""));$("#scp").hidden=P.view=="cabos";$("#scp").innerHTML=[["poste","Este poste"],["all","Todos os postes"]].map(([v,l])=>`<button class="chip${scope==v?" on":""}" data-a="sc" data-v="${v}">${l}</button>`).join("");
 if(P.view!="cabos"&&P.tab!="ex"&&scope=="poste"){renderBomAj();return;}const b=bom(bomList()),adj=P.view!="cabos"&&scope!="poste"?new Set(P.postes.flatMap(p=>Object.keys(p[P.tab].AJ||{}))):new Set();$("#bom").innerHTML=b.length?b.map(([c,v])=>`<div class="br"><span class="bc">${c}</span><span class="bd">${esc(des(c).replace(/\s+/g," ").trim())}</span><span class="bq">${fq(v)} ${esc((D.M[c]||["",""])[1])}${adj.has(c)?`<small class="bj-n" style="display:block;text-align:right">ajustado</small>`:""}</span></div>`).join("")+(P.view!="cabos"?`<p class="mu bj-help">Soma de todos os postes, já com os ajustes. Para ajustar uma linha, escolha “Este poste”.</p>`:cabNote()):`<p class="mu">Adicione estruturas para ver os materiais.</p>`;}
-function renderInfo(){for(const k in P.info)$("#f-"+k).value=P.info[k];}
+function renderInfo(){for(const k in P.info)$("#f-"+k).value=P.info[k];renderEqCh();}
 const PMS=[["poste","Por poste"],["total","Lista única"],["both","Ambas"]];
 function renderPm(){$("#pm").innerHTML=PMS.map(([v,l])=>`<button class="chip${P.mode==v?" on":""}" data-a="pm" data-v="${v}" aria-pressed="${P.mode==v}">${l}</button>`).join("");}
 function renderTabs(){const cb=P.view=="cabos";$("#vl").textContent=cb?"CABOS":"POSTES";["#nav","#head","#geo","#ptb","#s","#cwrap"].forEach(s=>{$(s).toggleAttribute("hidden",cb);});["ex","inst","ret"].forEach(k=>{const b=$("#tb-"+k);b.classList.toggle("on",P.tab==k);b.setAttribute("aria-pressed",P.tab==k);});}
-function renderAll(){renderTabs();renderNav();renderHead();renderGeo();renderPt();renderMapa();renderFotos();drawSVG(cd());renderAcc();renderBom();}
+function renderAll(){renderTabs();renderEqTop();renderNav();renderHead();renderGeo();renderPt();renderMapa();renderFotos();drawSVG(cd());renderAcc();renderBom();}
 const r6=v=>Math.round(v*1e6)/1e6,num=v=>parseFloat(String(v).replace(",","."));
 const mapUrl=g=>`https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`;
 const gm=s=>{const e=$("#gm");if(e)e.textContent=s;};
@@ -998,6 +998,62 @@ const atLv=(p,k,L)=>lvs(p,k).indexOf(L);
 const nvOrd=(p,k)=>{const l=lvs(p,k);return (p[k]||[]).map((n,i)=>[n,i,l[i]]).sort((a,b)=>a[2]-b[2])};
 function nvSel(p,k,i){const v=lvOf(p,k,i),u=lvs(p,k);return `<label class="nvl"><span class="sr">Nível da estrutura</span><select class="nv" data-nk="${k}" data-ni="${i}" aria-label="Nível de instalação no poste">${[1,2,3,4].map(L=>`<option value="${L}"${L==v?" selected":""}>${k}${L}${u.includes(L)&&L!=v?" (troca)":""}</option>`).join("")}</select></label> · `}
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains("nv"))return;const p=cd(),k=t.dataset.nk,i=+t.dataset.ni,L=+t.value,a=lvs(p,k),j=a.indexOf(L);if(j>=0&&j!=i)a[j]=a[i];a[i]=L;p.NV=p.NV||{};p.NV[k]=a;change();setSt(`${k}: estrutura no nível ${L}`)});
+
+
+const EQK="cadobras_equipes";let EQMODE="",EQALL=false,EQAT="inst";
+function eqList(){try{const a=JSON.parse(localStorage.getItem(EQK));return Array.isArray(a)?a.filter(x=>x&&x.nome).map(x=>String(x.nome)):[]}catch(e){return[]}}
+function eqSave(a){try{localStorage.setItem(EQK,JSON.stringify(a.map((n,i)=>({id:"e"+i,nome:n}))));return true}catch(e){return false}}
+const eqEq=(a,b)=>String(a||"").trim().toUpperCase()==String(b||"").trim().toUpperCase();
+function renderEqCh(){renderEqAll();const box=$("#eqch"),inp=$("#f-equipe");if(!box||!inp)return;const ob=MODE==="obra",wrap=inp.closest("div");wrap.classList.toggle("eqw",ob);inp.hidden=ob;box.hidden=!ob;if(!ob)return;
+ const lb=wrap.querySelector("label");if(lb){lb.id="eqch-l";lb.removeAttribute("for")}
+ const L=eqList(),cur=String(P.info.equipe||"").trim(),all=cur&&!L.some(n=>eqEq(n,cur))?[...L,cur]:L,ed=EQMODE=="ed";
+ box.innerHTML=(all.length?all.map(n=>{const on=!EQALL&&eqEq(n,cur);return ed?`<button type="button" class="eqc eqx" data-q="del" data-n="${esc(n)}" aria-label="Excluir equipe ${esc(n)}">${esc(n)} <span aria-hidden="true">×</span></button>`:`<button type="button" class="eqc${on?" on":""}" role="radio" aria-checked="${on}" data-q="pick" data-n="${esc(n)}">${on?'<span aria-hidden="true">✓ </span>':""}${esc(n)}</button>`}).join(""):`<span class="mu">Nenhuma equipe cadastrada.</span>`)
+ +(EQMODE=="add"?`<span class="eqadd"><input id="eqn" maxlength="40" autocomplete="off" placeholder="Nome da equipe" aria-label="Nome da nova equipe"><button type="button" class="btn pri" data-q="ok">Adicionar</button><button type="button" class="btn" data-q="x">Cancelar</button></span>`
+   :ed?`<button type="button" class="btn" data-q="x">Concluir</button>`:`<button type="button" class="eqc eqp" data-q="add" aria-label="Adicionar equipe">+</button>${all.length?`<button type="button" class="eqed" data-q="ed">Editar</button>`:""}`)
+ +(EQALL?`<p class="eqinfo"><b>Todas as equipes</b>${P.info.rdu?" · "+esc(P.info.rdu):""}: lista completa somando as listas de cada equipe. Toque numa equipe para lançar materiais.</p>`:cur?`<p class="eqinfo">Lista de materiais da equipe <b>${esc(cur)}</b>${P.info.rdu?" · "+esc(P.info.rdu):""}. Cada equipe tem a sua lista nesta RDU.</p>`:`<p class="eqinfo">Escolha a equipe: cada uma tem a sua lista de materiais.</p>`)+`<span class="mu eqmsg" role="status"></span>`;
+ if(EQMODE=="add"){const i=$("#eqn");if(i)i.focus()}}
+function eqPick(n){if(eqEq(P.info.equipe,n))return;const cur=EQALL?"Todas":String(P.info.equipe||"").trim(),L0=eqList(),dir=(L0.findIndex(x=>eqEq(x,n))>=L0.findIndex(x=>eqEq(x,cur)))?1:-1;persist();
+ if(!cur){P.info.equipe=n;save();renderHome();eqAnim("",n,1);return}
+ const R=String(P.info.rdu||"").trim(),hdr={rdu:P.info.rdu,tecnico:P.info.tecnico,sm:P.info.sm,data:P.info.data};
+ const e=[...PI.list].filter(x=>x.id!=PID&&eqEq(x.equipe,n)&&(R?eqEq(x.rdu,R):!String(x.rdu||"").trim())).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+ if(e){useProj(e.id);setSt("Lista da equipe "+n)}
+ else{if(PI.list.length>=MAXPJ){eqMsg("Limite de "+MAXPJ+" obras. Exclua alguma em Meus projetos.");return}PID=newPid();P=clean(null);Object.assign(P.info,hdr);P.info.equipe=n;persist();setSt("Nova lista para a equipe "+n)}
+ renderHome();eqAnim(cur,n,dir)}
+function eqAnim(de,para,dir){const g=document.querySelector("#g-obra");if(!g)return;const gb=g.querySelector(".gb")||g,red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ g.querySelectorAll(".eqsw").forEach(x=>x.remove());const t=document.createElement("div");t.className="eqsw";t.setAttribute("aria-hidden","true");t.innerHTML=(de?`<span>${esc(de)}</span><i>→</i>`:"")+`<b>${esc(para)}</b>`;g.appendChild(t);
+ try{if(!red){gb.animate([{transform:`translateX(${dir*44}px)`,opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});gb.querySelectorAll(".big").forEach((c,i)=>c.animate([{transform:`translateX(${dir*28}px)`,opacity:0},{transform:"none",opacity:1}],{duration:300,delay:40+i*45,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}))}else gb.animate([{opacity:.2},{opacity:1}],{duration:250});
+  t.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.85)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.18},{opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.7},{opacity:0,transform:"translate(-50%,-50%) scale(.96)"}],{duration:red?700:1000,easing:"ease-out",fill:"forwards"}).onfinish=()=>t.remove()}catch(e){t.remove()}}
+function eqMsg(t){const m=document.querySelector("#eqch .eqmsg");if(m)m.textContent=t}
+function eqAdd(){const i=$("#eqn");if(!i)return;const v=i.value.trim().replace(/\s+/g," ");if(!v){eqMsg("Digite o nome da equipe.");i.focus();return}const L=eqList();if(L.some(n=>eqEq(n,v))){eqMsg("Essa equipe já existe.");i.focus();return}L.push(v);eqSave(L);EQMODE="";eqPick(v);renderEqCh();}
+document.addEventListener("click",e=>{const b=e.target.closest("#eqch [data-q]");if(!b)return;const a=b.dataset.q,n=b.dataset.n;
+ if(a=="pick"){if(EQALL&&eqEq(P.info.equipe,n)){EQALL=false;renderHome();eqAnim("Todas",n,1);return}if(!EQALL&&eqEq(P.info.equipe,n)){EQALL=true;renderHome();eqAnimAll();return}EQALL=false;eqPick(n);return}
+ if(a=="add"){EQMODE="add";renderEqCh();return}
+ if(a=="ed"){EQMODE="ed";renderEqCh();return}
+ if(a=="x"){EQMODE="";renderEqCh();return}
+ if(a=="ok"){eqAdd();return}
+ if(a=="del"){const L=eqList().filter(x=>!eqEq(x,n));eqSave(L);if(eqEq(P.info.equipe,n)){P.info.equipe="";save()}if(!L.length)EQMODE="";renderEqCh();eqMsg("Equipe "+n+" excluída. As obras dela continuam salvas.")}});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target&&e.target.id=="eqn"){e.preventDefault();eqAdd()}else if(e.key=="Escape"&&e.target&&e.target.id=="eqn"){EQMODE="";renderEqCh()}});
+
+
+function renderEqTop(){const b=$("#eqtop");if(!b)return;const n=String(P.info.equipe||"").trim(),on=MODE==="obra";b.hidden=!on;if(!on)return;
+ const tl=(P.view=="cabos"?"Cabos ":"Materiais ")+(P.tab=="ret"?"a retirar":"a instalar");b.className=P.tab=="ret"?"ret":"";
+ b.innerHTML=n?`<span class="et-l">${tl} da equipe</span><strong class="et-n">${esc(n)}</strong>${P.info.rdu?`<span class="et-r">${esc(P.info.rdu)}</span>`:""}`:`<span class="et-l">${tl}</span><strong class="et-n et-sem">Sem equipe escolhida</strong><button class="btn" data-a="home">Escolher equipe</button>`}
+
+
+function eqIds(){const R=String(P.info.rdu||"").trim();persist();return PI.list.filter(x=>String(x.equipe||"").trim()&&(R?eqEq(x.rdu,R):!String(x.rdu||"").trim())).map(x=>({id:x.id,eq:String(x.equipe).trim()}))}
+function eqAllBom(tab){const P0=P,id0=PID,m={},T=[];try{eqIds().forEach(({id,eq})=>{P=id==id0?P0:clean(readP(id));if(!P)return;T.push(eq);bom(P.postes.map(p=>p[tab])).concat(bom([P.cabos[tab]])).forEach(([c,v])=>{m[c]=(m[c]||0)+v})})}finally{P=P0;PID=id0}
+ return{L:Object.entries(m).filter(([,v])=>v>0).map(([c,v])=>[c,Math.round(v*1000)/1000]).sort((a,b)=>a[0]-b[0]),T:[...new Set(T)]}}
+function renderEqAll(){const el=$("#eqall"),g=$("#g-obra");if(!el)return;const on=MODE==="obra"&&EQALL;el.hidden=!on;if(g)g.hidden=on;if(!on){el.innerHTML="";return}
+ const {L,T}=eqAllBom(EQAT);
+ el.innerHTML=`<div class="ea-h"><span class="ea-k">Lista completa</span><strong>Todas as equipes</strong><span class="ea-t">${T.length?T.map(esc).join(" + "):"Nenhuma equipe com lista nesta RDU"}</span></div>
+ <div class="ea-tabs" role="tablist">${[["inst","A instalar"],["ret","A retirar"]].map(([v,l])=>`<button type="button" role="tab" aria-selected="${EQAT==v}" class="ea-tb${EQAT==v?" on "+v:""}" data-q="eat" data-v="${v}">${l}</button>`).join("")}</div>
+ ${L.length?`<div class="ea-l">${L.map(([c,v])=>`<div class="ea-r"><b>${c}</b><span>${esc(des(c))}</span><em>${fq(v)} ${esc((D.M[c]||["",""])[1]||"")}</em></div>`).join("")}</div><div class="row"><button type="button" class="btn" data-q="eacp">Copiar lista completa</button></div>`:`<p class="mu">Nada lançado ${EQAT=="ret"?"a retirar":"a instalar"} nas equipes desta RDU.</p>`}
+ <p class="mu ea-n">Inclui estruturas, materiais e cabos de cada equipe (com as cintas e a folga dos cabos). Para lançar ou editar, toque numa equipe.</p>`}
+function eqAnimAll(){const el=$("#eqall");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;try{el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest("#eqall [data-q]");if(!b)return;
+ if(b.dataset.q=="eat"){EQAT=b.dataset.v;renderEqAll();return}
+ if(b.dataset.q=="eacp"){const {L,T}=eqAllBom(EQAT),t="RDU\t"+(P.info.rdu||"")+"\nEQUIPES\t"+T.join(" + ")+"\n"+(EQAT=="ret"?"A RETIRAR":"A INSTALAR")+"\n\nCOD\tDESCRICAO\tUN\tQTDE\n"+L.map(([c,v])=>[c,des(c).replace(/\s+/g," ").trim(),(D.M[c]||["",""])[1],fq(v)].join("\t")).join("\n");
+  const ok=()=>setSt("Lista completa copiada");try{navigator.clipboard.writeText(t).then(ok,()=>{})}catch(e){}}});
 
 (window.__fbReady||Promise.resolve()).then(boot);
 if(window.PROJILISTA)PROJILISTA.registrar("projetos",{status(){const n=window.PL_NPROJ?PL_NPROJ("proj"):0;return n?(n==1?"1 projeto salvo":n+" projetos salvos"):""}});
