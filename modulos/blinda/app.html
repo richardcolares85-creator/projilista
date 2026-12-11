@@ -430,9 +430,14 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const fmt=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
 let D=[],F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),exp:false},LB={i:true,k:false,u:false,pb:false},cur=[];
 const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([-3.07,-60.02],12);
-const base={'Mapa':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri · OpenStreetMap'}),
+const base={'Ruas':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
+ 'Ruas (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri · OpenStreetMap'}),
  'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
-base['Mapa'].addTo(map);L.control.layers(base,null,{position:'topright'}).addTo(map);
+const ORD=Object.keys(base);let bAtual=null,bOk=0,bErr=0,bAuto=true;
+function usarBase(n){if(bAtual)map.removeLayer(base[bAtual]);bAtual=n;bOk=0;bErr=0;base[n].addTo(map)}
+for(const n of ORD){base[n].on('tileload',()=>{if(n===bAtual)bOk++});base[n].on('tileerror',()=>{if(n!==bAtual||!bAuto)return;bErr++;if(bOk===0&&bErr>=4){const i=ORD.indexOf(n);if(i<ORD.length-1){usarBase(ORD[i+1])}else bAuto=false}})}
+map.on('baselayerchange',e=>{bAuto=false;bAtual=ORD.find(n=>base[n]===e.layer)||bAtual});
+usarBase('Ruas');L.control.layers(base,null,{position:'topright'}).addTo(map);
 const pts=L.layerGroup().addTo(map),lbs=L.layerGroup().addTo(map);
 const leg=L.control({position:'bottomright'});leg.onAdd=()=>{const d=L.DomUtil.create('div');d.id='leg';d.innerHTML='<b>Status da obra</b><br>'+Object.entries(COL).map(([k,c])=>`<span class="dot" style="background:${c}"></span> ${k.charAt(0)+k.slice(1).toLowerCase()}`).join('<br>');return d};leg.addTo(map);
 function load(){try{D=Array.from(window.opener&&window.opener.__blMapData?window.opener.__blMapData():[])}catch(e){D=[]}
@@ -453,7 +458,7 @@ function pop(d){return `<div class="pp"><b>${esc(d.i)}</b><br>${esc(d.b)} · ${e
 function draw(fit){cur=D.filter(pass);pts.clearLayers();
   for(const d of cur)L.circleMarker([d.lat,d.lng],{radius:6,color:'#fff',weight:1.5,fillColor:COL[d.so]||'#c7c9d3',fillOpacity:.92}).bindPopup(()=>pop(d)).addTo(pts);
   const uc=cur.reduce((s,d)=>s+(d.u||0),0);$('cnt').innerHTML=`${cur.length.toLocaleString('pt-BR')} instalação(ões) no mapa<small>${uc.toLocaleString('pt-BR')} UC · de ${D.length.toLocaleString('pt-BR')} com localização</small>`;
-  if(fit&&cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05));labels()}
+  if(fit&&cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05),{maxZoom:17});labels()}
 function labels(){lbs.clearLayers();const on=Object.keys(LB).filter(k=>LB[k]);$('hint').style.display='none';if(!on.length)return;
   if(map.getZoom()<15){$('hint').style.display='block';return}const B=map.getBounds();let n=0;
   for(const d of cur){if(!B.contains([d.lat,d.lng]))continue;if(++n>500)break;
@@ -467,7 +472,7 @@ document.addEventListener('change',e=>{const t=e.target;
 $('fbq').oninput=drawBai;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){const S=c.parentElement.id==='fsp'?F.sp:F.so,k=c.dataset.c;S.has(k)?S.delete(k):S.add(k);c.classList.toggle('on');draw(true)}});
 $('clr').onclick=()=>{F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),exp:false};$('fumin').value='';$('fumax').value='';$('fexp').checked=false;$('fbq').value='';load()};
-$('reload').onclick=load;$('fit').onclick=()=>{if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05))};
+$('reload').onclick=load;$('fit').onclick=()=>{if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05),{maxZoom:17})};
 load();
 }})();
 <\/script></body></html>
@@ -1749,6 +1754,7 @@ window.__blMapData=()=>{const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','N
   return out};
 function mapaAbrir(){let w=null;try{w=window.open('','blinda_mapa','width=1320,height=860')}catch(e){}
   if(!w){toast('O navegador bloqueou a nova janela do mapa. Permita pop-ups para este site e clique de novo.');return}
+  if(window.__PL){try{w.location.href=new URL('mapa.html',location.href).href;w.focus()}catch(e){toast('Não foi possível abrir o mapa.')}return}
   try{const t=document.getElementById('mapaTpl').textContent.replace(/<\\\/script>/g,'</'+'script>');const u=URL.createObjectURL(new Blob([t],{type:'text/html;charset=utf-8'}));w.location.href=u;w.focus();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){console.error(e);toast('Não foi possível abrir o mapa aqui. No Projilista ele abre numa nova janela.')}}$('sync').onclick=syncDiag;$('rbAlert').onclick=rduDialog;
 const orcIds=()=>new Set(ORC.map(x=>x[1]).filter(id=>id!=='p16'&&id!=='p3').concat(['p40','p41','p42',PJ.oe]));
 function cleanSecs(){const g=(c)=>grp(c),ok=c=>c.t!=='calc',ORCIDS=orcIds();
