@@ -303,3 +303,6 @@
 #mod-postes #eqall .ea-r em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #mod-postes #eqall .ea-n{font-size:13px;margin-top:10px}
 
+#mod-postes .fzl{display:inline-flex;align-items:center;gap:6px;margin:4px 0 0;font-size:13px;color:var(--mu)}
+#mod-postes select.fz{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:2px 8px;border-radius:8px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx)}
+
