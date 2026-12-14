@@ -326,6 +326,8 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 .bfil .bfano{height:40px;min-width:150px}.bfil .bfg{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-start}.bfil .bfg>div{flex:0 0 auto}.bfil .bfg>div:nth-child(3){flex:1 1 240px}.bfil h4{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:600}
 .bfil .bfb .bl{max-height:280px;overflow:auto}.bfil .bfb summary{min-width:220px}.bfuc{display:flex;align-items:center;gap:8px}.bfuc input{width:96px}
 
+
+.lgarq{margin-top:16px;border-top:1px solid var(--bd,#d6d9e0);padding-top:10px}.lgarq>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.lgatab td small{font-weight:400}
 </style>
 </head>
 <body>
@@ -1319,7 +1321,7 @@ async function connect(){
   db.collection('edicoes').onSnapshot(onEd,err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
   db.collection('novas').onSnapshot(s=>{const m=new Map();for(const doc of s.docs){const k=doc.id,d=doc.data();if(validKey(k)&&d&&typeof d.t==='number')m.set(k,{t:d.t,after:typeof d.after==='string'?d.after:undefined,before:typeof d.before==='string'?d.before:undefined})}
     novas=m;buildOrder();if(!editing)refresh(true);done(s.metadata)},err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
-  db.collection('levgrupos').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v&&typeof v.nome==='string')m.set(d.id,{nome:fixS(v.nome),resp:Array.isArray(v.resp)?v.resp.map(String):[],criado:String(v.criado||''),data:/^\d{4}-\d{2}-\d{2}$/.test(v.data||'')?v.data:''})}LG=keepFresh(m,LG);if(!$('home').hidden&&RQ.visao==='lev'&&!lws)homeQueue()},()=>{});
+  db.collection('levgrupos').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v&&typeof v.nome==='string')m.set(d.id,{nome:fixS(v.nome),resp:Array.isArray(v.resp)?v.resp.map(String):[],criado:String(v.criado||''),data:/^\d{4}-\d{2}-\d{2}$/.test(v.data||'')?v.data:'',...(v.arq&&typeof v.arq==='object'&&v.arq.em?{arq:{em:String(v.arq.em),por:String(v.arq.por||'')}}:{})})}LG=keepFresh(m,LG);if(!$('home').hidden&&RQ.visao==='lev'&&!lws)homeQueue()},()=>{});
   db.doc('config/admvisao').onSnapshot(s=>{const v=s.exists?s.data():null;ADMV={};for(const k of VKEYS)ADMV[k]=v&&Array.isArray(v[k])?v[k].map(String):[];if(window.__PL)isAdmin=!ADMV.gerais.length||(!!ME&&ADMV.gerais.includes(ME));cadBtn();if(!$('home').hidden)homeQueue()},()=>{});
   db.doc('config/projetistas').onSnapshot(s=>{const v=s.exists?s.data():null;PROJ=v&&Array.isArray(v.nomes)?v.nomes.map(x=>up(String(x))):[];projRefresh()},()=>{});
   db.collection('rdus').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v&&typeof v.rdu==='string'&&v.rdu)m.set(norm(v.rdu),rbClean(v))}for(const [k,v] of RBL)if(!m.has(k)||!m.get(k).inst&&v.inst)m.set(k,v);RB=m;rbChanged()},()=>{});
@@ -1603,19 +1605,34 @@ const lv=(r,k)=>{const c=colById(LV[k]);return c?val(r,c):''};
 let LG=new Map(),lws=null;const LWN=10;
 const gKey=r=>{const id=raw(r,{id:'_lg'});if(id)return String(id);const n=String(lv(r,'g')||'').trim();return n?'nome:'+n:''};
 const sitChip=v=>{const s=norm(v);return s==='REALIZADO'?'<span class="chip k3">LEVANTADO</span>':s==='CANCELADO'?'<span class="chip k5">CANCELADO</span>':'<span class="chip k0">PENDENTE</span>'};
-function lgList(){const m=new Map();for(const [id,g] of LG)m.set(id,{id,nome:g.nome,resp:g.resp||[],criado:g.criado||'',data:g.data||'',rows:[]});
+function lgList(){const m=new Map();for(const [id,g] of LG)m.set(id,{id,nome:g.nome,resp:g.resp||[],criado:g.criado||'',data:g.data||'',arq:g.arq||null,rows:[]});
   for(const r of active){const k=gKey(r);if(!k)continue;let o=m.get(k);if(!o){o={id:k,nome:String(lv(r,'g')||'').trim()||'(sem nome)',resp:String(lv(r,'r')||'').split(/\s*;\s*/).filter(Boolean),criado:'',rows:[],legado:true};m.set(k,o)}o.rows.push(r)}
   return [...m.values()].sort((a,b)=>String(b.criado).localeCompare(String(a.criado))||coll.compare(a.nome,b.nome))}
 const FRESH=new Set();function keepFresh(m,cur){for(const id of [...FRESH]){if(m.has(id))FRESH.delete(id);else if(cur.has(id))m.set(id,cur.get(id))}return m}
 async function lgSave(id,g){if(readOnly&&!ROBYPASS){toast(roMsg());return}LG.set(id,g);FRESH.add(id);if(mode==='db'){try{await db.doc('levgrupos/'+id).set(g)}catch(e){onWriteErr(e)}}else ls.set('dfr-lg',[...LG])}
 async function lgDel(id){if(readOnly&&!ROBYPASS){toast(roMsg());return}LG.delete(id);FRESH.delete(id);if(mode==='db'){try{await db.doc('levgrupos/'+id).delete()}catch(e){onWriteErr(e)}}else ls.set('dfr-lg',[...LG])}
-function levHome(){const G=lgList();return `<section class="dcard levcard"><div class="exhead"><div><h3>Grupos de levantamento · ${fmtN(G.length)}</h3><p>Crie o grupo com o nome e a data em que o levantamento será feito, e depois entre nele para escolher as instalações, os responsáveis e marcar o que foi levantado.</p></div></div>
+function levHome(){const G0=lgList(),G=G0.filter(g=>!g.arq),GX=G0.filter(g=>g.arq);return `<section class="dcard levcard"><div class="exhead"><div><h3>Grupos de levantamento · ${fmtN(G.length)}</h3><p>Crie o grupo com o nome e a data em que o levantamento será feito, e depois entre nele para escolher as instalações, os responsáveis e marcar o que foi levantado.</p></div></div>
   <form class="lgnew" id="lgnew" autocomplete="off"><input class="pin" name="n" placeholder="Nome do novo grupo, ex.: JAPIIM - EQUIPE A" required><input type="date" class="pin" name="d" value="${esc(nextBiz(isoD(new Date())))}" title="Data em que o levantamento será realizado" style="max-width:190px"><button class="btn pri" type="submit">＋ Criar grupo</button></form>
   ${G.length?`<div class="lgrid">${G.map(g=>{let re=0,ca=0;for(const r of g.rows){const s=norm(lv(r,'s'));if(s==='REALIZADO')re++;else if(s==='CANCELADO')ca++}
     return `<button class="lgc" data-wopen="${esc(g.id)}"><div class="lgt"><b>${esc(g.nome)}</b><small>${fmtN(g.rows.length)} instalação(ões)</small></div>
     <div class="lgdate">${g.data?`📅 Levantamento em <b>${esc(brD(g.data))}</b> · ${esc(wdName(g.data))}${g.data===isoD(new Date())?' · hoje':g.data<isoD(new Date())&&g.rows.some(r=>!['REALIZADO','CANCELADO'].includes(norm(lv(r,'s'))))?' · <span class="late">atrasado</span>':''}`:'<span class="vsub">📅 Sem data de levantamento</span>'}</div>
     <div class="lgp">${g.resp.length?g.resp.map(p=>`<span class="pp">${esc(p)}</span>`).join(''):'<span class="vsub">sem responsáveis</span>'}</div>
-    <div class="lgs"><span class="chip k3">${re} levantado</span><span class="chip k5">${ca} cancelado</span><span class="chip k0">${g.rows.length-re-ca} pendente</span></div><span class="lgo">Abrir grupo →</span></button>`}).join('')}</div>`:'<p class="vsub" style="margin-top:12px">Nenhum grupo ainda.</p>'}</section>`}
+    <div class="lgs"><span class="chip k3">${re} levantado</span><span class="chip k5">${ca} cancelado</span><span class="chip k0">${g.rows.length-re-ca} pendente</span></div><span class="lgo">Abrir grupo →</span></button>`}).join('')}</div>`:'<p class="vsub" style="margin-top:12px">'+(GX.length?'Nenhum grupo ativo.':'Nenhum grupo ainda.')+'</p>'}${GX.length?lgArqHtml(GX):''}</section>`}
+/* grupos arquivados: saem da lista de ativos, mas mantêm as marcações das instalações */
+const lgFim=w=>w.mem.size>0&&[...w.mem.values()].every(o=>o.sit==='REALIZADO'||o.sit==='CANCELADO');
+function lgArqBtn(w){const a=LG.get(w.id)&&LG.get(w.id).arq;if(a)return `<button class="btn" data-wdesarq title="Volta o grupo para a lista de grupos ativos">↩ Desarquivar</button>`;
+  const ok=!w.legado&&!w.dirty&&lgFim(w),why=w.legado?'Salve o grupo antes de arquivar':w.dirty?'Salve as alterações antes de arquivar':!w.mem.size?'O grupo não tem instalações':'Só dá para arquivar quando todas as instalações estiverem levantadas ou canceladas';
+  return `<button class="btn" data-warq${ok?'':' disabled'} title="${ok?'Guarda o grupo no histórico de grupos passados, mantendo as marcações das instalações':esc(why)}">📦 Arquivar grupo</button>`}
+function lgArqHtml(GX){GX=GX.slice().sort((a,b)=>String(b.arq.em).localeCompare(String(a.arq.em))||coll.compare(a.nome,b.nome));
+  return `<details class="lgarq"><summary>📦 Grupos arquivados · ${fmtN(GX.length)}</summary><p class="vsub" style="margin:6px 0 8px">Grupos concluídos e guardados no histórico. As instalações continuam com a situação, a data, os responsáveis e o RDU.</p><div class="tablewrap"><table class="lgatab"><thead><tr><th>Grupo</th><th>Levantamento</th><th>Instalações</th><th>Levantadas</th><th>Canceladas</th><th>Arquivado em</th><th></th></tr></thead><tbody>${GX.map(g=>{let re=0,ca=0;for(const r of g.rows){const t=norm(lv(r,'s'));if(t==='REALIZADO')re++;else if(t==='CANCELADO')ca++}
+    return `<tr><td><b>${esc(g.nome)}</b>${g.resp.length?`<small style="display:block" class="vsub">${esc(g.resp.join(', '))}</small>`:''}</td><td>${g.data?esc(brD(g.data)):'—'}</td><td>${fmtN(g.rows.length)}</td><td>${fmtN(re)}</td><td>${fmtN(ca)}</td><td>${esc(brD(g.arq.em))}</td><td class="lact"><button class="ib rm" data-wopen="${esc(g.id)}">Abrir</button></td></tr>`}).join('')}</tbody></table></div></details>`}
+async function lgArquivar(on){const w=lws;if(!w)return;if(readOnly){toast(roMsg());return}const g0=LG.get(w.id);if(!g0){toast('Salve o grupo antes');return}
+  const hoje=isoD(new Date()),hist=(acao)=>{const L=[];for(const r of w.orig.keys()){let h=[];try{h=JSON.parse(raw(r,{id:'_lev'})||'[]')}catch(x){}h.push({em:hoje,grupo:w.nome,acao});L.push({r,id:'_lev',v:JSON.stringify(h)})}if(L.length)setCells(L)};
+  if(!on){const g={...g0};delete g.arq;await lgSave(w.id,g);hist('DESARQUIVADO');toast('Grupo desarquivado: voltou para a lista de grupos ativos');return wsRefocus()}
+  if(w.legado||w.dirty||!lgFim(w)){toast('Só dá para arquivar com o grupo salvo e todas as instalações levantadas ou canceladas');return}
+  let re=0,ca=0;for(const o of w.mem.values()){if(o.sit==='REALIZADO')re++;else ca++}
+  openPop(`<div class="ttl">Arquivar o grupo ${esc(w.nome)}?</div><p style="margin:0 8px">O grupo sai da lista de grupos ativos e fica em <b>Grupos arquivados</b>, de onde pode ser aberto ou desarquivado depois.</p><p style="margin:8px">As ${fmtN(w.mem.size)} instalação(ões) continuam marcadas (${fmtN(re)} levantada(s), ${fmtN(ca)} cancelada(s)), com data, responsáveis e RDU.</p><div class="row2"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>📦 Arquivar</button></div>`,null,true);
+  pop.onclick=async ev=>{if(ev.target.closest('[data-x]'))closePop();else if(ev.target.closest('[data-ok]')){closePop();await lgSave(w.id,{...g0,arq:{em:hoje,por:ME||''}});hist('ARQUIVADO');lws=null;toast('Grupo arquivado · está em Grupos arquivados');homeDraw()}}}
 /* espaço de trabalho do grupo (rascunho até salvar) */
 function wsOpen(id){const g=lgList().find(x=>x.id===id);if(!g)return;const mem=new Map();
   for(const r of g.rows)mem.set(r,{sit:norm(lv(r,'s'))==='REALIZADO'?'REALIZADO':norm(lv(r,'s'))==='CANCELADO'?'CANCELADO':'PENDENTE',ds:String(lv(r,'ds')||''),d:String(lv(r,'d')||''),rdu:String(raw(r,{id:'_lrdu'})||val(r,colById('p16')||{id:'p16'})||'')});
@@ -1625,7 +1642,7 @@ const wsMark=()=>{lws.dirty=true};
 const otherG=r=>{const k=gKey(r);return k&&lws&&k!==lws.oldId?{nome:String(lv(r,'g')||'').trim()||'(sem nome)',sit:norm(lv(r,'s'))||'PENDENTE'}:null};
 const blocked=r=>{const o=otherG(r);return !!o&&o.sit==='REALIZADO'};
 function levHist(r){let h=[];try{h=JSON.parse(raw(r,{id:'_lev'})||'[]')}catch(e){}const cI=findCol('c5','INSTALAÇÃO');
-  const lab=x=>{const a=x.acao||x.sit;return a==='INCLUIDA'?'Incluída no grupo':a==='TRANSFERIDA'?`Transferida de ${esc(x.de||'?')} (${esc(String(x.desit||'').toLowerCase()||'pendente')})`:a==='RETIRADA'?'Retirada do grupo':a==='REALIZADO'?'Marcada como levantada':a==='CANCELADO'?'Marcada como cancelada':a==='PENDENTE'?'Voltou para pendente':esc(a||'')};
+  const lab=x=>{const a=x.acao||x.sit;return a==='INCLUIDA'?'Incluída no grupo':a==='TRANSFERIDA'?`Transferida de ${esc(x.de||'?')} (${esc(String(x.desit||'').toLowerCase()||'pendente')})`:a==='RETIRADA'?'Retirada do grupo':a==='ARQUIVADO'?'Grupo arquivado':a==='DESARQUIVADO'?'Grupo desarquivado':a==='REALIZADO'?'Marcada como levantada':a==='CANCELADO'?'Marcada como cancelada':a==='PENDENTE'?'Voltou para pendente':esc(a||'')};
   openPop(`<div class="ttl">Histórico de grupos · ${esc(cI?val(r,cI):'')}</div><div class="imp">${h.length?`<div class="hlist">${h.slice().reverse().map(x=>`<div class="hit"><b>${esc(brD(x.data||x.em)||'')}</b><span><b>${esc(x.grupo||'')}</b> · ${lab(x)}</span></div>`).join('')}</div>`:'<p class="vsub">Sem histórico de grupos ainda.</p>'}
     ${gKey(r)?`<p class="cnote" style="margin-top:10px">Grupo atual: <b>${esc(lv(r,'g'))}</b> · ${esc(String(norm(lv(r,'s'))||'PENDENTE').toLowerCase().replace('realizado','levantada'))}</p>`:''}</div><div class="row2"><button class="btn pri" data-x>Fechar</button></div>`,null,true);
   pop.style.width='min(520px,calc(100vw - 16px))';pop.onclick=e=>{if(e.target.closest('[data-x]'))closePop()}}
@@ -1645,7 +1662,7 @@ function wsRender(){const w=lws,M=wsMemRows(),np=Math.max(1,Math.ceil(M.length/L
   const A=wsAddRows(),anp=Math.max(1,Math.ceil(A.length/LWN));if(w.apg>=anp)w.apg=anp-1;
   const cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','ANO');const bairros=[...new Set(active.filter(r=>!isExp(r)).map(r=>cB?String(val(r,cB)):''))].filter(Boolean).sort(coll.compare),anos=[...new Set(active.map(r=>cA?String(val(r,cA)):''))].filter(Boolean).sort();
   const rg=(id,l)=>{const v=w.af.r[id]||['',''];return `<label class="wf"><span>${l}</span><span class="wmm"><input type="number" class="pin" data-war="${id}:0" value="${esc(v[0]??'')}" placeholder="mín."><input type="number" class="pin" data-war="${id}:1" value="${esc(v[1]??'')}" placeholder="máx."></span></label>`};
-  return `<div class="ws" id="ws"><div class="wsbar"><button class="btn" data-wback>← Voltar para a Visão Levantamento</button><span class="wsst">${w.dirty?'<b>Alterações não salvas</b>':'Tudo salvo'}</span>${(()=>{const n=[...w.mem].filter(([r,o])=>!String(o.rdu||'').trim()&&!rduOf(r)).length;return n?`<button class="btn rbfill" data-wrbfill title="Reserva um RDU livre do repositório para cada instalação do grupo que ainda não tem RDU">🔢 Preencher RDUs do repositório · ${fmtN(n)}</button>`:''})()}<button class="btn wabtn" data-wsend${w.mem.size?'':' disabled'} title="Texto do grupo com o mapa de cada instalação, para o WhatsApp">📲 Enviar levantamento</button><button class="btn" data-wdel>Excluir grupo</button><button class="bigbtn" data-wsave${w.dirty?'':' disabled'}>Salvar grupo</button></div>
+  return `<div class="ws" id="ws"><div class="wsbar"><button class="btn" data-wback>← Voltar para a Visão Levantamento</button><span class="wsst">${LG.get(w.id)&&LG.get(w.id).arq?'📦 <b>Arquivado</b> em '+esc(brD(LG.get(w.id).arq.em))+' · ':''}${w.dirty?'<b>Alterações não salvas</b>':'Tudo salvo'}</span>${(()=>{const n=[...w.mem].filter(([r,o])=>!String(o.rdu||'').trim()&&!rduOf(r)).length;return n?`<button class="btn rbfill" data-wrbfill title="Reserva um RDU livre do repositório para cada instalação do grupo que ainda não tem RDU">🔢 Preencher RDUs do repositório · ${fmtN(n)}</button>`:''})()}<button class="btn wabtn" data-wsend${w.mem.size?'':' disabled'} title="Texto do grupo com o mapa de cada instalação, para o WhatsApp">📲 Enviar levantamento</button>${lgArqBtn(w)}<button class="btn" data-wdel>Excluir grupo</button><button class="bigbtn" data-wsave${w.dirty?'':' disabled'}>Salvar grupo</button></div>
   <section class="dcard wshead"><label class="wf"><span>Data do levantamento</span><input type="date" class="pin" id="wdata" value="${esc(w.data||'')}" style="max-width:220px"><small class="vsub" style="font-weight:400">${w.data?'Instalações marcadas como levantadas recebem esta data como data do levantamento.':'Sem data definida: as levantadas recebem a data do dia da marcação.'}</small></label><label class="wf"><span>Nome do grupo</span><input class="pin wname" id="wname" value="${esc(w.nome)}"></label>
     <div class="wf"><span>Responsáveis pelo levantamento</span><div class="ppl">${w.resp.map((p,i)=>`<span class="pp">${esc(p)}<button type="button" data-wprm="${i}" title="Remover">×</button></span>`).join('')||'<span class="vsub">Ninguém ainda</span>'}</div>
       ${pjSel('wpnew',w.resp,true)}</div>
@@ -1690,7 +1707,7 @@ async function wsSave(){const w=lws;if(readOnly){toast(roMsg());return}
     set(r,'_lg',w.id);set(r,LV.g,nome);set(r,LV.r,resp);set(r,LV.s,o.sit);set(r,LV.ds,o.sit==='PENDENTE'?'':o.ds);set(r,LV.d,o.sit==='REALIZADO'?o.ds:'');set(r,'_lrdu',o.rdu);
     if(o.rdu.trim())set(r,'p16',up(o.rdu.trim()))}
   for(const r of w.orig.keys())if(!w.mem.has(r)&&gKey(r)===w.oldId){const h=hist0(r);h.push({em:hoje,grupo:nome,acao:'RETIRADA'});L.push({r,id:'_lev',v:JSON.stringify(h)});for(const id of ['_lg','_lrdu',LV.g,LV.r,LV.s,LV.ds,LV.d])set(r,id,'')}
-  await lgSave(w.id,{nome,resp:w.resp.slice(),criado:w.criado,data:w.data||''});if(L.length)setCells(L);
+  {const a0=LG.get(w.id)&&LG.get(w.id).arq,fim=w.mem.size&&[...w.mem.values()].every(o=>o.sit==='REALIZADO'||o.sit==='CANCELADO');await lgSave(w.id,{nome,resp:w.resp.slice(),criado:w.criado,data:w.data||'',...(a0&&fim?{arq:a0}:{})});if(a0&&!fim)toast('O grupo voltou para os ativos porque tem instalação pendente')}if(L.length)setCells(L);
   w.oldId=w.id;w.legado=false;w.orig=new Map([...w.mem].map(([r,o])=>[r,{...o}]));w.dirty=false;toast('Grupo salvo · '+fmtN(w.mem.size)+' instalação(ões)');homeRes()}
 function wsWire(){const W=$('ws');if(!W)return;const w=lws;
   const dUI=()=>{w.dirty=true;const sv=W.querySelector('[data-wsave]');if(sv)sv.disabled=false;const st=W.querySelector('.wsst');if(st)st.innerHTML='<b>Alterações não salvas</b>'};
@@ -1704,6 +1721,8 @@ function wsWire(){const W=$('ws');if(!W)return;const w=lws;
     if(d.wback!=null){if(w.dirty){openPop(`<div class="ttl">Sair sem salvar?</div><p style="margin:0 8px">As alterações deste grupo ainda não foram salvas.</p><div class="row2"><button class="btn" data-x>Continuar editando</button><button class="btn" data-lose>Sair sem salvar</button><button class="btn pri" data-savego>Salvar e sair</button></div>`,null,true);
         pop.onclick=async ev=>{if(ev.target.closest('[data-x]'))closePop();else if(ev.target.closest('[data-lose]')){closePop();lws=null;homeDraw()}else if(ev.target.closest('[data-savego]')){closePop();await wsSave();lws=null;homeDraw()}};return}lws=null;return homeDraw()}
     if(d.wsave!=null)return wsSave();
+    if(d.warq!=null)return lgArquivar(true);
+    if(d.wdesarq!=null)return lgArquivar(false);
     if(d.wsend!=null)return levEnviar();
     if(d.wrbfill!=null){if(readOnly){toast(roMsg());return}const L=[...w.mem].filter(([r,o])=>!String(o.rdu||'').trim()&&!rduOf(r)).map(([r])=>r),F=rbFree().length;
       if(!F){toast('O repositório de RDU não tem números livres. Peça a um admin de Levantamento ou Programações para cadastrar.');return}
@@ -1791,7 +1810,7 @@ function cleanDialog(){if(platRO||!(isAdmin||myV().length)){toast(roMsg());retur
   draw()}
 $('bClean').onclick=cleanDialog;
 /* painéis por responsável */
-function levDash(){const G=lgList(),hoje=isoD(new Date()),fim=isoD(addD(new Date(),7)),cB=findCol('c0','NOME_BAIRRO'),cU=findCol('c10','QTDE UCS TOTAL');
+function levDash(){const G=lgList().filter(g=>!g.arq),hoje=isoD(new Date()),fim=isoD(addD(new Date(),7)),cB=findCol('c0','NOME_BAIRRO'),cU=findCol('c10','QTDE UCS TOTAL');
   const S=r=>{const s=norm(lv(r,'s'));return s==='REALIZADO'||s==='CANCELADO'?s:'PENDENTE'};let n=0,re=0,ca=0,pe=0,at=0,prox=0,ucp=0,sd=0;const byDay=new Map(),bai=new Map();
   for(const g of G)for(const r of g.rows){n++;const s=S(r);if(s==='REALIZADO')re++;else if(s==='CANCELADO')ca++;else{pe++;ucp+=num(cU?val(r,cU):'')||0;if(!g.data)sd++;else if(g.data<hoje)at++;else if(g.data<=fim)prox++;
       const b=cB?String(val(r,cB)):'';if(b)bai.set(b,(bai.get(b)||0)+1)}
