@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Projilista · Backup do banco de dados</title>
+<style>
+:root{--tx:#20232b;--mu:#5b6170;--bd:#d6d9e0;--bg:#eef0f4;--card:#fff;--brand:#2b2f38;--lar:#d9692a;--ok:#1e8e4e;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{background:var(--brand);color:#fff;padding:16px;border-bottom:4px solid var(--lar)}
+header h1{margin:0 auto;max-width:760px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:14px 0}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}
+.mu{color:var(--mu);font-size:14px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;margin-top:12px}
+button.sec{background:#fff;color:var(--brand)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:700}.err{color:var(--err);font-weight:700}
+code{font-size:12px;word-break:break-all}
+[hidden]{display:none!important}
+</style>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<header><h1>Projilista · Backup do banco de dados</h1></header>
+<main>
+<section class="card" id="login" hidden>
+ <h2>Entrar</h2>
+ <p class="mu">Use o mesmo e-mail e senha do Projilista.</p>
+ <form id="fl"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+ <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+ <button type="submit">Entrar</button><p class="err" id="le" role="alert"></p></form>
+</section>
+
+<section class="card" id="painel" hidden>
+ <h2>Gerar backup</h2>
+ <p>Lê todas as coleções do Firestore usadas pelo Projilista (Tarefas, perfis, configurações, notificações e BLINDA+) e baixa um arquivo <b>.json</b> com o conteúdo completo, para guardar ou enviar à TI.</p>
+ <p class="mu">Os dados de Projetos, Obras e Queda de tensão ficam em cada celular e não estão no banco; para eles, use a exportação de relatórios do próprio app. As contas de login (Firebase Authentication) não entram neste arquivo.</p>
+ <p class="mu">Conectado como <b id="who"></b>. <button class="sec" id="sair" type="button" style="margin:0 0 0 6px;min-height:32px;padding:0 10px">Sair</button></p>
+ <button id="go" type="button">Gerar e baixar backup</button>
+ <div id="st" role="status" aria-live="polite"></div>
+ <table id="tb" hidden><thead><tr><th>Coleção</th><th>Documentos</th><th>Situação</th></tr></thead><tbody></tbody></table>
+ <div id="fim" hidden class="card" style="margin-top:14px"></div>
+</section>
+<p class="mu">O arquivo contém dados pessoais (nomes, e-mails, tarefas e localizações). Guarde e envie somente por canal seguro da instituição.</p>
+</main>
+<script>
+const cfg={apiKey:"AIzaSyB6bmMJ3vWM4URR2ogP47b3eM2YgnB51rI",authDomain:"ambar-tarefas.firebaseapp.com",projectId:"ambar-tarefas",storageBucket:"ambar-tarefas.firebasestorage.app",messagingSenderId:"44051055618",appId:"1:44051055618:web:14d5b1b8efa63f9e34531b"};
+firebase.initializeApp(cfg);const auth=firebase.auth(),fs=firebase.firestore();
+const $=s=>document.querySelector(s);
+// Coleções usadas pelo app (o SDK do navegador não consegue listar as coleções raiz)
+const COLECOES=["perfis","cfg","config","tarefas","comentarios","mail",
+ "blinda/dados/base","blinda/dados/config","blinda/dados/edicoes","blinda/dados/novas","blinda/dados/removidas","blinda/dados/expurgo","blinda/dados/rdus",
+ "blinda/dados/levgrupos","blinda/dados/projgrupos","blinda/dados/proggrupos"];
+const NADA=function(){},T=firebase.firestore.Timestamp||NADA,G=firebase.firestore.GeoPoint||NADA,DR=firebase.firestore.DocumentReference||NADA;
+function ser(v){if(v===null||typeof v!=="object")return v;
+ if(v instanceof T)return{__tipo:"timestamp",iso:v.toDate().toISOString(),s:v.seconds,ns:v.nanoseconds};
+ if(v instanceof G)return{__tipo:"geopoint",lat:v.latitude,lng:v.longitude};
+ if(v instanceof DR)return{__tipo:"ref",path:v.path};
+ if(typeof v.toBase64==="function"&&typeof v.toUint8Array==="function")return{__tipo:"bytes",b64:v.toBase64()};
+ if(Array.isArray(v))return v.map(ser);const o={};for(const k in v)o[k]=ser(v[k]);return o}
+const cam=(d,path)=>d.ref&&d.ref.path?d.ref.path:path+"/"+d.id;
+function linha(n,txt,cls){const tb=$("#tb tbody");let tr=tb.querySelector(`tr[data-c="${CSS.escape(n)}"]`);if(!tr){tr=document.createElement("tr");tr.dataset.c=n;tr.innerHTML=`<td><code></code></td><td class="n"></td><td></td>`;tr.cells[0].firstChild.textContent=n;tb.appendChild(tr)}
+ if(txt!=null){tr.cells[1].textContent=txt.n!=null?txt.n:"";tr.cells[2].textContent=txt.s||"";tr.cells[2].className=cls||""}}
+async function lerColecao(path,dados,res){linha(path,{s:"lendo…"});try{const q=await fs.collection(path).get(),D=q.docs||[];D.forEach(d=>{dados[cam(d,path)]=ser(d.data())});res[path]=D.length;linha(path,{n:D.length,s:"ok"},"ok");return q}
+ catch(e){res[path]="erro: "+(e.code||e.message);linha(path,{n:"",s:"sem acesso ("+(e.code||e.message)+")"},"err");return null}}
+async function sha256(txt){try{const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return""}}
+async function gerar(){const b=$("#go");b.disabled=true;$("#tb").hidden=false;$("#tb tbody").innerHTML="";$("#fim").hidden=true;const dados={},res={},t0=Date.now();$("#st").textContent="Lendo o banco de dados…";
+ let perfis=null;for(const c of COLECOES){const q=await lerColecao(c,dados,res);if(c==="perfis")perfis=q}
+ // notificações: notif/{uid}/itens
+ linha("notif/*/itens",{s:"lendo…"});let nn=0,falhou=0;
+ try{const q=await fs.collectionGroup("itens").get();(q.docs||[]).forEach(d=>{const c=cam(d,"");if(c.startsWith("notif/")){dados[c]=ser(d.data());nn++}})}
+ catch(e){const uids=perfis?(perfis.docs||[]).map(d=>d.id):[];for(const u of uids){try{const q=await fs.collection("notif/"+u+"/itens").get();(q.docs||[]).forEach(d=>{dados[cam(d,"notif/"+u+"/itens")]=ser(d.data());nn++})}catch(er){falhou++}}}
+ res["notif/*/itens"]=nn;linha("notif/*/itens",{n:nn,s:falhou?falhou+" usuário(s) sem acesso":"ok"},falhou?"err":"ok");
+ const agora=new Date(),u=auth.currentUser;
+ const meta={app:"Projilista · Âmbar Energia",projeto_firebase:cfg.projectId,gerado_em:agora.toISOString(),gerado_por:u?u.email:"",total_documentos:Object.keys(dados).length,colecoes:res,
+  formato:"Chave = caminho completo do documento no Firestore; valor = campos do documento. Tipos especiais: {__tipo:'timestamp'|'geopoint'|'ref'|'bytes'}. Campos '__json' guardam texto JSON (listas aninhadas) e devem ser mantidos como texto.",
+  nao_incluido:"Contas do Firebase Authentication; dados guardados nos aparelhos (Projetos, Obras, Queda de tensão, fotos)."};
+ const txt=JSON.stringify({meta,dados},null,1),hash=await sha256(txt);
+ const nome="projilista_backup_firestore_"+agora.toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})(\d{4})$/,"$1_$2")+".json";
+ const blob=new Blob([txt],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ const erros=Object.values(res).filter(v=>typeof v==="string").length;
+ $("#st").textContent="";$("#fim").hidden=false;$("#fim").innerHTML=`<p class="${erros?"err":"ok"}">${erros?"Backup gerado com "+erros+" coleção(ões) sem acesso.":"Backup gerado com sucesso."}</p>
+ <p>Arquivo: <b>${nome}</b> · ${meta.total_documentos} documentos · ${(blob.size/1048576).toLocaleString("pt-BR",{maximumFractionDigits:2})} MB · ${((Date.now()-t0)/1000).toFixed(0)} s</p>
+ <p class="mu">Código de verificação (SHA-256), para conferir que o arquivo chegou íntegro:</p><p><code>${hash||"indisponível neste navegador"}</code></p>`;
+ b.disabled=false}
+auth.onAuthStateChanged(u=>{$("#login").hidden=!!u;$("#painel").hidden=!u;if(u)$("#who").textContent=u.email||u.uid});
+$("#fl").addEventListener("submit",async e=>{e.preventDefault();$("#le").textContent="";try{await auth.signInWithEmailAndPassword($("#em").value.trim(),$("#pw").value)}catch(er){$("#le").textContent="Não foi possível entrar: "+(er.code||er.message)}});
+$("#sair").addEventListener("click",()=>auth.signOut());
+$("#go").addEventListener("click",()=>gerar().catch(e=>{$("#st").textContent="Erro: "+(e.message||e);$("#go").disabled=false}));
+</script>
+</body>
+</html>
