@@ -1493,8 +1493,9 @@ function repRows(q){if(q.visao==='prog'){const L=obRows(OB0()),B=norm(q.busca||'
   return out}
 const levSit=r=>{const g=String(lv(r,'g')||'').trim(),s=norm(lv(r,'s'));return s==='REALIZADO'||s==='CANCELADO'?s:g?'PENDENTE':'(sem grupo)'};
 const levDt=r=>{for(const k of ['d','ds']){const v=String(lv(r,k)||'').trim();if(isoRE.test(v))return v;const m=v.match(brRE);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''};
-const levRank=r=>{const s=levSit(r);return s==='REALIZADO'&&levDt(r)?0:s==='CANCELADO'?1:2};
-const levOrd=r=>{const k=levRank(r);return k?k*1e9:+levDt(r).replace(/-/g,'')};
+/* ordem da Visão Projeto: 0 levantadas (com data) sem grupo de projeto · 1 levantadas com grupo · 2 bloqueadas (projeto concluído em grupo) · 3 canceladas · 4 demais; dentro de cada uma, levantamento mais antigo primeiro */
+const levRank=r=>{const s=levSit(r),g=!!(pgKey(r)||String(pjv(r,'g')||'').trim());if(g&&pjDone(pjFromRow(r)))return 2;if(s==='REALIZADO'&&levDt(r))return g?1:0;return s==='CANCELADO'?3:4};
+const levOrd=r=>{const d=levDt(r);return levRank(r)*1e9+(d?+d.replace(/-/g,''):0)};
 /* levantadas com data e sem grupo de projeto: prioridade da Visão Projeto */
 function lsgRows(){return levUniv().filter(r=>levSit(r)==='REALIZADO'&&levDt(r)&&!pgKey(r)&&!String(pjv(r,'g')||'').trim()&&!pjCanc(r)).sort((a,b)=>levOrd(a)-levOrd(b))}
 function lsgCard(){const L=lsgRows();if(!L.length)return '';const cB=findCol('c0','NOME_BAIRRO'),nb=new Set(L.map(r=>cB?String(val(r,cB)):'')).size;
@@ -2058,7 +2059,7 @@ function pwRender(){const w=pws,M=pwMemRows(),hoje=isoD(new Date()),np=Math.max(
       <td><input type="date" class="lrdu pz${late?' late':''}" data-ppz="${k}" value="${esc(o.pz)}">${late?'<small class="og blk">vencido</small>':''}</td>
       <td class="cks">${ck(o,'pe','Projeto elaborado',r)}${ck(o,'ca','Cancelado',r)}</td><td>${stH(o,r)}</td>
       <td class="lact"><button class="btn sm" data-pimp="${k}" title="Ler o orçamento (.xlsm) desta instalação">⤒ Orçamento</button><button class="ib rm" data-phist="${k}">Histórico</button><button class="ib rm" data-prm="${k}">Tirar</button>${o.novo&&pOther(r)?`<small class="og">sai de ${esc(pOther(r).nome)} ao salvar</small>`:''}</td></tr>`}).join('')}</tbody></table></div>${pager(M.length,w.pg,'data-ppg')}`:'<p class="vsub" style="margin-top:10px">O grupo ainda não tem instalações. Use a busca abaixo para atribuir.</p>'}</section>
-  <section class="dcard levcard"><div class="exhead"><div><h3>Atribuir instalações</h3><p>Levantadas com data do levantamento aparecem primeiro (mais antigas antes), depois as canceladas e as demais, inclusive levantadas antigas sem data. Expurgadas não aparecem.</p></div></div>
+  <section class="dcard levcard"><div class="exhead"><div><h3>Atribuir instalações</h3><p>Ordem: levantadas sem grupo de projeto, levantadas já em outro grupo, bloqueadas (concluídas em outro grupo), canceladas e as demais (inclui levantadas antigas sem data). Dentro de cada uma, o levantamento mais antigo vem primeiro. Expurgadas não aparecem.</p></div></div>
     <div class="wfil"><label class="wf wide"><span>Busca</span><input type="search" id="paq" class="pin" placeholder="Instalação, bairro ou RDU" value="${esc(w.aq)}"></label>
       <label class="wf"><span>Levantamento</span><select class="pin" data-palev>${[['REALIZADO','Levantadas'],['CANCELADO','Canceladas'],['PENDENTE','Pendentes'],['(sem grupo)','Sem levantamento'],['','Todas']].map(([v,l])=>`<option value="${v}"${w.af.lev===v?' selected':''}>${l}</option>`).join('')}</select></label>
       <label class="wf"><span>Ano</span><select class="pin" data-paano><option value="">Todos</option>${anos.map(a=>`<option${w.af.ano===a?' selected':''}>${esc(a)}</option>`).join('')}</select></label>
