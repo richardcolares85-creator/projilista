@@ -339,7 +339,7 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 .mtb{display:block;height:6px;border-radius:99px;background:var(--head);overflow:hidden;position:relative;margin-top:6px}.mtb>i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--ok)}
 .mtb>i.mid{background:var(--mid)}.mtb>i.bad{background:var(--bad)}.mtb>i.pl{background:var(--plan)}.mtb>i:not([class]),.mtb>i[class=""]{background:transparent}
 .mthd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}.mthd h3{margin:0;font:600 17px "Inter Tight",Inter,sans-serif}.mthd p{margin:0;color:var(--mute);font-size:12.5px}
-.mtper{border:2px solid var(--lime)!important}.mtper .mthd{background:light-dark(#fff6ec,#2a2118)}
+.mtper{border:2px solid var(--lime)!important}.mtper.mtoff{border-width:1px!important;border-color:var(--line)!important}.mttog{margin-left:auto;height:34px}.mtper .mthd{align-items:center}.mtper .mthd{background:light-dark(#fff6ec,#2a2118)}
 .mtpg{display:grid;grid-template-columns:auto 1fr;gap:14px 28px;padding:14px 16px;align-items:start}
 .mtps{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .mtp{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.mtp+.mtp .mtbig>span{display:none}
@@ -396,12 +396,12 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
     <div class="brand"><button class="hbtn back" id="bHome">← Início</button><div class="brandlab"><h1>BLINDA<span class="plus">+</span></h1><small>Âmbar Energia · Amazonas</small></div><span class="pill" id="sync">Carregando…</span><button class="rbalert" id="rbAlert" hidden title="Abrir o repositório de RDU"></button></div>
     <div class="acts">
       <button class="hbtn" id="bFil" aria-expanded="false" hidden>⚲ Filtros<span id="filN"></span></button>
-      <button class="hbtn pri" id="bImp" title="Ler um orçamento (RDU…-OR.xlsm) e preencher as colunas de projeto">⤒ Importar orçamento</button>
+      <button class="hbtn pri" id="bImp" hidden title="Ler um orçamento (RDU…-OR.xlsm) e preencher as colunas de projeto">⤒ Importar orçamento</button>
       <button class="hbtn" id="bMapa" title="Mapa de todas as instalações, numa nova janela">🗺 Mapa</button>
       <button class="hbtn" id="bAdmV" hidden title="Quem é admin de cada visão">🛡 Admins das visões</button>
       <button class="hbtn" id="bCadP" hidden title="Lista de projetistas usada nos grupos de levantamento e de projeto">👤 Cadastrar projetista</button>
       <button class="hbtn" id="bAtuOb" hidden title="Ler a planilha de avanço físico (abas B-AAAA e Programações) e atualizar status, conclusão e programações das obras">⤒ Atualizar obras</button>
-      <button class="hbtn pri" id="bImpP" title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>
+      <button class="hbtn pri" id="bImpP" hidden title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>
     </div>
     <input type="file" id="fImp" accept=".xlsm,.xlsx" hidden><input type="file" id="fImpP" accept=".xlsm,.xlsx,.pdf" hidden><input type="file" id="fMeta" accept=".xlsx,.xlsm" hidden><input type="file" id="fAtuOb" accept=".xlsx,.xlsm" hidden>
   </div>
@@ -1390,7 +1390,7 @@ async function connect(){
   db.collection('proggrupos').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v&&typeof v.data==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.data)){if(v.deleted){GGDEL.add(d.id);continue}m.set(d.id,{data:v.data,nome:fixS(String(v.nome||brD(v.data))),criado:String(v.criado||''),enviado:typeof v.enviado==='string'?v.enviado:'',mig:!!v.mig,...(v.arq&&typeof v.arq==='object'&&v.arq.em?{arq:{em:String(v.arq.em),por:String(v.arq.por||'')}}:{})})}}migGG(m);GG=keepFresh(m,GG);if(!$('home').hidden&&RQ.visao==='prog'&&!gws)homeQueue()},()=>{});
   db.collection('projgrupos').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v&&typeof v.nome==='string')m.set(d.id,{nome:fixS(v.nome),resp:Array.isArray(v.resp)?v.resp.map(String):[],criado:String(v.criado||''),...(v.arq&&typeof v.arq==='object'&&v.arq.em?{arq:{em:String(v.arq.em),por:String(v.arq.por||'')}}:{})})}PG=keepFresh(m,PG);if(!$('home').hidden&&RQ.visao==='projeto'&&!pws)homeQueue()},()=>{});
   db.collection('expurgo').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const r=fromId(d.id),v=d.data()?.v;if(validKey(r)&&typeof v==='string')m.set(r,fixS(v))}exps=m;if(!editing)refresh(true)},()=>{});
-  db.doc('config/contrato').onSnapshot(s=>{const v=s.exists?s.data():null;CONTRATO=v&&Array.isArray(v.vig)?v.vig.map(x=>({...x})):null;if(!$('home').hidden&&RQ.dash==='acomp')homeQueue()},()=>{});
+  db.doc('config/contrato').onSnapshot(s=>{const v=s.exists?s.data():null;CONTRATO=v&&Array.isArray(v.vig)?v.vig.map(x=>({...x})):null;if(!$('home').hidden&&RQ.visao==='metas'&&MTS.tab==='acomp')homeQueue()},()=>{});
   db.collection('removidas').onSnapshot(s=>{removidas=new Set(s.docs.map(d=>fromId(d.id)).filter(validKey));buildOrder();if(!editing)refresh(true);done(s.metadata)},err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
 }
 
@@ -1841,7 +1841,7 @@ function projDialog(){if(!canV('lev')){toast('Só administradores gerais e admin
     f.onsubmit=async e=>{e.preventDefault();const v=up(f.n.value.trim());if(!v)return;if(PROJ.includes(v)){toast(v+' já está na lista');return}if(await projSave(PROJ.concat(v))){toast(v+' cadastrado');draw();projRefresh()}};
     pop.onclick=async e=>{if(e.target.closest('[data-x]'))return closePop();const b=e.target.closest('[data-rmp]');if(b&&await projSave(PROJ.filter(x=>x!==b.dataset.rmp))){draw();projRefresh()}}};draw()}
 function projRefresh(){if($('home').hidden)return;if(lws&&$('ws'))wsRefocus();else if(pws&&$('pws'))pwRefocus();else homeQueue()}
-function cadBtn(){applyRO();$('bCadP').hidden=!canV('lev');$('bAdmV').hidden=!isAdmin;$('bClean').hidden=platRO||!(isAdmin||myV().length);$('bImp').hidden=!canV('projeto');$('bImpP').hidden=!canV('prog');$('bAtuOb').hidden=platRO||!(isAdmin||isVAdm('obras'))}
+function cadBtn(){applyRO();$('bCadP').hidden=!canV('lev');$('bAdmV').hidden=!isAdmin;$('bClean').hidden=platRO||!(isAdmin||myV().length);$('bImp').hidden=true;$('bImpP').hidden=true;$('bAtuOb').hidden=platRO||!(isAdmin||isVAdm('obras'))}
 $('bAtuOb').onclick=()=>{$('fAtuOb').value='';$('fAtuOb').click()};$('fAtuOb').onchange=e=>{const f=e.target.files[0];if(f)obImport(f)};$('fMeta').onchange=e=>{const f=e.target.files[0];if(f)mtImport(f)};
 $('bCadP').onclick=projDialog;$('bAdmV').onclick=admDialog;$('bMapa').onclick=mapaAbrir;
 function projSt(r){if(pjCanc(r))return 'CANCELADO';if(obProj(r))return obOrc(r)?'CONCLUIDO':'FALTA ORCAMENTO';return String(pjv(r,'g')||'').trim()?'EM PROJETO':'SEM PROJETO'}
@@ -2631,9 +2631,9 @@ function homeFil(){const q=RQ,cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','A
     <button class="link" data-reset style="color:var(--sel);height:40px">Limpar todos os filtros</button>
     <button class="btn pri rgo" id="hgo" data-hgo>Ver resultado ↓</button>`;
   $('hq').oninput=e=>{RQ.busca=e.target.value;ls.set('dfr-rel',RQ);homeQueue()}}
-function homeRes(){ls.set('dfr-rel',RQ);const tabs=`<div class="dtabs" role="tablist"><button class="rchip${RQ.dash!=='acomp'?' on':''}" data-dash="consulta">Painel da consulta</button><button class="rchip${RQ.dash==='acomp'?' on':''}" data-dash="acomp">Acompanhamento mensal</button></div>`;
+function homeRes(){RQ.dash='consulta';ls.set('dfr-rel',RQ);const tabs=`<div class="dtabs" role="tablist"><button class="rchip${RQ.dash!=='acomp'?' on':''}" data-dash="consulta">Painel da consulta</button><button class="rchip${RQ.dash==='acomp'?' on':''}" data-dash="acomp">Acompanhamento mensal</button></div>`;
   document.querySelector('.hwrap').classList.toggle('solo',RQ.dash==='acomp'||(lws&&RQ.visao==='lev')||(pws&&RQ.visao==='projeto')||(gws&&RQ.visao==='prog'));
-  if(RQ.visao==='metas'){$('hres').innerHTML=mtRender();mtWire();return}
+  if(RQ.visao==='metas'){const ac=MTS.tab==='acomp';$('hres').innerHTML=`<div class="dtabs" role="tablist"><button class="rchip${ac?'':' on'}" data-mtab="metas">Metas diárias</button><button class="rchip${ac?' on':''}" data-mtab="acomp">Acompanhamento mensal</button></div>`+(ac?acompRes():mtRender());if(!ac)mtWire();return}
   if(lws&&RQ.visao==='lev'&&RQ.dash!=='acomp'){$('hres').innerHTML=wsRender();wsWire();return}
   if(pws&&RQ.visao==='projeto'&&RQ.dash!=='acomp'){$('hres').innerHTML=pwRender();pwWire();return}
   if(gws&&RQ.visao==='prog'&&RQ.dash!=='acomp'){$('hres').innerHTML=ggRender();ggWire();return}
@@ -2645,9 +2645,9 @@ function homeRes(){ls.set('dfr-rel',RQ);const tabs=`<div class="dtabs" role="tab
       <div><small><i class="sdot" style="--c:#0aac23"></i>Concluídas</small><b>${fmtN(sc.get('CONCLUIDO')||0)}</b></div><div><small><i class="sdot" style="--c:#fbb315"></i>Parciais</small><b>${fmtN(sc.get('PARCIAL')||0)}</b></div><div><small><i class="sdot" style="--c:#dc3c3d"></i>Canceladas</small><b>${fmtN(sc.get('CANCELADO')||0)}</b></div></div>`;
   $('hres').innerHTML=`<div class="hhero"><div class="hht"><small>${q.busca?'Busca “'+esc(q.busca)+'” · ':''}${esc(t2||'Todas as datas')}${q.visao==='projeto'||q.visao==='obras'||q.visao==='lev'||q.visao==='prog'?' · sem expurgadas':''}</small><h2>${esc(t1)}</h2></div>
       <div class="hcta"><button class="bigbtn" data-open${rows.length?'':' disabled'}>Abrir planilha <span>${fmtN(rows.length)} instalações</span> →</button>
-      <button class="btn" data-xls${downloads?'':' disabled title="Exportação indisponível nesta visualização"'}>⤓ Exportar Excel</button></div></div>
+      <button class="btn" data-xls${downloads?'':' disabled title="Exportação indisponível nesta visualização"'}>⤓ Exportar Excel</button>${q.visao==='projeto'&&canV('projeto')?'<button class="btn" data-impo title="Ler um orçamento (RDU…-OR.xlsm) e preencher as colunas de projeto">⤒ Importar orçamento</button>':''}${q.visao==='prog'&&canV('prog')?'<button class="btn" data-impp title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>':''}</div></div>
     ${q.visao==='obras'?'<div id="oddash">'+odDash()+'</div>':q.visao==='lev'?levDash():q.visao==='projeto'?'':KP}
-    ${q.visao==='base'?baseFil(rows)+expCard(rows):q.visao==='lev'?levResp()+levBairros():q.visao==='projeto'?pjHome()+prodDash()+projLists()+projResp():q.visao==='prog'?ggHome():''}${q.visao==='obras'||q.visao==='lev'||q.visao==='projeto'?'':repDash(rows,q)}`;$('hres').querySelector('.hhero').insertAdjacentHTML('afterend',q.visao==='obras'?odHome():q.visao==='lev'?rbStrip()+psLevCard():q.visao==='projeto'?KP+semOrcCard():'');$('hres').insertAdjacentHTML('afterbegin',tabs);if(readOnly&&!platRO){const m=myV();$('hres').querySelector('.hhero').insertAdjacentHTML('beforebegin',`<div class="robar">👁 <b>Somente visualização nesta visão.</b> ${m.length?'Você edita: '+esc(m.map(v=>VNAME[v]).join(', '))+'.':'Você ainda não é admin de nenhuma visão.'}</div>`)}$('hres').querySelectorAll('[data-prdin]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=document.querySelector(`[data-prdok="${CSS.escape(i.dataset.prdin)}"]`);b&&b.click()}});$('hres')._rows=rows;expWire();obWire();odWire();const lf=$('lgnew');if(lf)lf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(lf.n.value.trim());if(!n)return;const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await lgSave(id,{nome:n,resp:[],criado:new Date().toISOString(),data:lf.d.value||''});wsOpen(id)};const gf=$('ggnew');if(gf)gf.onsubmit=e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const d=gf.d.value;if(d)ggCreate(d)};const pf=$('pgnew');if(pf)pf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(pf.n.value.trim());if(!n)return;const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await pgSave(id,{nome:n,resp:[],criado:new Date().toISOString()});pwOpen(id)};const hg=$('hgo');if(hg)hg.textContent='Ver resultado · '+fmtN(rows.length)+' instalações ↓';
+    ${q.visao==='base'?baseFil(rows)+expCard(rows):q.visao==='lev'?levResp()+levBairros():q.visao==='projeto'?pjHome()+prodDash()+projLists()+projResp():q.visao==='prog'?ggHome():''}${q.visao==='obras'||q.visao==='lev'||q.visao==='projeto'?'':repDash(rows,q)}`;$('hres').querySelector('.hhero').insertAdjacentHTML('afterend',q.visao==='obras'?odHome():q.visao==='lev'?rbStrip()+psLevCard():q.visao==='projeto'?KP+semOrcCard():'');if(readOnly&&!platRO){const m=myV();$('hres').querySelector('.hhero').insertAdjacentHTML('beforebegin',`<div class="robar">👁 <b>Somente visualização nesta visão.</b> ${m.length?'Você edita: '+esc(m.map(v=>VNAME[v]).join(', '))+'.':'Você ainda não é admin de nenhuma visão.'}</div>`)}$('hres').querySelectorAll('[data-prdin]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=document.querySelector(`[data-prdok="${CSS.escape(i.dataset.prdin)}"]`);b&&b.click()}});$('hres')._rows=rows;expWire();obWire();odWire();const lf=$('lgnew');if(lf)lf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(lf.n.value.trim());if(!n)return;const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await lgSave(id,{nome:n,resp:[],criado:new Date().toISOString(),data:lf.d.value||''});wsOpen(id)};const gf=$('ggnew');if(gf)gf.onsubmit=e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const d=gf.d.value;if(d)ggCreate(d)};const pf=$('pgnew');if(pf)pf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(pf.n.value.trim());if(!n)return;const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await pgSave(id,{nome:n,resp:[],criado:new Date().toISOString()});pwOpen(id)};const hg=$('hgo');if(hg)hg.textContent='Ver resultado · '+fmtN(rows.length)+' instalações ↓';
   $('hres')._rows=rows}
 function homeDraw(){applyRO();expLim=30;homeFil();homeRes()}
 function toV(v){if(inGrid())goHome();if(RQ.visao!==v){RQ.visao=v;RQ.abertos=[v];ls.set('dfr-rel',RQ);gws=null;pws=null;lws=null;homeDraw()}applyRO()}
@@ -2663,6 +2663,8 @@ $('bHome').onclick=goHome;
   H.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('#ws')||b.closest('#pws')||b.closest('#gws')||b.closest('#obl')||b.closest('#odc')||b.closest('#mtv'))return;const d=b.dataset;
     if(d.dash){RQ.dash=d.dash;return homeRes()}
     if(d.contr!=null)return contratoDialog();
+    if(d.impo!=null)return $('bImp').onclick();if(d.impp!=null)return $('bImpP').onclick();
+    if(d.mtab){MTS.tab=d.mtab;ls.set('dfr-mttab',MTS.tab);return homeRes()}
     if(d.open!=null)return goGrid();if(d.hgo!=null)return $('hres').scrollIntoView({behavior:'smooth'});if(d.xls!=null){const rows=$('hres')._rows||[];const [t1,t2]=repTitle(RQ);return repExport(rows,repCols(RQ),t1,t2)}
     if((d.unexp||d.exall)&&!isAdmin){toast('Só administradores podem mudar o expurgo.');return}
     if(d.rduopen!=null)return rduDialog();if(d.pfg){b.disabled=true;return pfgGo(fromId(d.pfg),d.pfgd)}if(d.pfgpg){PFP+=+d.pfgpg;const c=$('pfg');if(c)c.outerHTML=pfgCard();return}if(d.pslpg){PSP+=+d.pslpg;const c=$('psl');if(c)c.outerHTML=psLevCard();return}
@@ -2696,7 +2698,7 @@ let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=documen
    Dias que já passaram ficam travados: ao salvar, a meta que valia para eles é gravada no próprio dia (fx:1).
    Realizado (só leitura): obras com STATUS OBRA = CONCLUÍDO, pela DATA CONCLUSÃO, agrupadas pelo bairro da instalação;
    UC realizada = UC LIGADA DOE (ou UC da programação mais recente, ou QTDE UCS TOTAL, nessa ordem). */
-let MT=new Map();const MTS={mes:'',dia:''};
+let MT=new Map();const MTS={mes:'',dia:'',tab:ls.get('dfr-mttab')==='acomp'?'acomp':'metas',pad:ls.get('dfr-mtpad')!==false};
 const MTM=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const MTD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],MTDL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const mtHoje=()=>isoD(new Date());
@@ -2767,14 +2769,14 @@ function mtRender(){const hoje=mtHoje();if(!MTS.mes){MTS.mes=hoje.slice(0,7);MTS
   /* períodos */
   const furo=dias.filter(d=>d>=hoje&&mtUtil(c,d)&&!mtPer(c,d)).map(d=>+d.slice(8)),semB=dias.filter(d=>d>=hoje&&mtDia(c,d).i&&!Object.keys((c.d[mtK(d)]||{}).b||{}).length).length,prop=dias.filter(d=>d>=hoje&&mtProp(c,d)).length,imp=dias.some(d=>(c.d[mtK(d)]||{}).im);
   const dis=pode?'':' disabled';
-  const per=`<section class="dcard mtper"><div class="mthd"><h3>Meta padrão por dia</h3><p>Vale para os dias de trabalho de cada período. Dias que já passaram não mudam. Para mudar um dia só, toque nele no calendário.</p></div>
-    <div class="mtpg"><div class="mtps">${c.per.map((p,k)=>`<div class="mtp"><span class="mtpl">Do dia <input class="mtdd" type="number" min="1" max="${ult}" value="${p.de}" data-mp="${k}" data-mk="de"${dis} aria-label="Período ${k+1}: do dia"> ao <input class="mtdd" type="number" min="1" max="${ult}" value="${p.ate}" data-mp="${k}" data-mk="ate"${dis} aria-label="Período ${k+1}: até o dia"></span>
+  const per=`<section class="dcard mtper${MTS.pad?'':' mtoff'}"><div class="mthd"><h3>Meta padrão por dia</h3><p>${MTS.pad?'Vale para os dias de trabalho de cada período. Dias que já passaram não mudam. Para mudar um dia só, toque nele no calendário.':'Oculta.'}</p><button class="btn mttog" data-mtpad aria-expanded="${MTS.pad}">${MTS.pad?'▴ Ocultar':'▾ Mostrar'}</button></div>
+    ${MTS.pad?'':'<!--'}<div class="mtpg"><div class="mtps">${c.per.map((p,k)=>`<div class="mtp"><span class="mtpl">Do dia <input class="mtdd" type="number" min="1" max="${ult}" value="${p.de}" data-mp="${k}" data-mk="de"${dis} aria-label="Período ${k+1}: do dia"> ao <input class="mtdd" type="number" min="1" max="${ult}" value="${p.ate}" data-mp="${k}" data-mk="ate"${dis} aria-label="Período ${k+1}: até o dia"></span>
         <label class="mtbig"><span>Circuitos por dia</span><input type="number" min="0" inputmode="numeric" value="${p.i}" data-mp="${k}" data-mk="i"${dis}></label>
         <label class="mtbig"><span>UCs por dia</span><input type="number" min="0" inputmode="numeric" value="${p.u}" data-mp="${k}" data-mk="u"${dis}></label>
         ${pode&&c.per.length>1?`<button class="mtx" data-mprm="${k}" title="Remover este período" aria-label="Remover período ${k+1}">×</button>`:''}</div>`).join('')}
       ${pode?`<button class="btn" data-mpadd>＋ Adicionar período com meta diferente</button>`:''}</div>
       <div class="mtopt"><div><span class="mtl">Dias de trabalho</span><div class="mtwd">${[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" data-mwd="${w}"${c.wd.includes(w)?' checked':''}${dis}><span>${MTD[w]}</span></label>`).join('')}</div></div>
-        <label><span class="mtl">Feriados e folgas (dias)</span><input class="pin mtfol" data-mfol value="${c.fol.join(', ')}" placeholder="ex.: 24, 25"${dis}></label></div></div>
+        <label><span class="mtl">Feriados e folgas (dias)</span><input class="pin mtfol" data-mfol value="${c.fol.join(', ')}" placeholder="ex.: 24, 25"${dis}></label></div></div>${MTS.pad?'':'-->'}
     <div class="mtfoot"><span>Meta do mês: <b>${fmtN(MI)}</b> circuitos e <b>${fmtN(MU)}</b> UCs</span>${prop?`<span>· ${prop} dia(s) à frente com meta própria ${pode?`<button class="link" data-mlimpa>voltar todos ao padrão</button>`:''}</span>`:''}${semB?`<span>· ${semB} dia(s) à frente sem bairro</span>`:''}${furo.length?`<span class="mtwarn">· dias de trabalho fora de qualquer período: ${furo.join(', ')}</span>`:''}${imp?`<span>· metas dia a dia importadas de ${esc(c.fonte||'planilha')}: o padrão acima vale só para os dias sem meta importada</span>`:''}</div></section>`;
   /* calendário */
   const pre=(mtWd(dias[0])+6)%7;let cal=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="mtwh">${x}</div>`).join('')+'<div class="mtc mtblank"></div>'.repeat(pre);
@@ -2812,6 +2814,7 @@ function mtWire(){const V=$('mtv');if(!V)return;
   V.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,mes=MTS.mes;
     if(d.mtm){const [y,m]=mes.split('-').map(Number),x=new Date(y,m-1+(+d.mtm),1);MTS.mes=isoD(x).slice(0,7);MTS.dia='';return homeRes()}
     if(d.mdia){MTS.dia=d.mdia;homeRes();const p=document.querySelector('#mtv .mtdia');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    if(d.mtpad!=null){MTS.pad=!MTS.pad;ls.set('dfr-mtpad',MTS.pad);return homeRes()}
     if(d.mtimp!=null){$('fMeta').value='';$('fMeta').click();return}
     if(d.mpadd!=null){mtSalvar(mes,c=>{const n=mtDias(mes).length,u=c.per[c.per.length-1]||{ate:0,i:0,u:0};c.per.push({de:Math.min(n,u.ate+1),ate:n,i:u.i,u:u.u})});homeRes();const L=document.querySelectorAll('#mtv [data-mk="de"]');if(L.length)L[L.length-1].focus();return}
     if(d.mprm){mtSalvar(mes,c=>{c.per.splice(+d.mprm,1)},'Período removido');return homeRes()}
