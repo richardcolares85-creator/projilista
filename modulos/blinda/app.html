@@ -328,6 +328,66 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 
 
 .lgarq{margin-top:16px;border-top:1px solid var(--bd,#d6d9e0);padding-top:10px}.lgarq>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.lgatab td small{font-weight:400}
+/* ---------- Visão Metas ---------- */
+#mtv{display:flex;flex-direction:column;gap:16px;--ok:light-dark(#1f8a57,#5fd3a4);--okb:light-dark(#dff3e8,#173426);--mid:light-dark(#b97800,#f0c56a);--midb:light-dark(#fdf1d8,#3a2f14);--bad:light-dark(#c2412a,#ff9b8a);--badb:light-dark(#fde3df,#3c1c17);--plan:light-dark(#1f4f99,#8fb6f0);--planb:light-dark(#e3eefc,#1c2c44);--off:light-dark(#4b5752,#b8c4bf);--offb:light-dark(#eceeed,#28312d)}
+#mtv .dcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0}
+.mttop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mttop p{margin:0;color:var(--mute);font-size:13px;flex:1;min-width:220px}
+.mtnav{display:flex;align-items:center;gap:6px}.mtnav b{font:600 19px "Inter Tight",Inter,sans-serif;min-width:150px;text-align:center}.mtnav .btn{width:40px;justify-content:center;padding:0;font-size:18px}
+.mtks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mtk{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.mtk small{color:var(--mute);font-size:12.5px;font-weight:500}.mtk b{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.mtk b span{font:500 13px Inter,sans-serif;color:var(--mute)}.mtk>span{font-size:12px;color:var(--mute);margin-top:4px}
+.mtb{display:block;height:6px;border-radius:99px;background:var(--head);overflow:hidden;position:relative;margin-top:6px}.mtb>i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--ok)}
+.mtb>i.mid{background:var(--mid)}.mtb>i.bad{background:var(--bad)}.mtb>i.pl{background:var(--plan)}.mtb>i:not([class]),.mtb>i[class=""]{background:transparent}
+.mthd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}.mthd h3{margin:0;font:600 17px "Inter Tight",Inter,sans-serif}.mthd p{margin:0;color:var(--mute);font-size:12.5px}
+.mtper{border:2px solid var(--lime)!important}.mtper .mthd{background:light-dark(#fff6ec,#2a2118)}
+.mtpg{display:grid;grid-template-columns:auto 1fr;gap:14px 28px;padding:14px 16px;align-items:start}
+.mtps{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.mtp{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.mtp+.mtp .mtbig>span{display:none}
+.mtpl{min-width:150px;height:46px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px}
+.mtdd{width:56px;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;font-weight:600}
+.mtbig{display:flex;flex-direction:column;gap:4px}.mtbig>span{font-size:12px;color:var(--mute);font-weight:600}
+.mtbig input{width:110px;height:46px;border:2px solid var(--lime);border-radius:10px;background:var(--bg);padding:0 10px;font:700 21px "Inter Tight",Inter,sans-serif;text-align:right}
+.mtbig input:disabled,.mtdd:disabled{border-color:var(--line);color:var(--mute)}
+.mtx{border:0;background:transparent;color:var(--mute);border-radius:8px;height:36px;width:36px;font-size:18px}.mtx:hover{background:var(--badb);color:var(--bad)}
+.mtopt{display:flex;flex-direction:column;gap:12px}.mtl{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-bottom:4px}.mtfol{width:160px;margin-top:0}
+.mtwd{display:flex;gap:4px;flex-wrap:wrap}.mtwd label{position:relative;display:inline-flex}.mtwd input{position:absolute;opacity:0;pointer-events:none}
+.mtwd span{height:36px;min-width:42px;padding:0 6px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:13px;color:var(--mute);cursor:pointer}
+.mtwd input:checked+span{background:var(--band);border-color:var(--band);color:#fff}.mtwd input:focus-visible+span{outline:2px solid var(--sel)}.mtwd input:disabled+span{cursor:default;opacity:.8}
+.mtfoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:var(--head);font-size:13px;color:var(--mute)}.mtfoot b{color:var(--ink)}
+.mtwarn{color:var(--bad,#c2412a);font-weight:600}
+.mtcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:12px}
+.mtwh{font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;text-align:center}
+.mtc{min-height:88px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 8px;text-align:left;display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--c,var(--line));color:var(--ink)}
+.mtc:hover{border-color:var(--sel);border-top-color:var(--c,var(--sel))}.mtc[aria-selected=true]{outline:2px solid var(--sel);outline-offset:1px}
+.mtc.mtna{background:var(--head);border-style:dashed;opacity:.75}.mtc.mtblank{visibility:hidden}
+.mtn{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}.mtn i{font-style:normal;color:var(--lime)}.mtn em{font-style:normal;font-size:10.5px;color:#fff;background:var(--plan);border-radius:99px;padding:0 6px;line-height:16px}
+.mtc b{font:700 17px "Inter Tight",Inter,sans-serif;color:var(--c,var(--ink));font-variant-numeric:tabular-nums}.mtc.mt-plan b{color:var(--ink)}.mtc b small{font:500 11px Inter;color:var(--mute)}
+.mthb{font-size:11px;color:var(--mute);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mttg{font-size:10.5px;color:var(--mute)}
+.mt-ok{--c:var(--ok)}.mt-mid{--c:var(--mid)}.mt-bad{--c:var(--bad)}.mt-plan{--c:var(--plan)}.mt-off{--c:var(--off)}
+.mtchip{display:inline-block;line-height:20px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--offb);color:var(--off)}
+.mtchip.mt-ok{background:var(--okb);color:var(--ok)}.mtchip.mt-mid{background:var(--midb);color:var(--mid)}.mtchip.mt-bad{background:var(--badb);color:var(--bad)}.mtchip.mt-plan{background:var(--planb);color:var(--plan)}
+.mtleg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute);padding:0 12px 12px}
+.mtdh h3{margin-right:auto}.mtsum{font-size:13px;color:var(--mute)}.mtsum b{color:var(--ink)}
+.mtdm{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:light-dark(#fff6ec,#2a2118)}
+.mtdm label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}.mtdm input{width:80px;height:36px;border:1px solid var(--lime);border-radius:8px;background:var(--bg);padding:0 8px;text-align:right;font-weight:700;font-size:15px}
+.mtdm input:disabled{border-color:var(--line);color:var(--mute)}
+.mthint{font-size:12.5px;color:var(--mute)}.mttag{font-size:11.5px;font-weight:600;color:var(--onlime);background:var(--lime);border-radius:99px;padding:0 8px;line-height:20px}
+.mthr,.mtr{display:grid;grid-template-columns:minmax(150px,1.3fr) 1fr 1fr 36px;gap:18px;align-items:center;padding:10px 16px}
+.mthr{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:var(--head);padding-top:7px;padding-bottom:7px}
+.mtr+.mtr{border-top:1px solid var(--line)}.mtbn b{display:block}.mtbn .mtchip{margin-top:3px}
+.mtm{display:flex;flex-direction:column;gap:4px}.mtt{display:flex;align-items:baseline;gap:6px;justify-content:space-between}
+.mtt>b{font:700 17px "Inter Tight",Inter,sans-serif}.mtt>span{color:var(--mute);font-size:13px}.mtt em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--mute)}.mtt em.ok{color:var(--ok)}.mtt em.mid{color:var(--mid)}.mtt em.bad{color:var(--bad)}
+.mtt input{width:64px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 6px;text-align:right;font-weight:600}.mtt input:hover,.mtt input:focus{border-color:var(--sel)}.mtt input::placeholder{color:var(--mute);font-weight:500;font-style:italic}
+.mtm .mtb{margin-top:0}
+.mtadd{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}.mtadd .pin{margin:0;flex:1;max-width:300px;height:40px}
+.mtro{margin:0;color:var(--mute);font-size:12px;padding:10px 16px;border-top:1px solid var(--line);background:var(--head)}
+.mtempty{color:var(--mute);text-align:center;padding:20px 16px;margin:0}
+.mttb{width:100%;border-collapse:collapse;font-size:13.5px}.mttb th{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:8px 14px;background:var(--head)}
+.mttb th:first-child,.mttb td:first-child{text-align:left}.mttb td{padding:8px 14px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.mttb tfoot td{font-weight:700;background:var(--head)}
+.mtmini{display:inline-block;width:60px;height:5px;vertical-align:middle;margin:0 0 0 8px}
+@media(max-width:900px){.mtks{grid-template-columns:repeat(2,minmax(0,1fr))}.mtpg{grid-template-columns:1fr}.mtp+.mtp .mtbig>span{display:block}.mtpl{height:auto;width:calc(100% - 50px);min-width:0}.mtp .mtx{order:1;height:38px}.mtp .mtbig{order:2}.mtbig input{width:100px}
+  .mtcal{gap:3px;padding:8px}.mtc{min-height:58px;padding:4px;border-radius:7px}.mthb,.mttg,.mtc b small,.mtn em{display:none}.mtc b{font-size:13px}.mtn{font-size:12px}
+  .mthr{display:none}.mtr{grid-template-columns:1fr 36px;gap:8px}.mtr .mtm{grid-column:1 / -1}.mtt::before{content:attr(data-k);font-size:12px;color:var(--mute);font-weight:600;margin-right:auto}.mthm{display:none}}
 </style>
 </head>
 <body>
@@ -340,9 +400,10 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
       <button class="hbtn" id="bMapa" title="Mapa de todas as instalações, numa nova janela">🗺 Mapa</button>
       <button class="hbtn" id="bAdmV" hidden title="Quem é admin de cada visão">🛡 Admins das visões</button>
       <button class="hbtn" id="bCadP" hidden title="Lista de projetistas usada nos grupos de levantamento e de projeto">👤 Cadastrar projetista</button>
+      <button class="hbtn" id="bAtuOb" hidden title="Ler a planilha de avanço físico (abas B-AAAA e Programações) e atualizar status, conclusão e programações das obras">⤒ Atualizar obras</button>
       <button class="hbtn pri" id="bImpP" title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>
     </div>
-    <input type="file" id="fImp" accept=".xlsm,.xlsx" hidden><input type="file" id="fImpP" accept=".xlsm,.xlsx,.pdf" hidden>
+    <input type="file" id="fImp" accept=".xlsm,.xlsx" hidden><input type="file" id="fImpP" accept=".xlsm,.xlsx,.pdf" hidden><input type="file" id="fMeta" accept=".xlsx,.xlsm" hidden><input type="file" id="fAtuOb" accept=".xlsx,.xlsm" hidden>
   </div>
   <nav class="views" id="views" role="tablist" aria-label="Etapa">
     <button role="tab" data-m="base"><b>Visão Base</b><small></small></button>
@@ -493,7 +554,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 let BASE={cols:[],rows:[]},schema={cols:[]},edits=new Map(),view=[],sel=null,editing=null,undo=[];
 let db=null,mode='init',readOnly=false,platRO=false,ROBYPASS=false;
 const VADM=['lev','projeto','prog','obras'];
-const canV=v=>!platRO&&(isAdmin||(VADM.includes(v)&&isVAdm(v)));
+const canV=v=>!platRO&&(isAdmin||(VADM.includes(v)&&isVAdm(v))||(v==='metas'&&isVAdm('obras')));
 const colV=c=>{const g=grp(c);return g==='levantamento'?'lev':g==='projeto'?'projeto':g==='obra'||g==='programacao'?(['o40','o41','o42'].includes(c.id)?'obras':'prog'):'base'};
 const inGrid=()=>{const g=document.getElementById('gridv');return !!g&&!g.hidden&&document.getElementById('home').hidden};
 const myV=()=>VADM.filter(v=>isVAdm(v));
@@ -1308,7 +1369,7 @@ function saveLocal(){ls.set('dfr-local',{schema,edits:[...edits],novas:[...novas
 
 async function connect(){
   let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
-  if(!d){mode='local';isAdmin=true;const Lg=ls.get('dfr-lg');if(Array.isArray(Lg))LG=new Map(Lg);const Pg=ls.get('dfr-pg');if(Array.isArray(Pg))PG=new Map(Pg);const Pj=ls.get('dfr-proj');if(Array.isArray(Pj))PROJ=Pj;const Rb=ls.get('dfr-rdus');if(Array.isArray(Rb))RB=new Map(Rb);const Gg=ls.get('dfr-gg');if(Array.isArray(Gg))GG=new Map(Gg);migGG(GG);const Le=ls.get('dfr-exp');if(Array.isArray(Le))exps=new Map(Le);const Lc=ls.get('dfr-contrato');if(Array.isArray(Lc))CONTRATO=Lc;const L=ls.get('dfr-local');if(L){if(L.schema?.cols)schema=migrate(L.schema);edits=new Map((L.edits||[]).map(([k,o])=>[k,fixObj(o)]));novas=new Map(L.novas||[]);removidas=new Set(L.removidas||[])}buildOrder();refresh(true);sync('Salvo neste navegador');return}
+  if(!d){mode='local';isAdmin=true;{const Lm=ls.get('dfr-metas');if(Array.isArray(Lm))MT=new Map(Lm.map(([k,v])=>[k,mtFix(v)]))}const Lg=ls.get('dfr-lg');if(Array.isArray(Lg))LG=new Map(Lg);const Pg=ls.get('dfr-pg');if(Array.isArray(Pg))PG=new Map(Pg);const Pj=ls.get('dfr-proj');if(Array.isArray(Pj))PROJ=Pj;const Rb=ls.get('dfr-rdus');if(Array.isArray(Rb))RB=new Map(Rb);const Gg=ls.get('dfr-gg');if(Array.isArray(Gg))GG=new Map(Gg);migGG(GG);const Le=ls.get('dfr-exp');if(Array.isArray(Le))exps=new Map(Le);const Lc=ls.get('dfr-contrato');if(Array.isArray(Lc))CONTRATO=Lc;const L=ls.get('dfr-local');if(L){if(L.schema?.cols)schema=migrate(L.schema);edits=new Map((L.edits||[]).map(([k,o])=>[k,fixObj(o)]));novas=new Map(L.novas||[]);removidas=new Set(L.removidas||[])}buildOrder();refresh(true);sync('Salvo neste navegador');return}
   db=d;mode='db';sync('Conectando…');let got=0;
   const to=setTimeout(()=>{if(got<4)sync('Sem conexão com a nuvem — dados podem estar desatualizados',true)},10000);
   const done=m=>{if(!m.fromCache){got++;if(got>=4){clearTimeout(to);if(!dirty.size)sync('Salvo na nuvem')}}};
@@ -1321,6 +1382,7 @@ async function connect(){
   db.collection('edicoes').onSnapshot(onEd,err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
   db.collection('novas').onSnapshot(s=>{const m=new Map();for(const doc of s.docs){const k=doc.id,d=doc.data();if(validKey(k)&&d&&typeof d.t==='number')m.set(k,{t:d.t,after:typeof d.after==='string'?d.after:undefined,before:typeof d.before==='string'?d.before:undefined})}
     novas=m;buildOrder();if(!editing)refresh(true);done(s.metadata)},err=>{clearTimeout(to);sync('Nuvem indisponível',true)});
+  db.collection('metas').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(/^\d{4}-\d{2}$/.test(d.id)&&v&&Array.isArray(v.per))m.set(d.id,mtFix(v))}MT=m;if(!$('home').hidden&&RQ.visao==='metas'&&!document.activeElement?.closest?.('#mtv'))homeQueue()},()=>{});
   db.collection('levgrupos').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v&&typeof v.nome==='string')m.set(d.id,{nome:fixS(v.nome),resp:Array.isArray(v.resp)?v.resp.map(String):[],criado:String(v.criado||''),data:/^\d{4}-\d{2}-\d{2}$/.test(v.data||'')?v.data:'',...(v.arq&&typeof v.arq==='object'&&v.arq.em?{arq:{em:String(v.arq.em),por:String(v.arq.por||'')}}:{})})}LG=keepFresh(m,LG);if(!$('home').hidden&&RQ.visao==='lev'&&!lws)homeQueue()},()=>{});
   db.doc('config/admvisao').onSnapshot(s=>{const v=s.exists?s.data():null;ADMV={};for(const k of VKEYS)ADMV[k]=v&&Array.isArray(v[k])?v[k].map(String):[];if(window.__PL)isAdmin=!ADMV.gerais.length||(!!ME&&ADMV.gerais.includes(ME));cadBtn();if(!$('home').hidden)homeQueue()},()=>{});
   db.doc('config/projetistas').onSnapshot(s=>{const v=s.exists?s.data():null;PROJ=v&&Array.isArray(v.nomes)?v.nomes.map(x=>up(String(x))):[];projRefresh()},()=>{});
@@ -1779,7 +1841,8 @@ function projDialog(){if(!canV('lev')){toast('Só administradores gerais e admin
     f.onsubmit=async e=>{e.preventDefault();const v=up(f.n.value.trim());if(!v)return;if(PROJ.includes(v)){toast(v+' já está na lista');return}if(await projSave(PROJ.concat(v))){toast(v+' cadastrado');draw();projRefresh()}};
     pop.onclick=async e=>{if(e.target.closest('[data-x]'))return closePop();const b=e.target.closest('[data-rmp]');if(b&&await projSave(PROJ.filter(x=>x!==b.dataset.rmp))){draw();projRefresh()}}};draw()}
 function projRefresh(){if($('home').hidden)return;if(lws&&$('ws'))wsRefocus();else if(pws&&$('pws'))pwRefocus();else homeQueue()}
-function cadBtn(){applyRO();$('bCadP').hidden=!canV('lev');$('bAdmV').hidden=!isAdmin;$('bClean').hidden=platRO||!(isAdmin||myV().length);$('bImp').hidden=!canV('projeto');$('bImpP').hidden=!canV('prog')}
+function cadBtn(){applyRO();$('bCadP').hidden=!canV('lev');$('bAdmV').hidden=!isAdmin;$('bClean').hidden=platRO||!(isAdmin||myV().length);$('bImp').hidden=!canV('projeto');$('bImpP').hidden=!canV('prog');$('bAtuOb').hidden=platRO||!(isAdmin||isVAdm('obras'))}
+$('bAtuOb').onclick=()=>{$('fAtuOb').value='';$('fAtuOb').click()};$('fAtuOb').onchange=e=>{const f=e.target.files[0];if(f)obImport(f)};$('fMeta').onchange=e=>{const f=e.target.files[0];if(f)mtImport(f)};
 $('bCadP').onclick=projDialog;$('bAdmV').onclick=admDialog;$('bMapa').onclick=mapaAbrir;
 function projSt(r){if(pjCanc(r))return 'CANCELADO';if(obProj(r))return obOrc(r)?'CONCLUIDO':'FALTA ORCAMENTO';return String(pjv(r,'g')||'').trim()?'EM PROJETO':'SEM PROJETO'}
 window.__blMapData=()=>{const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','ANO'),cK=findCol('c7','POT_NOM'),cU=colById('c10'),cM=colById('m1');const out=[];
@@ -2516,10 +2579,10 @@ const VDEF={get lev(){return KEYS.concat(['c10','c14','c7','p16'],gids('levantam
   get projeto(){return KEYS.concat(['l4','l3','m1','m2'],gids('projeto'))},
   prog:['c25','c0','c5','c18','g1','g2','g3','c10','l6','c14','p16','l4','l3','p1','j1','j5','j6','p3','o41','o27','o28'],
   get obras(){return KEYS.concat(schema.cols.filter(c=>grp(c)==='obra').map(c=>c.id))}};
-const VNAME={lev:'Visão Levantamento',base:'Visão Base',projeto:'Visão Projeto',prog:'Visão Programações',obras:'Visão Obras'};
+const VNAME={lev:'Visão Levantamento',base:'Visão Base',projeto:'Visão Projeto',prog:'Visão Programações',obras:'Visão Obras',metas:'Visão Metas'};
 const vcand=v=>v==='prog'?KEYS.map(colById).filter(Boolean).concat(schema.cols.filter(c=>!KEYS.includes(c.id)&&grp(c)!=='fechamento')):v==='base'?schema.cols.filter(c=>grp(c)==='base'||c.id==='l3'||c.id==='l4'):v==='lev'?schema.cols.filter(c=>grp(c)==='base'||grp(c)==='levantamento'||c.id==='p16'):KEYS.map(colById).filter(Boolean).concat(v==='projeto'?['l4','l3','m1','m2'].map(colById).filter(Boolean):[]).concat(schema.cols.filter(c=>grp(c)===(v==='obras'?'obra':'projeto')||(v==='obras'&&MIRROR.fechamento(c)&&false)));
 const vcolsOf=v=>{const C=RQ.vcols&&RQ.vcols[v];const L=(C&&C.length?C:null)||VDEF[v]||VDEF.obras;return L.filter(id=>colById(id))};
-function vbadge(v,q=RQ){if(v==='lev')return q.lgrp.length+q.lsit.length+(q.lrdu!=='todos'?1:0)+(q.lmapa!=='todos'?1:0)+(q.linst?1:0)+Object.values(q.lr||{}).filter(([a,b])=>a!==''&&a!=null||b!==''&&b!=null).length+(q.campo==='lev'&&q.per!=='todos'?1:0);if(v==='base')return (q.exp?1:0)+q.mot.length+q.rede.length;if(v==='prog')return 0;if(v==='projeto')return (q.orc!=='todos'?1:0)+q.stp.length+q.plsit.length+q.pgrp.length+(q.campo==='proj'&&q.per!=='todos'?1:0);return q.status.length+q.ctr.length+(['prog','conc','ence'].includes(q.campo)&&q.per!=='todos'?1:0)}
+function vbadge(v,q=RQ){if(v==='metas')return 0;if(v==='lev')return q.lgrp.length+q.lsit.length+(q.lrdu!=='todos'?1:0)+(q.lmapa!=='todos'?1:0)+(q.linst?1:0)+Object.values(q.lr||{}).filter(([a,b])=>a!==''&&a!=null||b!==''&&b!=null).length+(q.campo==='lev'&&q.per!=='todos'?1:0);if(v==='base')return (q.exp?1:0)+q.mot.length+q.rede.length;if(v==='prog')return 0;if(v==='projeto')return (q.orc!=='todos'?1:0)+q.stp.length+q.plsit.length+q.pgrp.length+(q.campo==='proj'&&q.per!=='todos'?1:0);return q.status.length+q.ctr.length+(['prog','conc','ence'].includes(q.campo)&&q.per!=='todos'?1:0)}
 function ctxRows(){const q=RQ,cA=findCol('c25','ANO'),cB=findCol('c0','NOME_BAIRRO'),bs=new Set(q.bairros);return active.filter(r=>(!q.ano||!cA||String(val(r,cA))===q.ano)&&(!bs.size||!cB||bs.has(String(val(r,cB)))))}
 function distinct(id,split,rows=active){const c=colById(id);if(!c)return [];const m=new Map();for(const r of rows){const v=String(val(r,c)||'').trim();if(!v)continue;for(const p of split?v.split(split).map(x=>x.trim()).filter(Boolean):[v])m.set(p,(m.get(p)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])}
 function homeFil(){const q=RQ,cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','ANO');
@@ -2532,7 +2595,7 @@ function homeFil(){const q=RQ,cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','A
     ${act&&q.per==='dia'?`<input type="date" class="pin" data-k="d1" value="${esc(q.d1)}" style="margin-top:8px">`:act&&q.per==='intervalo'?`<div class="rdates"><label>De<input type="date" class="pin" data-k="d1" value="${esc(q.d1)}"></label><label>Até<input type="date" class="pin" data-k="d2" value="${esc(q.d2)}"></label></div>`:''}`};
   const multi=(list,sel,attr,lab=x=>x)=>{for(const k of sel)if(!list.some(x=>x[0]===k))list=list.concat([[k,0]]);return list.length?`<div class="rchips">${list.map(([k,n])=>chip(k,lab(k)+(n!=null?' · '+fmtN(n):''),sel.includes(k),attr)).join('')}</div>`:`<p class="vsub">Nenhum valor registrado${q.ano?' em '+esc(q.ano):''}${q.bairros.length?' nos bairros escolhidos':''}.</p>`};
   const colsUI=v=>{const L=vcolsOf(v);return `<h4>Colunas da visão <button class="link sm" data-vcdef="${v}">Restaurar padrão</button></h4><div class="rchips vcols">${vcand(v).map(c=>chip(c.id,c.name,L.includes(c.id),'data-vc')).join('')}</div>`};
-  const sec=(v,sub,body)=>{body='';const open=(q.abertos||[]).includes(v),act=q.visao===v,n=vbadge(v);return `<section class="vsec${open?' open':''}${act?' act':''}">${bellHtml(v)}<button class="vhead" data-vis="${v}" aria-expanded="${open}" title="${open?'Fechar':'Abrir'}"><span><b>${VNAME[v]}${act?'<i class="vact">colunas em uso</i>':''}</b><small>${sub}</small></span>${n?`<i class="vbadge">${n}</i>`:''}${body?`<em>${open?'▴':'▾'}</em>`:''}</button>${open&&body?`<div class="vbody">${n?`<button class="vclr" data-vclr="${v}">✕ Limpar filtros desta visão (${n})</button>`:''}${body}</div>`:''}</section>`};
+  const sec=(v,sub,body)=>{body='';const open=(q.abertos||[]).includes(v),act=q.visao===v,n=vbadge(v);return `<section class="vsec${open?' open':''}${act?' act':''}">${bellHtml(v)}<button class="vhead" data-vis="${v}" aria-expanded="${open}" title="${open?'Fechar':'Abrir'}"><span><b>${VNAME[v]}${act&&v!=='metas'?'<i class="vact">colunas em uso</i>':''}</b><small>${sub}</small></span>${n?`<i class="vbadge">${n}</i>`:''}${body?`<em>${open?'▴':'▾'}</em>`:''}</button>${open&&body?`<div class="vbody">${n?`<button class="vclr" data-vclr="${v}">✕ Limpar filtros desta visão (${n})</button>`:''}${body}</div>`:''}</section>`};
   const CX=ctxRows();const stAll=[...new Set(CX.map(stOf).concat(q.status))].sort((a,b)=>(a==='(vazio)')-(b==='(vazio)')||coll.compare(a,b));
   const stpAll=distinct('p1',null,CX).slice(0,12);const stpHasEmpty=CX.some(r=>{const c=colById('p1');return !c||!String(val(r,c)).trim()});
   $('hfil').innerHTML=`<div class="hsearch"><input type="search" id="hq" class="pin" placeholder="Instalação, COD_ID, RDU ou SM" value="${esc(q.busca||'')}" autocomplete="off"></div>
@@ -2563,12 +2626,14 @@ function homeFil(){const q=RQ,cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','A
       <h4>Período</h4>${per(['prog','conc','ence'])}
       <h4>Status da obra</h4><div class="rchips">${stAll.map(s=>chip(s,s==='(vazio)'?'Sem status':s.charAt(0)+s.slice(1).toLowerCase(),q.status.includes(s),'data-st')).join('')}</div>
       <h4>Tipo de contrato</h4>${multi(distinct('o30',null,CX),q.ctr,'data-ctr')}${colsUI('obras')}`)}
+    ${sec('metas','Meta diária de circuitos e UCs por bairro','')}
     </div>
     <button class="link" data-reset style="color:var(--sel);height:40px">Limpar todos os filtros</button>
     <button class="btn pri rgo" id="hgo" data-hgo>Ver resultado ↓</button>`;
   $('hq').oninput=e=>{RQ.busca=e.target.value;ls.set('dfr-rel',RQ);homeQueue()}}
 function homeRes(){ls.set('dfr-rel',RQ);const tabs=`<div class="dtabs" role="tablist"><button class="rchip${RQ.dash!=='acomp'?' on':''}" data-dash="consulta">Painel da consulta</button><button class="rchip${RQ.dash==='acomp'?' on':''}" data-dash="acomp">Acompanhamento mensal</button></div>`;
   document.querySelector('.hwrap').classList.toggle('solo',RQ.dash==='acomp'||(lws&&RQ.visao==='lev')||(pws&&RQ.visao==='projeto')||(gws&&RQ.visao==='prog'));
+  if(RQ.visao==='metas'){$('hres').innerHTML=mtRender();mtWire();return}
   if(lws&&RQ.visao==='lev'&&RQ.dash!=='acomp'){$('hres').innerHTML=wsRender();wsWire();return}
   if(pws&&RQ.visao==='projeto'&&RQ.dash!=='acomp'){$('hres').innerHTML=pwRender();pwWire();return}
   if(gws&&RQ.visao==='prog'&&RQ.dash!=='acomp'){$('hres').innerHTML=ggRender();ggWire();return}
@@ -2595,7 +2660,7 @@ function showRow(r,label){if($('home').hidden||r==null)return;restrict=new Set([
 function goHome(){setTimeout(applyRO,0);restrict=null;restrictRank=null;if(editing)commit();closePop();document.body.classList.remove('gmode');$('gridv').hidden=true;$('home').hidden=false;homeDraw()}
 $('bHome').onclick=goHome;
 {const H=$('home');
-  H.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('#ws')||b.closest('#pws')||b.closest('#gws')||b.closest('#obl')||b.closest('#odc'))return;const d=b.dataset;
+  H.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('#ws')||b.closest('#pws')||b.closest('#gws')||b.closest('#obl')||b.closest('#odc')||b.closest('#mtv'))return;const d=b.dataset;
     if(d.dash){RQ.dash=d.dash;return homeRes()}
     if(d.contr!=null)return contratoDialog();
     if(d.open!=null)return goGrid();if(d.hgo!=null)return $('hres').scrollIntoView({behavior:'smooth'});if(d.xls!=null){const rows=$('hres')._rows||[];const [t1,t2]=repTitle(RQ);return repExport(rows,repCols(RQ),t1,t2)}
@@ -2619,11 +2684,270 @@ $('bHome').onclick=goHome;
     else if(d.vclr){const z=RQ0();if(d.vclr==='lev'){RQ.lgrp=[];RQ.lsit=[];RQ.lrdu='todos';RQ.lmapa='todos';RQ.lr={};RQ.linst='';if(RQ.campo==='lev'){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}else if(d.vclr==='base'){RQ.exp='';RQ.mot=[];RQ.rede=[]}else if(d.vclr==='projeto'){RQ.orc='todos';RQ.stp=[];RQ.plsit=[];RQ.pgrp=[];if(RQ.campo==='proj'){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}else{RQ.status=[];RQ.ctr=[];if(['prog','conc','ence'].includes(RQ.campo)){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}}
     else if(d.vcdef){const o=Object.assign({},RQ.vcols);delete o[d.vcdef];RQ.vcols=o}
     else if(d.reset!=null)RQ=Object.assign(RQ0(),{vcols:RQ.vcols,visao:RQ.visao,abertos:RQ.abertos});else return;homeDraw()};
-  H.onchange=e=>{const t=e.target,d=t.dataset;if(t.id==='hq'||t.id==='exq'||t.closest('#ws')||t.closest('#pws')||t.closest('#gws')||t.closest('#obl')||t.closest('#odc'))return;
+  H.onchange=e=>{const t=e.target,d=t.dataset;if(t.id==='hq'||t.id==='exq'||t.closest('#ws')||t.closest('#pws')||t.closest('#gws')||t.closest('#obl')||t.closest('#odc')||t.closest('#mtv'))return;
     if(d.rg){const [id,i]=d.rg.split(':');const lr=Object.assign({},RQ.lr);const v=(lr[id]||['','']).slice();v[+i]=t.value;lr[id]=v;RQ.lr=lr}else if(d.k)RQ[d.k]=t.value;else if(d.bball!=null){RQ.bairros=[]}else if(d.bbai!=null){RQ.bairros=[...H.querySelectorAll('[data-bbai]:checked')].map(x=>x.dataset.bbai)}else if(d.bai!=null)RQ.bairros=[...H.querySelectorAll('[data-bai]:checked')].map(i=>i.dataset.bai);else return;homeDraw()};
   repTip(H)}
 
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1800)}
+
+/* ---------- Visão Metas: meta diária de circuitos (instalações) e UCs por bairro ---------- */
+/* metas/AAAA-MM = {v,per:[{de,ate,i,u}],wd:[0..6],fol:[dias],d:{DD:{i?,u?,fx?,b:{BAIRRO:{i?,u?}}}},fonte?,em,por}
+   per: metas padrão por período (vale o último período que cobre o dia); d: meta própria do dia e bairros.
+   Dias que já passaram ficam travados: ao salvar, a meta que valia para eles é gravada no próprio dia (fx:1).
+   Realizado (só leitura): obras com STATUS OBRA = CONCLUÍDO, pela DATA CONCLUSÃO, agrupadas pelo bairro da instalação;
+   UC realizada = UC LIGADA DOE (ou UC da programação mais recente, ou QTDE UCS TOTAL, nessa ordem). */
+let MT=new Map();const MTS={mes:'',dia:''};
+const MTM=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MTD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],MTDL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const mtHoje=()=>isoD(new Date());
+const mtPode=()=>!platRO&&(isAdmin||isVAdm('obras'));
+const mtDias=mes=>{const [y,m]=mes.split('-').map(Number),n=new Date(y,m,0).getDate();return Array.from({length:n},(_,k)=>mes+'-'+String(k+1).padStart(2,'0'))};
+const mtNovo=mes=>({v:1,per:[{de:1,ate:mtDias(mes).length,i:0,u:0}],wd:[0,1,2,3,4,5,6],fol:[],d:{}});
+const mtCfg=mes=>MT.get(mes)||mtNovo(mes);
+const mtK=d=>d.slice(8);
+const mtWd=d=>new Date(d+'T12:00:00').getDay();
+const mtInt=v=>{const n=Math.round(+v);return Number.isFinite(n)&&n>0?n:0};
+function mtFix(v){const o={v:1,per:[],wd:[],fol:[],d:{}};
+  for(const p of Array.isArray(v.per)?v.per:[])o.per.push({de:mtInt(p.de)||1,ate:mtInt(p.ate)||1,i:mtInt(p.i),u:mtInt(p.u)});
+  o.wd=(Array.isArray(v.wd)?v.wd:[]).map(Number).filter(x=>x>=0&&x<=6);o.fol=(Array.isArray(v.fol)?v.fol:[]).map(Number).filter(x=>x>=1&&x<=31);
+  for(const [k,x] of Object.entries(v.d&&typeof v.d==='object'?v.d:{})){if(!/^\d{2}$/.test(k)||!x||typeof x!=='object')continue;const y={};
+    if(x.i!=null)y.i=mtInt(x.i);if(x.u!=null)y.u=mtInt(x.u);if(x.fx)y.fx=1;if(x.im)y.im=1;
+    if(x.b&&typeof x.b==='object'){y.b={};for(const [b,z] of Object.entries(x.b)){const w={};if(z&&z.i!=null)w.i=mtInt(z.i);if(z&&z.u!=null)w.u=mtInt(z.u);y.b[norm(b)]=w}}
+    o.d[k]=y}
+  for(const k of ['fonte','em','por'])if(typeof v[k]==='string')o[k]=v[k];return o}
+const mtUtil=(c,d)=>c.wd.includes(mtWd(d))&&!c.fol.includes(+d.slice(8));
+function mtPer(c,d){const n=+d.slice(8);let p=null;for(const x of c.per)if(n>=x.de&&n<=x.ate)p=x;return p}
+function mtPad(c,d){const p=mtPer(c,d);return mtUtil(c,d)&&p?{i:p.i,u:p.u}:{i:0,u:0}}
+function mtDia(c,d){const o=c.d[mtK(d)]||{},p=mtPad(c,d);return {i:o.i??p.i,u:o.u??p.u}}
+const mtProp=(c,d)=>{const o=c.d[mtK(d)];return !!o&&!o.fx&&!o.im&&(o.i!=null||o.u!=null)};
+const mtTrava=(mes,d)=>MT.has(mes)&&d<mtHoje();
+/* meta por bairro: números fixados valem; o que sobra da meta do dia é dividido igualmente entre os demais */
+function mtBai(c,d){const B=(c.d[mtK(d)]||{}).b||{},ks=Object.keys(B),m=mtDia(c,d),out={};
+  for(const f of ['i','u']){const fx=ks.filter(k=>B[k][f]!=null),au=ks.filter(k=>B[k][f]==null);let rest=Math.max(0,m[f]-fx.reduce((s,k)=>s+B[k][f],0));
+    fx.forEach(k=>(out[k]=out[k]||{a:{}})[f]=B[k][f]);au.forEach((k,j)=>{const q=Math.floor(rest/au.length)+(j<rest%au.length?1:0);const o=out[k]=out[k]||{a:{}};o[f]=q;o.a[f]=1})}
+  return out}
+/* bairros: os nomes da planilha de metas e os da base nem sempre são escritos igual (N SRA, COL, DOM PEDRO I…) */
+function bkey(s){let x=' '+up(s).replace(/[^A-Z0-9]+/g,' ')+' ';
+  for(const [a,b] of [[' N SRA ',' NOSSA SENHORA '],[' NSA SRA ',' NOSSA SENHORA '],[' N S ',' NOSSA SENHORA '],[' NS ',' NOSSA SENHORA '],[' COL ',' COLONIA '],[' PQ ',' PARQUE '],[' JD ',' JARDIM '],[' CJ ',' CONJUNTO '],[' CONJ ',' CONJUNTO '],[' VL ',' VILA '],[' STA ',' SANTA '],[' STO ',' SANTO '],[' DR ',' DOUTOR ']])x=x.split(a).join(b);
+  for(const w of [' DA ',' DAS ',' DE ',' DO ',' DOS '])x=x.split(w).join(' ');return x.replace(/ /g,'')}
+const bmatch=(a,b)=>a===b||(a.length>=5&&b.length>=5&&(a.startsWith(b)||b.startsWith(a))&&Math.abs(a.length-b.length)<=3);
+function mtIso(v){if(v==null||v==='')return '';if(typeof v==='number')return v>30000&&v<80000?xdate(v):'';const s=String(v).trim();if(isoRE.test(s))return s;const m=s.match(brRE);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''}
+function mtBaseBairros(){const cB=findCol('c0','NOME_BAIRRO');return [...new Set(active.map(r=>cB?String(val(r,cB)).trim():'').filter(Boolean))].sort(coll.compare)}
+function mtNomes(c){const s=new Set();for(const o of Object.values(c.d))for(const b of Object.keys(o.b||{}))s.add(b);return [...s]}
+function mtReal(mes,nomes){const R=new Map(),cS=colById('o41'),cD=colById('o40');if(!cS||!cD)return R;
+  const cB=findCol('c0','NOME_BAIRRO'),cF=schema.cols.find(c=>grp(c)==='fechamento'&&norm(c.name)==='UC LIGADA DOE'),cU=colById('o33'),cT=findCol('c10','QTDE UCS TOTAL');
+  const K=nomes.map(n=>[bkey(n),n]),memo=new Map();
+  const lab=b=>{if(memo.has(b))return memo.get(b);const k=bkey(b),f=k?K.find(([x])=>bmatch(x,k)):null,v=f?f[1]:(norm(b)||'SEM BAIRRO');memo.set(b,v);return v};
+  for(const r of active){if(norm(val(r,cS))!=='CONCLUIDO')continue;const d=mtIso(val(r,cD));if(!d.startsWith(mes))continue;
+    const b=lab(cB?String(val(r,cB)):''),u=(cF&&num(val(r,cF)))||(cU&&num(val(r,cU)))||(cT&&num(val(r,cT)))||0;
+    if(!R.has(d))R.set(d,new Map());const m=R.get(d),o=m.get(b)||{i:0,u:0};o.i++;o.u+=u;m.set(b,o)}
+  return R}
+const mtTot=m=>{let i=0,u=0;if(m)for(const o of m.values()){i+=o.i;u+=o.u}return {i,u}};
+const mtPc=(r,m)=>m?r/m:null,mtFp=x=>x==null?'—':Math.round(x*100)+'%',mtCl=x=>x==null?'':x>=1?'ok':x>=.8?'mid':'bad',mtBw=x=>Math.min(100,Math.round((x||0)*100));
+function mtNota(r,m){const x=Math.min(mtPc(r.i,m.i)??1,mtPc(r.u,m.u)??1);return x>=1?'ok':x>=.8?'mid':'bad'}
+const MTROT={ok:'Meta atingida',mid:'Parcial',bad:'Abaixo da meta',plan:'Planejado',off:'Sem realizado'};
+function mtSt(c,d,R){const m=mtDia(c,d),r=R.get(d);if(!r||!r.size){if(!m.i&&!m.u)return '';return d>=mtHoje()?'plan':'off'}return mtNota(mtTot(r),m)}
+function mtSalvar(mes,fn,msg){if(!mtPode()){toast('Só administradores gerais ou da Visão Obras editam as metas.');return false}
+  const had=MT.has(mes),old=mtCfg(mes),c=JSON.parse(JSON.stringify(old)),hoje=mtHoje();
+  if(had)for(const d of mtDias(mes))if(d<hoje){const k=mtK(d),o=c.d[k]||(c.d[k]={});if(o.i==null||o.u==null){const m=mtDia(old,d);if(o.i==null)o.i=m.i;if(o.u==null)o.u=m.u;if(!mtProp(old,d))o.fx=1}}
+  fn(c);for(const [k,o] of Object.entries(c.d))if(o.i==null&&o.u==null&&!Object.keys(o.b||{}).length)delete c.d[k];
+  c.em=new Date().toISOString();c.por=ME||'';MT.set(mes,c);mtPersist(mes,c);if(msg)toast(msg);return true}
+function mtPersist(mes,c){if(mode!=='db'){ls.set('dfr-metas',[...MT]);sync('Salvo neste navegador');return}sync('Salvando…');const ref=db.doc('metas/'+mes),data=JSON.parse(JSON.stringify(c));
+  docChain=docChain.then(()=>ref.set(data).then(()=>sync('Salvo na nuvem'),onWriteErr))}
+function mtRender(){const hoje=mtHoje();if(!MTS.mes){MTS.mes=hoje.slice(0,7);MTS.dia=hoje}
+  const mes=MTS.mes,c=mtCfg(mes),dias=mtDias(mes),ult=dias.length,pode=mtPode(),nomes=mtNomes(c),R=mtReal(mes,nomes),[y,mm]=mes.split('-');
+  if(!MTS.dia||!MTS.dia.startsWith(mes))MTS.dia=hoje.startsWith(mes)?hoje:dias[0];
+  /* resumo */
+  let mi=0,mu=0,ri=0,ru=0,MI=0,MU=0,ok=0,ap=0;const bp=new Set(),bt=new Set();
+  for(const d of dias){const m=mtDia(c,d);MI+=m.i;MU+=m.u;Object.keys((c.d[mtK(d)]||{}).b||{}).forEach(b=>bp.add(b));const r=mtTot(R.get(d));
+    if(d<hoje){mi+=m.i;mu+=m.u;ri+=r.i;ru+=r.u;for(const b of (R.get(d)||new Map()).keys())bt.add(b);const s=mtSt(c,d,R);if(s==='ok'||s==='mid'||s==='bad')ap++;if(s==='ok')ok++}else if(d===hoje){ri+=0}}
+  const pi=mtPc(ri,mi),pu=mtPc(ru,mu),rT=[...R.values()].reduce((s,m)=>{const t=mtTot(m);s.i+=t.i;s.u+=t.u;return s},{i:0,u:0});
+  const K=(l,v,s,x,cl)=>`<div class="mtk"><small>${l}</small><b>${v}</b>${x!==undefined?`<i class="mtb"><i class="${cl||mtCl(x)}" style="width:${mtBw(x)}%"></i></i>`:''}<span>${s}</span></div>`;
+  const vazio=!MT.has(mes);
+  /* períodos */
+  const furo=dias.filter(d=>d>=hoje&&mtUtil(c,d)&&!mtPer(c,d)).map(d=>+d.slice(8)),semB=dias.filter(d=>d>=hoje&&mtDia(c,d).i&&!Object.keys((c.d[mtK(d)]||{}).b||{}).length).length,prop=dias.filter(d=>d>=hoje&&mtProp(c,d)).length,imp=dias.some(d=>(c.d[mtK(d)]||{}).im);
+  const dis=pode?'':' disabled';
+  const per=`<section class="dcard mtper"><div class="mthd"><h3>Meta padrão por dia</h3><p>Vale para os dias de trabalho de cada período. Dias que já passaram não mudam. Para mudar um dia só, toque nele no calendário.</p></div>
+    <div class="mtpg"><div class="mtps">${c.per.map((p,k)=>`<div class="mtp"><span class="mtpl">Do dia <input class="mtdd" type="number" min="1" max="${ult}" value="${p.de}" data-mp="${k}" data-mk="de"${dis} aria-label="Período ${k+1}: do dia"> ao <input class="mtdd" type="number" min="1" max="${ult}" value="${p.ate}" data-mp="${k}" data-mk="ate"${dis} aria-label="Período ${k+1}: até o dia"></span>
+        <label class="mtbig"><span>Circuitos por dia</span><input type="number" min="0" inputmode="numeric" value="${p.i}" data-mp="${k}" data-mk="i"${dis}></label>
+        <label class="mtbig"><span>UCs por dia</span><input type="number" min="0" inputmode="numeric" value="${p.u}" data-mp="${k}" data-mk="u"${dis}></label>
+        ${pode&&c.per.length>1?`<button class="mtx" data-mprm="${k}" title="Remover este período" aria-label="Remover período ${k+1}">×</button>`:''}</div>`).join('')}
+      ${pode?`<button class="btn" data-mpadd>＋ Adicionar período com meta diferente</button>`:''}</div>
+      <div class="mtopt"><div><span class="mtl">Dias de trabalho</span><div class="mtwd">${[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" data-mwd="${w}"${c.wd.includes(w)?' checked':''}${dis}><span>${MTD[w]}</span></label>`).join('')}</div></div>
+        <label><span class="mtl">Feriados e folgas (dias)</span><input class="pin mtfol" data-mfol value="${c.fol.join(', ')}" placeholder="ex.: 24, 25"${dis}></label></div></div>
+    <div class="mtfoot"><span>Meta do mês: <b>${fmtN(MI)}</b> circuitos e <b>${fmtN(MU)}</b> UCs</span>${prop?`<span>· ${prop} dia(s) à frente com meta própria ${pode?`<button class="link" data-mlimpa>voltar todos ao padrão</button>`:''}</span>`:''}${semB?`<span>· ${semB} dia(s) à frente sem bairro</span>`:''}${furo.length?`<span class="mtwarn">· dias de trabalho fora de qualquer período: ${furo.join(', ')}</span>`:''}${imp?`<span>· metas dia a dia importadas de ${esc(c.fonte||'planilha')}: o padrão acima vale só para os dias sem meta importada</span>`:''}</div></section>`;
+  /* calendário */
+  const pre=(mtWd(dias[0])+6)%7;let cal=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="mtwh">${x}</div>`).join('')+'<div class="mtc mtblank"></div>'.repeat(pre);
+  for(const d of dias){const m=mtDia(c,d),r=R.get(d),t=mtTot(r),has=!!(r&&r.size),s=mtSt(c,d,R),hs=[...new Set([...Object.keys((c.d[mtK(d)]||{}).b||{}),...(r?r.keys():[])])],sel=d===MTS.dia?' aria-selected="true"':'';
+    if(!m.i&&!m.u&&!has){cal+=`<button class="mtc mtna" data-mdia="${d}"${sel}><span class="mtn">${+d.slice(8)}</span><span class="mttg">${c.fol.includes(+d.slice(8))?'feriado':mtUtil(c,d)?'sem meta':'folga'}</span></button>`;continue}
+    const x=has?Math.min(mtPc(t.i,m.i)??1,mtPc(t.u,m.u)??1):null;
+    cal+=`<button class="mtc ${s?'mt-'+s:''}" data-mdia="${d}"${sel}><span class="mtn">${+d.slice(8)}${mtProp(c,d)?' <i title="meta própria do dia">✎</i>':''}${d===hoje?'<em>hoje</em>':''}</span><b>${has?mtFp(x):fmtN(m.i)}<small>${has?' · '+fmtN(t.i)+'/'+fmtN(m.i):' / '+fmtN(m.u)+' UC'}</small></b><span class="mthb">${hs.length?esc(hs.join(', ')):'<i>sem bairro</i>'}</span></button>`}
+  /* dia */
+  const d=MTS.dia,m=mtDia(c,d),M=mtBai(c,d),rd=R.get(d)||new Map(),td=mtTot(rd),trava=mtTrava(mes,d),ed=pode&&!trava,s=mtSt(c,d,R),hs=[...new Set([...Object.keys(M),...rd.keys()])];
+  const met=(k,r,mv,b,f,auto,edit)=>{const x=mtPc(r??0,mv);const xx=r==null?null:x;return `<div class="mtm"><div class="mtt" data-k="${k}"><b>${r==null?'—':fmtN(r)}</b>${edit?`<input type="number" min="0" inputmode="numeric" ${auto?`value="" placeholder="${mv}"`:`value="${mv}"`} data-mb="${esc(b)}" data-mf="${f}" title="${auto?'Parte automática da meta do dia: digite para fixar':'Meta fixada: apague para voltar à parte automática'}" aria-label="Meta ${k} ${esc(b)}">`:`<span>meta ${fmtN(mv||0)}</span>`}<em class="${mtCl(xx)}">${mtFp(xx)}</em></div><i class="mtb"><i class="${mtCl(xx)}" style="width:${mtBw(xx)}%"></i></i></div>`};
+  const stB=b=>{const mm=M[b],rr=rd.get(b);if(!mm)return ['plan','Fora do plano'];if(!rr)return d>=hoje?['plan','Planejado']:['off','Não realizado'];const n=mtNota(rr,mm);return [n,n==='bad'?'Abaixo':MTROT[n]]};
+  const bopts=[...new Set(mtBaseBairros().concat(nomes))].filter(b=>!M[b]).sort(coll.compare);
+  const dia=`<section class="dcard mtdia"><div class="mthd mtdh"><h3>${MTDL[mtWd(d)]}, ${d.slice(8)}/${d.slice(5,7)}</h3>${s?`<span class="mtchip mt-${s}">${MTROT[s]}</span>`:''}<span class="mtsum">Realizado: <b>${has(rd)?fmtN(td.i):'—'}</b> circuitos · <b>${has(rd)?fmtN(td.u):'—'}</b> UCs</span></div>
+    <div class="mtdm"><b>Meta do dia</b><label>Circuitos <input type="number" min="0" inputmode="numeric" id="mtdI" value="${m.i}"${ed?'':' disabled'}></label><label>UCs <input type="number" min="0" inputmode="numeric" id="mtdU" value="${m.u}"${ed?'':' disabled'}></label>
+      ${trava?'<span class="mthint">🔒 dia encerrado: meta travada</span>':(c.d[mtK(d)]||{}).im?'<span class="mthint">meta importada da planilha</span>':mtProp(c,d)?`<span class="mttag">meta própria</span>${pode?`<button class="link" data-mpad>voltar ao padrão (${mtPad(c,d).i} / ${mtPad(c,d).u})</button>`:''}`:`<span class="mthint">${mtPad(c,d).i||mtPad(c,d).u?'usando a meta padrão do período':'sem meta padrão neste dia'}</span>`}</div>
+    <div class="mthr"><span>Bairro</span><span>Circuitos · realizado / meta</span><span>UCs · realizado / meta</span><span></span></div>
+    ${hs.length?hs.map(b=>{const [bs,bl]=stB(b),mm=M[b]||{i:0,u:0,a:{}},rr=rd.get(b);return `<div class="mtr"><div class="mtbn"><b>${esc(b)}</b><span class="mtchip mt-${bs}">${bl}</span></div>${met('Circuitos',rr?rr.i:null,mm.i,b,'i',mm.a&&mm.a.i,ed&&!!M[b])}${met('UCs',rr?rr.u:null,mm.u,b,'u',mm.a&&mm.a.u,ed&&!!M[b])}${ed&&M[b]?`<button class="mtx" data-mbrm="${esc(b)}" title="Tirar ${esc(b)} deste dia">×</button>`:'<span></span>'}</div>`}).join(''):`<p class="mtempty">Nenhum bairro neste dia${ed?'. Inclua abaixo: a meta do dia é repartida entre eles.':'.'}</p>`}
+    ${ed?`<form class="mtadd" id="mtAdd"><input class="pin" list="mtdl" id="mtNB" placeholder="Incluir bairro neste dia…" autocomplete="off"><datalist id="mtdl">${bopts.map(b=>`<option value="${esc(b)}">`).join('')}</datalist><button class="btn pri">Incluir</button></form>`:''}
+    <p class="mtro">Números em cinza são a parte automática da meta do dia; digite por cima para fixar um bairro. 🔒 O realizado vem das obras concluídas (DATA CONCLUSÃO e STATUS OBRA) e não pode ser editado aqui.</p></section>`;
+  /* por bairro no mês */
+  const A=new Map(),z=()=>({mi:0,mu:0,ri:0,ru:0,mt:0,ut:0});
+  for(const dd of dias){const Mb=mtBai(c,dd),Rb=R.get(dd)||new Map();for(const b of new Set([...Object.keys(Mb),...Rb.keys()])){const a=A.get(b)||z();if(Mb[b]){a.mt+=Mb[b].i;a.ut+=Mb[b].u;if(dd<hoje){a.mi+=Mb[b].i;a.mu+=Mb[b].u}}if(Rb.has(b)&&dd<hoje){a.ri+=Rb.get(b).i;a.ru+=Rb.get(b).u}A.set(b,a)}}
+  const T=z(),cell=(r,mv)=>{const x=mtPc(r,mv);return `<td>${fmtN(r)} / ${fmtN(mv)}</td><td class="mthm">${mtFp(x)}<i class="mtb mtmini"><i class="${mtCl(x)}" style="width:${mtBw(x)}%"></i></i></td>`};
+  const tb=`<section class="dcard"><div class="mthd"><h3>Por bairro no mês</h3><p>Realizado contra a meta dos dias que já passaram. Realizado de hoje entra amanhã.</p></div><div class="rbody"><table class="mttb"><thead><tr><th>Bairro</th><th>Circ. real / meta</th><th class="mthm">%</th><th>UCs real / meta</th><th class="mthm">%</th><th class="mthm">Meta do mês</th></tr></thead><tbody>${[...A.keys()].sort(coll.compare).map(b=>{const a=A.get(b);for(const k in T)T[k]+=a[k];return `<tr><td>${esc(b)}${!a.mt?' <span class="mtchip mt-plan">fora do plano</span>':!a.mi&&!a.ri?' <span class="mtchip mt-off">a iniciar</span>':''}</td>${cell(a.ri,a.mi)}${cell(a.ru,a.mu)}<td class="mthm">${fmtN(a.mt)} / ${fmtN(a.ut)}</td></tr>`}).join('')||'<tr><td colspan="6" class="mtempty">Sem metas nem obras concluídas neste mês.</td></tr>'}</tbody><tfoot><tr><td>Total</td>${cell(T.ri,T.mi)}${cell(T.ru,T.mu)}<td class="mthm">${fmtN(T.mt)} / ${fmtN(T.ut)}</td></tr></tfoot></table></div></section>`;
+  return `<div id="mtv"><div class="mttop"><div class="mtnav"><button class="btn" data-mtm="-1" aria-label="Mês anterior">‹</button><b>${MTM[+mm-1]} ${y}</b><button class="btn" data-mtm="1" aria-label="Próximo mês">›</button></div>
+      <p>Meta de circuitos e UCs por dia e por bairro. O realizado são as obras concluídas.</p>${pode?`<button class="btn pri" data-mtimp>⤒ Importar planilha de meta</button>`:''}</div>
+    ${vazio&&!pode?'<p class="mtempty">Ainda não há metas para este mês.</p>':''}
+    <div class="mtks">${K('Circuitos até ontem',`${fmtN(ri)} <span>/ ${fmtN(mi)}</span>`,`${mtFp(pi)} da meta até ontem`,pi)}${K('UCs até ontem',`${fmtN(ru)} <span>/ ${fmtN(mu)}</span>`,`${mtFp(pu)} da meta até ontem`,pu)}${K('Meta do mês',`${fmtN(MI)} <span>circ. · ${fmtN(MU)} UCs</span>`,`${mtFp(mtPc(rT.i,MI))} dos circuitos já concluídos`,mtPc(rT.i,MI),'pl')}${K('Bairros',`${bt.size} <span>com obra / ${bp.size} no plano</span>`,`${ok} de ${ap} dias com meta atingida`)}</div>
+    ${per}<section class="dcard"><div class="mthd"><h3>Calendário do mês</h3><p>Toque num dia para ver e ajustar por bairro.</p></div><div class="mtcal">${cal}</div>
+      <div class="mtleg"><span class="mtchip mt-ok">Meta atingida</span>≥ 100% <span class="mtchip mt-mid">Parcial</span>80–99% <span class="mtchip mt-bad">Abaixo</span>&lt; 80% <span class="mtchip mt-plan">Planejado</span><span class="mtchip mt-off">Sem realizado</span> ✎ meta própria do dia</div></section>
+    ${dia}${tb}</div>`;
+  function has(m){return !!(m&&m.size)}}
+function mtRefoca(sel){const n=document.querySelector(sel);if(n)n.focus()}
+function mtWire(){const V=$('mtv');if(!V)return;
+  V.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,mes=MTS.mes;
+    if(d.mtm){const [y,m]=mes.split('-').map(Number),x=new Date(y,m-1+(+d.mtm),1);MTS.mes=isoD(x).slice(0,7);MTS.dia='';return homeRes()}
+    if(d.mdia){MTS.dia=d.mdia;homeRes();const p=document.querySelector('#mtv .mtdia');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    if(d.mtimp!=null){$('fMeta').value='';$('fMeta').click();return}
+    if(d.mpadd!=null){mtSalvar(mes,c=>{const n=mtDias(mes).length,u=c.per[c.per.length-1]||{ate:0,i:0,u:0};c.per.push({de:Math.min(n,u.ate+1),ate:n,i:u.i,u:u.u})});homeRes();const L=document.querySelectorAll('#mtv [data-mk="de"]');if(L.length)L[L.length-1].focus();return}
+    if(d.mprm){mtSalvar(mes,c=>{c.per.splice(+d.mprm,1)},'Período removido');return homeRes()}
+    if(d.mlimpa!=null){const h=mtHoje();mtSalvar(mes,c=>{for(const dd of mtDias(mes))if(dd>=h){const o=c.d[mtK(dd)];if(o){delete o.i;delete o.u;delete o.fx}}},'Dias à frente voltaram à meta padrão');return homeRes()}
+    if(d.mpad!=null){mtSalvar(mes,c=>{const o=c.d[mtK(MTS.dia)];if(o){delete o.i;delete o.u;delete o.fx}},'Dia voltou à meta padrão');return homeRes()}
+    if(d.mbrm){mtSalvar(mes,c=>{const o=c.d[mtK(MTS.dia)];if(o&&o.b)delete o.b[d.mbrm]},'Bairro retirado deste dia');return homeRes()}};
+  V.onchange=e=>{const t=e.target,d=t.dataset,mes=MTS.mes,n=v=>mtInt(v);
+    if(d.mp){const k=d.mk,ult=mtDias(mes).length;mtSalvar(mes,c=>{const p=c.per[+d.mp];if(!p)return;if(k==='de'||k==='ate'){p[k]=Math.min(ult,Math.max(1,n(t.value)||1));if(p.de>p.ate){if(k==='de')p.ate=p.de;else p.de=p.ate}}else p[k]=n(t.value)},(k==='i'||k==='u')?'Meta do período aplicada de hoje em diante':'');homeRes();return mtRefoca(`#mtv [data-mp="${d.mp}"][data-mk="${k}"]`)}
+    if(d.mwd){const w=+d.mwd;mtSalvar(mes,c=>{c.wd=t.checked?[...new Set(c.wd.concat(w))]:c.wd.filter(x=>x!==w)});return homeRes()}
+    if(d.mfol!=null){const ult=mtDias(mes).length;mtSalvar(mes,c=>{c.fol=[...new Set(t.value.split(/[^\d]+/).map(Number).filter(x=>x>=1&&x<=ult))].sort((a,b)=>a-b)});return homeRes()}
+    if(t.id==='mtdI'||t.id==='mtdU'){const f=t.id==='mtdI'?'i':'u',dd=MTS.dia;mtSalvar(mes,c=>{const o=c.d[mtK(dd)]||(c.d[mtK(dd)]={}),m=mtDia(c,dd),p=mtPad(c,dd);o.i=m.i;o.u=m.u;o[f]=n(t.value);delete o.fx;delete o.im;if(o.i===p.i&&o.u===p.u&&mtUtil(c,dd)){delete o.i;delete o.u}});homeRes();return mtRefoca('#'+t.id)}
+    if(d.mb){const b=d.mb,f=d.mf;mtSalvar(mes,c=>{const o=c.d[mtK(MTS.dia)];if(!o||!o.b||!o.b[b])return;if(t.value==='')delete o.b[b][f];else o.b[b][f]=n(t.value)});homeRes();return mtRefoca(`#mtv [data-mb="${CSS.escape(b)}"][data-mf="${f}"]`)}};
+  V.onsubmit=e=>{if(e.target.id!=='mtAdd')return;e.preventDefault();const b=norm($('mtNB').value||'');if(!b)return;const mes=MTS.mes,dd=MTS.dia;
+    if(((mtCfg(mes).d[mtK(dd)]||{}).b||{})[b]){toast('Esse bairro já está neste dia');return}
+    mtSalvar(mes,c=>{const o=c.d[mtK(dd)]||(c.d[mtK(dd)]={});o.b=o.b||{};o.b[b]={}},b+' incluído: recebe uma parte da meta do dia');homeRes()}}
+
+/* ---------- leitura de planilhas grandes (regex em vez de DOM, para não travar com abas de 20 MB) ---------- */
+const xEnt=s=>s.replace(/&(lt|gt|quot|apos|amp|#\d+|#x[0-9a-f]+);/gi,(m,e)=>{e=e.toLowerCase();return e==='lt'?'<':e==='gt'?'>':e==='quot'?'"':e==='apos'?"'":e==='amp'?'&':e[1]==='x'?String.fromCodePoint(parseInt(e.slice(2),16)):String.fromCodePoint(+e.slice(1))});
+async function xlBook(file,pick){const buf=await file.arrayBuffer();
+  let z=await unzip(buf,n=>n==='xl/workbook.xml'||n==='xl/_rels/workbook.xml.rels'||n==='xl/sharedStrings.xml');
+  const wb=xml(z.get('xl/workbook.xml')),rels=xml(z.get('xl/_rels/workbook.xml.rels'));
+  const rid=new Map(tags(rels,'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));
+  const sh=tags(wb,'sheet').map(s=>{let t=rid.get(s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'))||'';t=t.replace(/^\//,'').replace(/^xl\//,'');return [s.getAttribute('name').trim(),'xl/'+t]});
+  const ss=z.has('xl/sharedStrings.xml')?tags(xml(z.get('xl/sharedStrings.xml')),'si').map(si=>tags(si,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')):[];
+  const want=sh.filter(([n])=>pick(n));const paths=new Set(want.map(x=>x[1]));z=await unzip(buf,n=>paths.has(n));const td=new TextDecoder(),grids={};
+  for(const [name,p] of want){const b=z.get(p);if(!b)continue;const T=td.decode(b),g=new Map(),re=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;let m;
+    while((m=re.exec(T))){const inner=m[4];if(!inner)continue;const t=(m[3].match(/\bt="(\w+)"/)||[])[1],v=(inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1];let x;
+      if(t==='s')x=ss[+v]??'';else if(t==='inlineStr')x=xEnt([...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(q=>q[1]).join(''));else if(t==='str')x=v==null?'':xEnt(v);else if(t==='b')x=v==='1';else if(t==='e')x='';else x=v==null||v===''?'':Number(v);
+      if(x===''||x==null)continue;const r=+m[2];if(!g.has(r))g.set(r,new Map());g.get(r).set(m[1],x)}
+    grids[name]=g}
+  return {names:sh.map(x=>x[0]),grids}}
+const gRows=G=>[...G.keys()].sort((a,b)=>a-b);
+const gHead=(row)=>{const H=[];for(const [l,v] of row)H.push([l,norm(String(v))]);return H.sort((a,b)=>L2N(a[0])-L2N(b[0]))};
+
+/* ---------- importar planilha de meta (DIA · META CKT/DIA · bairros · META UC/DIA · bairros) ---------- */
+async function mtImport(f){if(!mtPode()){toast('Só administradores gerais ou da Visão Obras importam metas.');return}toast('Lendo '+f.name+'…');
+  try{const bk=await xlBook(f,()=>true);let P=null;
+    for(const [nm,G] of Object.entries(bk.grids)){for(const r of gRows(G).slice(0,15)){const H=gHead(G.get(r)),ck=H.find(x=>x[1]==='META CKT/DIA'),uc=H.find(x=>x[1]==='META UC/DIA'),di=H.find(x=>x[1]==='DIA');
+        if(ck&&uc&&di){P={nm,G,r,H,ck:ck[0],uc:uc[0],di:di[0]};break}}if(P)break}
+    if(!P)throw new Error('Não encontrei a linha de títulos com DIA, META CKT/DIA e META UC/DIA.');
+    const ci=L2N(P.ck),ui=L2N(P.uc),BC=P.H.filter(([l])=>L2N(l)>ci&&L2N(l)<ui).map(([l,n])=>({n,l,ul:null}));
+    for(const b of BC){const k=L2N(b.l)-ci;let s='',x=ui+k,q=x;while(q>0){const m=(q-1)%26;s=String.fromCharCode(65+m)+s;q=(q-m-1)/26}b.ul=s}
+    const dias=new Map(),avisos=[],meses=new Map();
+    for(const r of gRows(P.G)){if(r<=P.r)continue;const row=P.G.get(r),dv=row.get(P.di);if(typeof dv!=='number'||dv<30000)continue;const d=xdate(dv);meses.set(d.slice(0,7),(meses.get(d.slice(0,7))||0)+1);
+      const bb={};let si=0,su=0;for(const b of BC){const i=mtInt(row.get(b.l)),u=mtInt(row.get(b.ul));si+=i;su+=u;if(i||u)bb[b.n]={i,u};if(i&&!u)avisos.push(`${dm2(d)}: ${b.n} tem ${i} circuito(s) e nenhuma UC`);if(u&&!i)avisos.push(`${dm2(d)}: ${b.n} tem ${u} UC e nenhum circuito`)}
+      const ck=row.has(P.ck)?mtInt(row.get(P.ck)):si,uc=row.has(P.uc)?mtInt(row.get(P.uc)):su;
+      if(ck!==si)avisos.push(`${dm2(d)}: meta do dia ${ck} circuitos, bairros somam ${si}`);if(uc!==su)avisos.push(`${dm2(d)}: meta do dia ${uc} UCs, bairros somam ${su}`);
+      dias.set(d,{i:ck,u:uc,b:bb})}
+    if(!dias.size)throw new Error('Não encontrei dias (datas na coluna DIA) abaixo dos títulos.');
+    const mes=[...meses].sort((a,b)=>b[1]-a[1])[0][0],fora=[...dias.keys()].filter(d=>!d.startsWith(mes));for(const d of fora)dias.delete(d);
+    if(fora.length)avisos.push(fora.length+' dia(s) de outro mês foram ignorados');
+    let TI=0,TU=0,nd=0;for(const o of dias.values()){TI+=o.i;TU+=o.u;if(o.i||o.u)nd++}
+    const baseB=mtBaseBairros().map(b=>[bkey(b),b]),usados=[...new Set([...dias.values()].flatMap(o=>Object.keys(o.b)))];
+    const casa=usados.map(n=>{const k=bkey(n),f=baseB.find(([x])=>bmatch(x,k));return [n,f?f[1]:null]});
+    mtImpDialog({mes,dias,TI,TU,nd,avisos,casa,fonte:f.name})}
+  catch(err){openPop(`<div class="ttl">Não foi possível ler a planilha de meta</div><p style="margin:0 8px">${esc(err&&err.message?err.message:'Arquivo inválido.')}</p><div class="row2"><button class="btn pri" data-x>Fechar</button></div>`,null,true);pop.onclick=e=>{if(e.target.closest('[data-x]'))closePop()}}}
+const dm2=d=>d.slice(8)+'/'+d.slice(5,7);
+function mtImpDialog(P){const [y,m]=P.mes.split('-'),tem=MT.has(P.mes),sem=P.casa.filter(x=>!x[1]);
+  openPop(`<div class="ttl">Importar metas de ${MTM[+m-1].toLowerCase()} de ${y}</div><div class="imp">
+    <p style="margin:0 0 8px"><b>${fmtN(P.nd)}</b> dia(s) com meta · <b>${fmtN(P.TI)}</b> circuitos · <b>${fmtN(P.TU)}</b> UCs · arquivo ${esc(P.fonte)}</p>
+    <p style="margin:0 0 8px">Bairros: ${P.casa.map(([n,b])=>esc(n)+(b&&norm(b)!==n?` <small>(base: ${esc(b)})</small>`:'')).join(', ')||'nenhum'}</p>
+    ${sem.length?`<p class="mtwarn" style="margin:0 0 8px">Sem bairro equivalente na base (o realizado deles não vai aparecer): ${sem.map(x=>esc(x[0])).join(', ')}</p>`:''}
+    ${P.avisos.length?`<p style="margin:0 0 4px"><b>Avisos da planilha</b> (a meta do dia é mantida como está na planilha):</p><ul style="margin:0 0 8px;padding-left:18px">${P.avisos.slice(0,12).map(a=>`<li>${esc(a)}</li>`).join('')}${P.avisos.length>12?`<li>e mais ${P.avisos.length-12}</li>`:''}</ul>`:''}
+    ${tem?`<p style="margin:0" class="mtwarn">Já existem metas para este mês: elas serão substituídas por esta planilha, inclusive nos dias que já passaram.</p>`:''}</div>
+    <div class="row2"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Importar metas</button></div>`,null,true);
+  pop.style.width='min(620px,calc(100vw - 16px))';
+  pop.onclick=e=>{if(e.target.closest('[data-x]'))return closePop();if(!e.target.closest('[data-ok]'))return;
+    const n=mtDias(P.mes).length,c={v:1,per:[{de:1,ate:n,i:0,u:0}],wd:[0,1,2,3,4,5,6],fol:[],d:{},fonte:P.fonte,em:new Date().toISOString(),por:ME||''};
+    for(const [d,o] of P.dias){const x={i:o.i,u:o.u,im:1};if(Object.keys(o.b).length)x.b=JSON.parse(JSON.stringify(o.b));c.d[mtK(d)]=x}
+    MT.set(P.mes,c);mtPersist(P.mes,c);closePop();MTS.mes=P.mes;MTS.dia='';if(RQ.visao!=='metas')toV('metas');else homeRes();toast('Metas de '+MTM[+m-1].toLowerCase()+' importadas')}}
+
+/* ---------- atualizar obras pela planilha de avanço físico (abas B-AAAA e Programações) ---------- */
+/* Grava só colunas da etapa Obra: RDU (execução), 1ª a 3ª programação, programação mais recente, data de conclusão, status e motivo.
+   Nunca apaga: célula vazia na planilha não mexe no que já está na base. Obra concluída que a planilha mostra com outro status fica de fora, a não ser que você marque. */
+const OBMAP=[['DATA MAIS RECENTE','o27','d'],['SM','o28','t'],['FISCAL','o29','t'],['TIPO DE CONTRATO','o30','t'],['QTDE TURMAS PESADAS','o31','n'],['CAIXA','o32','n'],['UC','o33','n'],['STATUS','o34','s'],['MOTIVO','o35','t']];
+const OBFIM=[['DATA CONCLUSAO','o40','d'],['STATUS OBRA','o41','s'],['MOTIVO DO CANCELAMENTO','o42','t']];
+const OBPROG=[['o2','o3','o4','o5','o6','o7','o8','o9'],['o10','o11','o12','o13','o14','o15','o16','o17'],['o18','o19','o20','o21','o22','o23','o24','o25']];
+const obT=v=>{if(v==null)return '';const s=String(v).replace(/ /g,' ').trim();return s==='0'?'':s};
+const obS=v=>{let s=norm(obT(v));if(s==='PARCIIAL')s='PARCIAL';return s};
+const obN=v=>{const n=typeof v==='number'?v:num(obT(v));return n&&n>0?n:''};
+const obD=v=>mtIso(v);
+const obCv=(k,v)=>k==='d'?obD(v):k==='n'?obN(v):k==='s'?obS(v):obT(v);
+const ikey=v=>{let s=String(v??'').replace(/ /g,' ').trim().toUpperCase().replace(/\.0+$/,'');return /^\d+$/.test(s)?s.replace(/^0+(?=\d)/,''):s};
+function obIgual(c,a,b){if(a===''||a==null)return b===''||b==null;if(c&&c.t==='data')return mtIso(a)===mtIso(b);const na=num(a),nb=num(b);if(na!=null&&nb!=null)return na===nb;return norm(String(a))===norm(String(b))}
+async function obImport(f){if(!(isAdmin||isVAdm('obras'))||platRO){toast('Só administradores gerais ou da Visão Obras podem atualizar as obras.');return}
+  toast('Lendo '+f.name+'… (pode levar alguns segundos)');
+  try{const slots=['o2','o10','o18'].some(id=>colById(id)),bk=await xlBook(f,n=>/^B-\d{4}$/i.test(n.trim())||(slots&&norm(n)==='PROGRAMACOES'));
+    const bn=Object.keys(bk.grids).filter(n=>/^B-\d{4}$/i.test(n.trim())).sort().pop();if(!bn)throw new Error('Não encontrei a aba B-AAAA (ex.: B-2026) com as obras.');
+    const G=bk.grids[bn];let hr=null,H=null;for(const r of gRows(G).slice(0,15)){const h=gHead(G.get(r));if(h.some(x=>x[1]==='INSTALACAO')&&h.some(x=>x[1]==='STATUS OBRA')){hr=r;H=h;break}}
+    if(!H)throw new Error('A aba '+bn+' não tem a linha de títulos com INSTALAÇÃO e STATUS OBRA.');
+    const first=(n,after=0)=>{const x=H.find(([l,v])=>v===n&&L2N(l)>after);return x?x[0]:null};
+    const cA=first('ANO'),cI=first('INSTALACAO'),cQ=first('QTDE PROGRAMACOES');if(!cI)throw new Error('Sem coluna INSTALAÇÃO.');
+    const q=cQ?L2N(cQ):0,cRx=cQ?[...H].reverse().find(([l,v])=>v==='RDU'&&L2N(l)<q):null,cRp=first('RDU');
+    const M=[];if(cRx)M.push([cRx[0],'o1','t']);if(cQ)M.push([cQ,'o26','n']);for(const [n,id,k] of OBMAP){const l=first(n,q);if(l)M.push([l,id,k])}for(const [n,id,k] of OBFIM){const l=first(n);if(l)M.push([l,id,k])}
+    /* programações 1ª a 3ª, pelo RDU */
+    const PG=new Map(),pn=Object.keys(bk.grids).find(n=>norm(n)==='PROGRAMACOES');
+    if(pn){const P=bk.grids[pn];for(const r of gRows(P).slice(0,15)){const h=gHead(P.get(r));if(!h.some(x=>x[1]==='DATA 1º PROGRAMACAO'))continue;
+        const sl=[1,2,3].map(k=>{const x=h.find(y=>y[1]==='DATA '+k+'º PROGRAMACAO');return x?L2N(x[0]):null});const cR=h.find(y=>y[1]==='RDU');if(!cR)break;
+        const lt=n=>{let s='',q2=n;while(q2>0){const m=(q2-1)%26;s=String.fromCharCode(65+m)+s;q2=(q2-m-1)/26}return s};
+        for(const rr of gRows(P)){if(rr<=r)continue;const row=P.get(rr),rdu=norm(obT(row.get(cR[0])));if(!rdu)continue;const o={};let n=0;
+          sl.forEach((c0,k)=>{if(!c0)return;const d=obD(row.get(lt(c0)));if(!d)return;const ids=OBPROG[k];o[ids[0]]=d;n++;const kinds=['t','t','t','n','n','s','t'];for(let j=1;j<8;j++){const v=obCv(kinds[j-1],row.get(lt(c0+j)));if(v!=='')o[ids[j]]=v}});
+          if(n&&(!PG.has(rdu)||Object.keys(o).length>Object.keys(PG.get(rdu)).length))PG.set(rdu,o)}break}}
+    /* casar com a base por INSTALAÇÃO (e ANO quando houver mais de uma) */
+    const bI=findCol('c5','INSTALAÇÃO'),bA=findCol('c25','ANO'),idx=new Map();for(const r of active){const k=ikey(bI?val(r,bI):'');if(!k)continue;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(r)}
+    const S={linhas:0,casadas:0,nao:[],amb:[],rows:0,cells:0,campos:new Map(),trans:new Map(),regr:[]},L=[];
+    for(const r of gRows(G)){if(r<=hr)continue;const row=G.get(r),ik=ikey(row.get(cI));if(!ik||!/\d/.test(ik))continue;S.linhas++;
+      let C=idx.get(ik)||[];if(C.length>1&&cA){const an=String(row.get(cA)??'').trim();const C2=C.filter(x=>String(val(x,bA)).trim()===an);if(C2.length)C=C2}
+      if(!C.length){S.nao.push(ik);continue}if(C.length>1){S.amb.push(ik);continue}S.casadas++;const br=C[0],nv={};
+      for(const [l,id,k] of M){const v=obCv(k,row.get(l));if(v!=='')nv[id]=v}
+      const rdus=[nv.o1,cRp?obT(row.get(cRp)):''].map(x=>norm(x||'')).filter(Boolean);for(const R of rdus){const p=PG.get(R);if(p){for(const [id,v] of Object.entries(p))if(!(id in nv))nv[id]=v;break}}
+      if(nv.o41&&nv.o41!=='CONCLUIDO'&&!nv.o40)delete nv.o40;
+      const ch=[];for(const [id,v] of Object.entries(nv)){const c=colById(id);if(!c)continue;const cur=val(br,c);if(obIgual(c,cur,v))continue;ch.push({r:br,id,v,cur})}
+      if(!ch.length)continue;const curS=norm(String(val(br,colById('o41')||{id:'o41'})||''));const st=ch.find(x=>x.id==='o41');
+      const reg=curS==='CONCLUIDO'&&st&&st.v!=='CONCLUIDO';if(st){const k=(curS||'(vazio)')+' → '+st.v;S.trans.set(k,(S.trans.get(k)||0)+1)}
+      if(reg)S.regr.push({ik,de:curS,para:st.v,ch});else{S.rows++;for(const x of ch){S.cells++;S.campos.set(x.id,(S.campos.get(x.id)||0)+1);L.push({r:x.r,id:x.id,v:x.v})}}}
+    obDialog(S,L,f.name,bn,!!pn,PG.size)}
+  catch(err){console.error(err);openPop(`<div class="ttl">Não foi possível ler o avanço físico</div><p style="margin:0 8px">${esc(err&&err.message?err.message:'Arquivo inválido.')}</p><div class="row2"><button class="btn pri" data-x>Fechar</button></div>`,null,true);pop.onclick=e=>{if(e.target.closest('[data-x]'))closePop()}}}
+function obDialog(S,L,fonte,bn,temP,nP){const nome=id=>{const c=colById(id);return c?c.name:id};
+  const grupos=[['Status, conclusão e motivo',['o40','o41','o42']],['Programação mais recente',['o1','o26','o27','o28','o29','o30','o31','o32','o33','o34','o35']],['1ª a 3ª programação',OBPROG.flat()]];
+  const gl=grupos.map(([t,ids])=>{const n=ids.reduce((s,id)=>s+(S.campos.get(id)||0),0);return n?`<li>${t}: ${fmtN(n)} célula(s)</li>`:''}).join('');
+  const tr=[...S.trans].sort((a,b)=>b[1]-a[1]);
+  openPop(`<div class="ttl">Atualizar obras pelo avanço físico</div><div class="imp">
+    <p style="margin:0 0 8px">Arquivo <b>${esc(fonte)}</b> · aba ${esc(bn)}${temP?` + Programações (${fmtN(nP)} RDU)`:''}. Só as colunas da etapa Obra são gravadas; nada é apagado e as outras visões não mudam.</p>
+    <p style="margin:0 0 8px"><b>${fmtN(S.linhas)}</b> obras na planilha · <b>${fmtN(S.casadas)}</b> encontradas na base · <b>${fmtN(S.rows)}</b> com alteração (${fmtN(S.cells)} células)</p>
+    ${gl?`<ul style="margin:0 0 8px;padding-left:18px">${gl}</ul>`:'<p style="margin:0 0 8px">Nada a atualizar: a base já está igual à planilha.</p>'}
+    ${tr.length?`<p style="margin:0 0 4px"><b>Mudanças de status da obra</b></p><ul style="margin:0 0 8px;padding-left:18px">${tr.slice(0,12).map(([k,n])=>`<li>${esc(k)}: ${fmtN(n)}</li>`).join('')}</ul>`:''}
+    ${S.regr.length?`<div class="mtwarn" style="margin:0 0 8px"><b>${fmtN(S.regr.length)} obra(s) concluída(s) na base aparecem com outro status na planilha</b> e ficaram de fora: ${S.regr.slice(0,15).map(x=>esc(x.ik+' ('+x.para+')')).join(', ')}${S.regr.length>15?'…':''}
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--ink);font-weight:500"><input type="checkbox" id="obRg"> Aplicar a planilha também nessas obras</label></div>`:''}
+    ${S.nao.length?`<p style="margin:0 0 8px">${fmtN(S.nao.length)} instalação(ões) da planilha não existem na base e foram ignoradas: ${S.nao.slice(0,20).map(esc).join(', ')}${S.nao.length>20?'…':''}</p>`:''}
+    ${S.amb.length?`<p style="margin:0 0 8px">${fmtN(S.amb.length)} instalação(ões) aparecem mais de uma vez na base e foram ignoradas: ${S.amb.slice(0,20).map(esc).join(', ')}</p>`:''}
+    <p style="margin:0;color:var(--mute)">Depois de aplicar, dá para voltar atrás com ↶ Desfazer na grade.</p></div>
+    <div class="row2"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok${L.length||S.regr.length?'':' disabled'}>Aplicar atualização</button></div>`,null,true);
+  pop.style.width='min(680px,calc(100vw - 16px))';
+  pop.onclick=e=>{if(e.target.closest('[data-x]'))return closePop();if(!e.target.closest('[data-ok]'))return;
+    const rg=$('obRg')&&$('obRg').checked,list=L.concat(rg?S.regr.flatMap(x=>x.ch.map(c=>({r:c.r,id:c.id,v:c.v}))):[]);if(!list.length){closePop();return}
+    closePop();ROBYPASS=true;try{setCells(list)}finally{ROBYPASS=false}toast(fmtN(new Set(list.map(x=>x.r)).size)+' obra(s) atualizada(s) pelo avanço físico — dá para desfazer');if(!$('home').hidden)homeDraw()}}
 
 /* ---------- início ---------- */
 $('fInst').value=prefs.inst;$('fBusca').value=prefs.busca;
