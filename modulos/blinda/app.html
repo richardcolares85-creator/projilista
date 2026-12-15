@@ -389,6 +389,10 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 @media(max-width:900px){.mtks{grid-template-columns:repeat(2,minmax(0,1fr))}.mtpg{grid-template-columns:1fr}.mtp+.mtp .mtbig>span{display:block}.mtpl{height:auto;width:calc(100% - 50px);min-width:0}.mtp .mtx{order:1;height:38px}.mtp .mtbig{order:2}.mtbig input{width:100px}
   .mtcal{gap:3px;padding:8px}.mtc{min-height:58px;padding:4px;border-radius:7px}.mthb,.mttg,.mtc b small,.mtn em{display:none}.mtc b{font-size:13px}.mtn{font-size:12px}
   .mthr{display:none}.mtr{grid-template-columns:1fr 36px;gap:8px}.mtr .mtm{grid-column:1 / -1}.mtt::before{content:attr(data-k);font-size:12px;color:var(--mute);font-weight:600;margin-right:auto}.mthm{display:none}}
+.lsgc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:14px 0;padding:14px 18px!important;border:1px solid var(--line);border-left:5px solid #0aac23;border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer}
+.lsgc:hover{border-color:var(--sel);border-left-color:#0aac23}.lsgc>span{flex:1;display:flex;flex-direction:column;gap:3px}.lsgc b{font:600 17px "Inter Tight",Inter,sans-serif}.lsgc small{color:var(--mute);font-size:13px}
+.lsgc>i{font:700 28px "Inter Tight",Inter,sans-serif;font-style:normal;color:#0a8a1d}.lsgc>em{font-style:normal;font-weight:600;color:var(--sel);white-space:nowrap}
+@media(max-width:700px){.lsgc{flex-wrap:wrap}.lsgc>em{width:100%}}
 </style>
 </head>
 <body>
@@ -1485,10 +1489,20 @@ function repRows(q){if(q.visao==='prog'){const L=obRows(OB0()),B=norm(q.busca||'
     if(rg){const ds=[];if(cf){const v=val(r,cf);if(v)ds.push(String(v))}if(q.campo==='prog')for(const p of progs(r))if(p.data)ds.push(p.data);
       if(!ds.some(d=>d>=rg[0]&&d<=rg[1]))continue}
     out.push(r)}
-  if(q.visao==='projeto'){const rk=new Map(out.map((r,i)=>[r,levRank(r)*1e6+i]));out.sort((a,b)=>rk.get(a)-rk.get(b))}
+  if(q.visao==='projeto'){const rk=new Map(out.map((r,i)=>[r,levOrd(r)*1e5+i]));out.sort((a,b)=>rk.get(a)-rk.get(b))}
   return out}
 const levSit=r=>{const g=String(lv(r,'g')||'').trim(),s=norm(lv(r,'s'));return s==='REALIZADO'||s==='CANCELADO'?s:g?'PENDENTE':'(sem grupo)'};
-const levRank=r=>{const s=levSit(r);return s==='REALIZADO'?0:s==='CANCELADO'?1:2};
+const levDt=r=>{for(const k of ['d','ds']){const v=String(lv(r,k)||'').trim();if(isoRE.test(v))return v;const m=v.match(brRE);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''};
+const levRank=r=>{const s=levSit(r);return s==='REALIZADO'&&levDt(r)?0:s==='CANCELADO'?1:2};
+const levOrd=r=>{const k=levRank(r);return k?k*1e9:+levDt(r).replace(/-/g,'')};
+/* levantadas com data e sem grupo de projeto: prioridade da Visão Projeto */
+function lsgRows(){return levUniv().filter(r=>levSit(r)==='REALIZADO'&&levDt(r)&&!pgKey(r)&&!String(pjv(r,'g')||'').trim()&&!pjCanc(r)).sort((a,b)=>levOrd(a)-levOrd(b))}
+function lsgCard(){const L=lsgRows();if(!L.length)return '';const cB=findCol('c0','NOME_BAIRRO'),nb=new Set(L.map(r=>cB?String(val(r,cB)):'')).size;
+  return `<button class="dcard lsgc" data-lsg><span><b>Levantadas sem grupo de projeto</b><small>Só as levantadas com data do levantamento · mais antiga ${esc(brD(levDt(L[0])))} · ${fmtN(nb)} bairro(s). Toque para abrir a lista.</small></span><i>${fmtN(L.length)}</i><em>Abrir lista →</em></button>`}
+function lsgOpen(){const rows=lsgRows();if(!rows.length){toast('Nenhuma instalação levantada com data sem grupo de projeto');return}setTimeout(applyRO,0);restrict=new Set(rows);restrictRank=new Map(rows.map(r=>[r,levOrd(r)]));
+  prefs.inst='';prefs.bairros=[];prefs.exp='';prefs.busca='';$('fInst').value='';$('fBusca').value='';prefs.sort=[];prefs.modo='projeto';savePrefs();
+  $('qlab').innerHTML=`<b>Levantadas sem grupo de projeto</b> · ${fmtN(rows.length)} instalação(ões) · mais antigas primeiro`;
+  document.body.classList.add('gmode');$('home').hidden=true;$('gridv').hidden=false;sel=null;grid.scrollTop=0;grid.scrollLeft=0;refresh(true);grid.focus({preventScroll:true})}
 function repCols(q){return vcolsOf(q.visao||'obras').map(colById).filter(Boolean)}
 function repTitle(q){if(q.visao==='prog'){const f=OB0(),p=[];const t=[f.lev&&'levantamento',f.pe&&'projeto',f.oe&&'orçamento'].filter(Boolean);if(t.length)p.push('com '+t.join(' + '));
     if(f.bairros.length)p.push(f.bairros.length<=3?f.bairros.join(', '):f.bairros.length+' bairros');const rg=(k,l)=>{const [a,b]=f[k];if(a!==''||b!=='')p.push(l+' '+(a!==''&&b!==''?a+' a '+b:a!==''?'≥ '+a:'≤ '+b))};rg('uc','UC');rg('pb','% UC blind.');if(q.ano)p.push('ANO '+q.ano);
@@ -2003,7 +2017,7 @@ function pwAddRows(){const w=pws,a=w.af,Q=norm(w.aq),D=digits(w.aq),cA=findCol('
   const L=active.filter(r=>{if(w.mem.has(r)||isExp(r))return false;if(a.ano&&cA&&String(val(r,cA))!==a.ano)return false;if(bs.size&&cB&&!bs.has(String(val(r,cB))))return false;
     if(a.lev&&levSit(r)!==a.lev)return false;if(a.livres&&pgKey(r))return false;
     if(Q.length>=2&&!(norm(cI?val(r,cI):'').includes(Q)||norm(cB?val(r,cB):'').includes(Q)||(cR&&norm(val(r,cR)).includes(Q))||(D.length>=5&&digits(cI?val(r,cI):'')===D)))return false;return true});
-  const rk=new Map(L.map((r,i)=>[r,levRank(r)*1e6+i]));return L.sort((x,y)=>rk.get(x)-rk.get(y))}
+  const rk=new Map(L.map((r,i)=>[r,levOrd(r)*1e5+i]));return L.sort((x,y)=>rk.get(x)-rk.get(y))}
 function pwMemRows(){const Q=norm(pws.q),cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cR=colById('p16');let L=[...pws.mem.keys()];
   if(Q.length>=2)L=L.filter(r=>norm(cI?val(r,cI):'').includes(Q)||norm(cB?val(r,cB):'').includes(Q)||(cR&&norm(val(r,cR)).includes(Q)));return L}
 function pwCells(r){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cR=colById('p16'),s=levSit(r);
@@ -2044,7 +2058,7 @@ function pwRender(){const w=pws,M=pwMemRows(),hoje=isoD(new Date()),np=Math.max(
       <td><input type="date" class="lrdu pz${late?' late':''}" data-ppz="${k}" value="${esc(o.pz)}">${late?'<small class="og blk">vencido</small>':''}</td>
       <td class="cks">${ck(o,'pe','Projeto elaborado',r)}${ck(o,'ca','Cancelado',r)}</td><td>${stH(o,r)}</td>
       <td class="lact"><button class="btn sm" data-pimp="${k}" title="Ler o orçamento (.xlsm) desta instalação">⤒ Orçamento</button><button class="ib rm" data-phist="${k}">Histórico</button><button class="ib rm" data-prm="${k}">Tirar</button>${o.novo&&pOther(r)?`<small class="og">sai de ${esc(pOther(r).nome)} ao salvar</small>`:''}</td></tr>`}).join('')}</tbody></table></div>${pager(M.length,w.pg,'data-ppg')}`:'<p class="vsub" style="margin-top:10px">O grupo ainda não tem instalações. Use a busca abaixo para atribuir.</p>'}</section>
-  <section class="dcard levcard"><div class="exhead"><div><h3>Atribuir instalações</h3><p>Levantadas aparecem primeiro, depois as canceladas e as demais. Expurgadas não aparecem.</p></div></div>
+  <section class="dcard levcard"><div class="exhead"><div><h3>Atribuir instalações</h3><p>Levantadas com data do levantamento aparecem primeiro (mais antigas antes), depois as canceladas e as demais, inclusive levantadas antigas sem data. Expurgadas não aparecem.</p></div></div>
     <div class="wfil"><label class="wf wide"><span>Busca</span><input type="search" id="paq" class="pin" placeholder="Instalação, bairro ou RDU" value="${esc(w.aq)}"></label>
       <label class="wf"><span>Levantamento</span><select class="pin" data-palev>${[['REALIZADO','Levantadas'],['CANCELADO','Canceladas'],['PENDENTE','Pendentes'],['(sem grupo)','Sem levantamento'],['','Todas']].map(([v,l])=>`<option value="${v}"${w.af.lev===v?' selected':''}>${l}</option>`).join('')}</select></label>
       <label class="wf"><span>Ano</span><select class="pin" data-paano><option value="">Todos</option>${anos.map(a=>`<option${w.af.ano===a?' selected':''}>${esc(a)}</option>`).join('')}</select></label>
@@ -2321,7 +2335,7 @@ function nfOf(v){const hoje=isoD(new Date()),out=[],add=(n,t,lvl,go)=>{if(n)out.
     let late=0;for(const g of lgList())if(g.data&&g.data<hoje)late+=g.rows.filter(r=>levSit(r)==='PENDENTE').length;add(late,'levantamento(s) pendente(s) em grupos com data vencida')}
   if(v==='projeto'){add(active.filter(r=>String(pjv(r,'g')||'').trim()&&!pjv(r,'pe')&&!pjCanc(r)&&pjv(r,'pz')&&String(pjv(r,'pz'))<hoje).length,'projeto(s) com prazo vencido','h');
     add(active.filter(r=>ggKey(r)&&!isMig(r)&&!isExp(r)&&!obProj(r)&&!pjCanc(r)).length,'programada(s) sem projeto elaborado','h');
-    add(semOrcList().length,'projeto(s) sem orçamento')}
+    add(semOrcList().length,'projeto(s) sem orçamento');add(lsgRows().length,'levantada(s) com data sem grupo de projeto')}
   if(v==='prog'){const G=ggList(),lim=nextBiz(hoje),Q=prduList().length,F=rbFree().length;add(Q,'pedido(s) de RDU na fila do repositório','h','rdu');
     if(F<RBMIN)out.unshift({n:F,t:F?'repositório de RDU com só '+F+' número(s) livre(s) · cadastre mais':'repositório de RDU sem números livres · cadastre mais',lvl:'esp',go:'rdu'});
     add(G.filter(g=>!g.enviado&&g.data<hoje&&g.rows.length).length,'grupo(s) de dias passados que não subiram para Obras','h');
@@ -2648,11 +2662,11 @@ function homeRes(){RQ.dash='consulta';ls.set('dfr-rel',RQ);const tabs=`<div clas
       <div class="hcta"><button class="bigbtn" data-open${rows.length?'':' disabled'}>Abrir planilha <span>${fmtN(rows.length)} instalações</span> →</button>
       <button class="btn" data-xls${downloads?'':' disabled title="Exportação indisponível nesta visualização"'}>⤓ Exportar Excel</button>${q.visao==='projeto'&&canV('projeto')?'<button class="btn" data-impo title="Ler um orçamento (RDU…-OR.xlsm) e preencher as colunas de projeto">⤒ Importar orçamento</button>':''}${q.visao==='prog'&&canV('prog')?'<button class="btn" data-impp title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>':''}</div></div>
     ${q.visao==='obras'?'<div id="oddash">'+odDash()+'</div>':q.visao==='lev'?levDash():q.visao==='projeto'?'':KP}
-    ${q.visao==='base'?baseFil(rows)+expCard(rows):q.visao==='lev'?levResp()+levBairros():q.visao==='projeto'?pjHome()+prodDash()+projLists()+projResp():q.visao==='prog'?ggHome():''}${q.visao==='obras'||q.visao==='lev'||q.visao==='projeto'?'':repDash(rows,q)}`;$('hres').querySelector('.hhero').insertAdjacentHTML('afterend',q.visao==='obras'?odHome():q.visao==='lev'?rbStrip()+psLevCard():q.visao==='projeto'?KP+semOrcCard():'');if(readOnly&&!platRO){const m=myV();$('hres').querySelector('.hhero').insertAdjacentHTML('beforebegin',`<div class="robar">👁 <b>Somente visualização nesta visão.</b> ${m.length?'Você edita: '+esc(m.map(v=>VNAME[v]).join(', '))+'.':'Você ainda não é admin de nenhuma visão.'}</div>`)}$('hres').querySelectorAll('[data-prdin]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=document.querySelector(`[data-prdok="${CSS.escape(i.dataset.prdin)}"]`);b&&b.click()}});$('hres')._rows=rows;expWire();obWire();odWire();const lf=$('lgnew');if(lf)lf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(lf.n.value.trim());if(!n)return;const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await lgSave(id,{nome:n,resp:[],criado:new Date().toISOString(),data:lf.d.value||''});wsOpen(id)};const gf=$('ggnew');if(gf)gf.onsubmit=e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const d=gf.d.value;if(d)ggCreate(d)};const pf=$('pgnew');if(pf)pf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(pf.n.value.trim());if(!n)return;const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await pgSave(id,{nome:n,resp:[],criado:new Date().toISOString()});pwOpen(id)};const hg=$('hgo');if(hg)hg.textContent='Ver resultado · '+fmtN(rows.length)+' instalações ↓';
+    ${q.visao==='base'?baseFil(rows)+expCard(rows):q.visao==='lev'?levResp()+levBairros():q.visao==='projeto'?pjHome()+prodDash()+projLists()+projResp():q.visao==='prog'?ggHome():''}${q.visao==='obras'||q.visao==='lev'||q.visao==='projeto'?'':repDash(rows,q)}`;$('hres').querySelector('.hhero').insertAdjacentHTML('afterend',q.visao==='obras'?odHome():q.visao==='lev'?rbStrip()+psLevCard():q.visao==='projeto'?KP+lsgCard()+semOrcCard():'');if(readOnly&&!platRO){const m=myV();$('hres').querySelector('.hhero').insertAdjacentHTML('beforebegin',`<div class="robar">👁 <b>Somente visualização nesta visão.</b> ${m.length?'Você edita: '+esc(m.map(v=>VNAME[v]).join(', '))+'.':'Você ainda não é admin de nenhuma visão.'}</div>`)}$('hres').querySelectorAll('[data-prdin]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=document.querySelector(`[data-prdok="${CSS.escape(i.dataset.prdin)}"]`);b&&b.click()}});$('hres')._rows=rows;expWire();obWire();odWire();const lf=$('lgnew');if(lf)lf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(lf.n.value.trim());if(!n)return;const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await lgSave(id,{nome:n,resp:[],criado:new Date().toISOString(),data:lf.d.value||''});wsOpen(id)};const gf=$('ggnew');if(gf)gf.onsubmit=e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const d=gf.d.value;if(d)ggCreate(d)};const pf=$('pgnew');if(pf)pf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(pf.n.value.trim());if(!n)return;const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await pgSave(id,{nome:n,resp:[],criado:new Date().toISOString()});pwOpen(id)};const hg=$('hgo');if(hg)hg.textContent='Ver resultado · '+fmtN(rows.length)+' instalações ↓';
   $('hres')._rows=rows}
 function homeDraw(){applyRO();expLim=30;homeFil();homeRes()}
 function toV(v){if(inGrid())goHome();if(RQ.visao!==v){RQ.visao=v;RQ.abertos=[v];ls.set('dfr-rel',RQ);gws=null;pws=null;lws=null;homeDraw()}applyRO()}
-function goGrid(){setTimeout(applyRO,0);const rows=repRows(RQ);restrict=new Set(rows);restrictRank=RQ.visao==='lev'?new Map(rows.map(r=>[r,psLev(r)?0:1])):RQ.visao==='projeto'?new Map(rows.map(r=>[r,levRank(r)])):RQ.visao==='prog'?new Map(rows.map(r=>[r,obRank(r)])):null;const [t1,t2]=repTitle(RQ);
+function goGrid(){setTimeout(applyRO,0);const rows=repRows(RQ);restrict=new Set(rows);restrictRank=RQ.visao==='lev'?new Map(rows.map(r=>[r,psLev(r)?0:1])):RQ.visao==='projeto'?new Map(rows.map(r=>[r,levOrd(r)])):RQ.visao==='prog'?new Map(rows.map(r=>[r,obRank(r)])):null;const [t1,t2]=repTitle(RQ);
   prefs.inst='';prefs.bairros=[];prefs.exp='';prefs.busca='';$('fInst').value='';$('fBusca').value='';
   prefs.modo=V2M[RQ.visao]||'obra';savePrefs();
   $('qlab').innerHTML=`<b>${esc(t1)}</b>${t2?' · '+esc(t2):''}${RQ.busca?' · “'+esc(RQ.busca)+'”':''}`;
@@ -2664,6 +2678,7 @@ $('bHome').onclick=goHome;
   H.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('#ws')||b.closest('#pws')||b.closest('#gws')||b.closest('#obl')||b.closest('#odc')||b.closest('#mtv'))return;const d=b.dataset;
     if(d.dash){RQ.dash=d.dash;return homeRes()}
     if(d.contr!=null)return contratoDialog();
+    if(d.lsg!=null)return lsgOpen();
     if(d.impo!=null)return $('bImp').onclick();if(d.impp!=null)return $('bImpP').onclick();
     if(d.mtab){MTS.tab=d.mtab;ls.set('dfr-mttab',MTS.tab);return homeRes()}
     if(d.open!=null)return goGrid();if(d.hgo!=null)return $('hres').scrollIntoView({behavior:'smooth'});if(d.xls!=null){const rows=$('hres')._rows||[];const [t1,t2]=repTitle(RQ);return repExport(rows,repCols(RQ),t1,t2)}
