@@ -366,6 +366,7 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
 .mt-ok{--c:var(--ok)}.mt-mid{--c:var(--mid)}.mt-bad{--c:var(--bad)}.mt-plan{--c:var(--plan)}.mt-off{--c:var(--off)}
 .mtchip{display:inline-block;line-height:20px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--offb);color:var(--off)}
 .mtchip.mt-ok{background:var(--okb);color:var(--ok)}.mtchip.mt-mid{background:var(--midb);color:var(--mid)}.mtchip.mt-bad{background:var(--badb);color:var(--bad)}.mtchip.mt-plan{background:var(--planb);color:var(--plan)}
+.mtexp{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .mtleg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute);padding:0 12px 12px}
 .mtdh h3{margin-right:auto}.mtsum{font-size:13px;color:var(--mute)}.mtsum b{color:var(--ink)}
 .mtdm{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:light-dark(#fff6ec,#2a2118)}
@@ -2806,7 +2807,7 @@ function mtRender(){const hoje=mtHoje();if(!MTS.mes){MTS.mes=hoje.slice(0,7);MTS
     ${vazio&&!pode?'<p class="mtempty">Ainda não há metas para este mês.</p>':''}
     <div class="mtks">${K('Circuitos até ontem',`${fmtN(ri)} <span>/ ${fmtN(mi)}</span>`,`${mtFp(pi)} da meta até ontem`,pi)}${K('UCs até ontem',`${fmtN(ru)} <span>/ ${fmtN(mu)}</span>`,`${mtFp(pu)} da meta até ontem`,pu)}${K('Meta do mês',`${fmtN(MI)} <span>circ. · ${fmtN(MU)} UCs</span>`,`${mtFp(mtPc(rT.i,MI))} dos circuitos já concluídos`,mtPc(rT.i,MI),'pl')}${K('Bairros',`${bt.size} <span>com obra / ${bp.size} no plano</span>`,`${ok} de ${ap} dias com meta atingida`)}</div>
     ${per}<section class="dcard"><div class="mthd"><h3>Calendário do mês</h3><p>Toque num dia para ver e ajustar por bairro.</p></div><div class="mtcal">${cal}</div>
-      <div class="mtleg"><span class="mtchip mt-ok">Meta atingida</span>≥ 100% <span class="mtchip mt-mid">Parcial</span>80–99% <span class="mtchip mt-bad">Abaixo</span>&lt; 80% <span class="mtchip mt-plan">Planejado</span><span class="mtchip mt-off">Sem realizado</span> ✎ meta própria do dia</div></section>
+      <div class="mtleg"><span class="mtchip mt-ok">Meta atingida</span>≥ 100% <span class="mtchip mt-mid">Parcial</span>80–99% <span class="mtchip mt-bad">Abaixo</span>&lt; 80% <span class="mtchip mt-plan">Planejado</span><span class="mtchip mt-off">Sem realizado</span> ✎ meta própria do dia</div><div class="mtexp"><button class="btn" data-mtexp${downloads?'':' disabled title="Exportação indisponível nesta visualização"'}>⤓ Exportar relatório Excel</button><span>Meta e realizado do mês, por dia e bairro (circuitos e UCs) e resumo por bairro.</span></div></section>
     ${dia}${tb}</div>`;
   function has(m){return !!(m&&m.size)}}
 function mtRefoca(sel){const n=document.querySelector(sel);if(n)n.focus()}
@@ -2814,6 +2815,7 @@ function mtWire(){const V=$('mtv');if(!V)return;
   V.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,mes=MTS.mes;
     if(d.mtm){const [y,m]=mes.split('-').map(Number),x=new Date(y,m-1+(+d.mtm),1);MTS.mes=isoD(x).slice(0,7);MTS.dia='';return homeRes()}
     if(d.mdia){MTS.dia=d.mdia;homeRes();const p=document.querySelector('#mtv .mtdia');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    if(d.mtexp!=null)return mtExport();
     if(d.mtpad!=null){MTS.pad=!MTS.pad;ls.set('dfr-mtpad',MTS.pad);return homeRes()}
     if(d.mtimp!=null){$('fMeta').value='';$('fMeta').click();return}
     if(d.mpadd!=null){mtSalvar(mes,c=>{const n=mtDias(mes).length,u=c.per[c.per.length-1]||{ate:0,i:0,u:0};c.per.push({de:Math.min(n,u.ate+1),ate:n,i:u.i,u:u.u})});homeRes();const L=document.querySelectorAll('#mtv [data-mk="de"]');if(L.length)L[L.length-1].focus();return}
@@ -2830,6 +2832,34 @@ function mtWire(){const V=$('mtv');if(!V)return;
   V.onsubmit=e=>{if(e.target.id!=='mtAdd')return;e.preventDefault();const b=norm($('mtNB').value||'');if(!b)return;const mes=MTS.mes,dd=MTS.dia;
     if(((mtCfg(mes).d[mtK(dd)]||{}).b||{})[b]){toast('Esse bairro já está neste dia');return}
     mtSalvar(mes,c=>{const o=c.d[mtK(dd)]||(c.d[mtK(dd)]={});o.b=o.b||{};o.b[b]={}},b+' incluído: recebe uma parte da meta do dia');homeRes()}}
+
+
+/* relatório Excel da Visão Metas: valores absolutos (sem %), meta e realizado; realizado em branco nos dias que ainda não aconteceram e no mês sem realização */
+async function mtExport(){if(!downloads){toast('Exportação indisponível nesta visualização');return}
+  const mes=MTS.mes,c=mtCfg(mes),dias=mtDias(mes),R=mtReal(mes,mtNomes(c)),hoje=mtHoje(),[y,mm]=mes.split('-'),temR=R.size>0;
+  try{toast('Preparando arquivo…');await loadXLSX();
+    const rv=(d,v)=>!temR?'':(d<hoje||v)?v:'',dt=d=>(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))-Date.UTC(1899,11,30))/864e5,sm=(a,v)=>v===''?a:a+v;
+    const nota='Valores absolutos. Realizado = obras concluídas pela DATA CONCLUSÃO'+(temR?'; dias que ainda não aconteceram ficam em branco.':'; mês ainda sem realização.')+' Gerado em '+new Date().toLocaleString('pt-BR').slice(0,17);
+    /* dados por dia e bairro */
+    const D=dias.map(d=>{const m=mtDia(c,d),M=mtBai(c,d),Rb=R.get(d)||new Map(),r=mtTot(Rb),B={};
+      for(const b of new Set([...Object.keys(M),...Rb.keys()])){const mb=M[b]||{i:0,u:0},rb=Rb.get(b)||{i:0,u:0};B[b]={mi:mb.i,mu:mb.u,ri:rv(d,rb.i),ru:rv(d,rb.u)}}
+      return {d,mi:m.i,mu:m.u,ri:rv(d,r.i),ru:rv(d,r.u),B}});
+    const BS=[...new Set(D.flatMap(x=>Object.keys(x.B)))].sort(coll.compare);
+    /* uma aba por grandeza: dias nas linhas, bairros nas colunas (meta e realizado lado a lado) */
+    const matriz=(nome,km,kr)=>{const h1=['Data','Dia','TOTAL',''],h2=['','','Meta','Realizado'];for(const b of BS){h1.push(b,'');h2.push('Meta','Realizado')}
+      const L=D.map(x=>{const row=[dt(x.d),MTD[mtWd(x.d)],x[km],x[kr]];for(const b of BS){const o=x.B[b];row.push(o?o[km]:0,o?o[kr]:rv(x.d,0))}return row});
+      const T=['Total','',D.reduce((a,x)=>a+x[km],0),temR?D.reduce((a,x)=>sm(a,x[kr]),0):''];
+      for(const b of BS){T.push(D.reduce((a,x)=>a+(x.B[b]?x.B[b][km]:0),0),temR?D.reduce((a,x)=>sm(a,x.B[b]?x.B[b][kr]:rv(x.d,0)),0):'')}
+      const ws=XLSX.utils.aoa_to_sheet([['BLINDA+ · '+nome+' · '+MTM[+mm-1].toLowerCase()+' de '+y],[nota],[],h1,h2,...L,T]);
+      ws['!merges']=[{s:{r:3,c:0},e:{r:4,c:0}},{s:{r:3,c:1},e:{r:4,c:1}},...[0,...BS].map((_,k)=>({s:{r:3,c:2+2*k},e:{r:3,c:3+2*k}}))];
+      ws['!cols']=[{wch:12},{wch:6},...[0,...BS].flatMap(b=>{const w=Math.max(10,Math.ceil(String(b||'TOTAL').length/2)+2);return [{wch:w},{wch:Math.max(w,10)}]})];
+      L.forEach((_,i)=>{const cl=ws[XLSX.utils.encode_cell({r:5+i,c:0})];if(cl&&cl.t==='n')cl.z='dd/mm/yyyy'});return ws};
+    const A=BS.map(b=>{const t={mi:0,ri:0,mu:0,ru:0};for(const x of D){const o=x.B[b];if(!o)continue;t.mi+=o.mi;t.mu+=o.mu;t.ri=sm(t.ri,o.ri);t.ru=sm(t.ru,o.ru)}return [b,t.mi,temR?t.ri:'',t.mu,temR?t.ru:'']});
+    const TT=['Total',D.reduce((a,x)=>a+x.mi,0),temR?D.reduce((a,x)=>sm(a,x.ri),0):'',D.reduce((a,x)=>a+x.mu,0),temR?D.reduce((a,x)=>sm(a,x.ru),0):''];
+    const wr=XLSX.utils.aoa_to_sheet([['BLINDA+ · Resumo por bairro · '+MTM[+mm-1].toLowerCase()+' de '+y],[nota],[],['Bairro','Meta circuitos','Realizado circuitos','Meta UCs','Realizado UCs'],...A,TT]);wr['!cols']=[{wch:28},{wch:15},{wch:19},{wch:11},{wch:15}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,matriz('Circuitos por dia e bairro','mi','ri'),'Circuitos');XLSX.utils.book_append_sheet(wb,matriz('UCs por dia e bairro','mu','ru'),'UCs');XLSX.utils.book_append_sheet(wb,wr,'Resumo por bairro');
+    await downloads.save({filename:'Metas_BLINDA_'+mes+'.xlsx',data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])});toast('Arquivo salvo')}
+  catch(e){if(e&&e.code==='declined')return;console.error(e);toast('Não foi possível exportar agora.')}}
 
 /* ---------- leitura de planilhas grandes (regex em vez de DOM, para não travar com abas de 20 MB) ---------- */
 const xEnt=s=>s.replace(/&(lt|gt|quot|apos|amp|#\d+|#x[0-9a-f]+);/gi,(m,e)=>{e=e.toLowerCase();return e==='lt'?'<':e==='gt'?'>':e==='quot'?'"':e==='apos'?"'":e==='amp'?'&':e[1]==='x'?String.fromCodePoint(parseInt(e.slice(2),16)):String.fromCodePoint(+e.slice(1))});
