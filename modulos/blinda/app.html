@@ -408,7 +408,7 @@ button.lgc{text-align:left;background:var(--bg);cursor:pointer;font:inherit;colo
       <button class="hbtn" id="bAtuOb" hidden title="Ler a planilha de avanço físico (abas B-AAAA e Programações) e atualizar status, conclusão e programações das obras">⤒ Atualizar obras</button>
       <button class="hbtn pri" id="bImpP" hidden title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>
     </div>
-    <input type="file" id="fImp" accept=".xlsm,.xlsx" hidden><input type="file" id="fImpP" accept=".xlsm,.xlsx,.pdf" hidden><input type="file" id="fMeta" accept=".xlsx,.xlsm" hidden><input type="file" id="fAtuOb" accept=".xlsx,.xlsm" hidden>
+    <input type="file" id="fImp" accept=".xlsm,.xlsx" hidden><input type="file" id="fImpP" accept=".xlsm,.xlsx,.pdf" hidden><input type="file" id="fMeta" accept=".xlsx,.xlsm" hidden><input type="file" id="fAtuOb" accept=".xlsx,.xlsm" hidden><input type="file" id="fCron" accept=".xlsx,.xlsm" hidden>
   </div>
   <nav class="views" id="views" role="tablist" aria-label="Etapa">
     <button role="tab" data-m="base"><b>Visão Base</b><small></small></button>
@@ -1858,7 +1858,7 @@ function projDialog(){if(!canV('lev')){toast('Só administradores gerais e admin
     pop.onclick=async e=>{if(e.target.closest('[data-x]'))return closePop();const b=e.target.closest('[data-rmp]');if(b&&await projSave(PROJ.filter(x=>x!==b.dataset.rmp))){draw();projRefresh()}}};draw()}
 function projRefresh(){if($('home').hidden)return;if(lws&&$('ws'))wsRefocus();else if(pws&&$('pws'))pwRefocus();else homeQueue()}
 function cadBtn(){applyRO();$('bCadP').hidden=!canV('lev');$('bAdmV').hidden=!isAdmin;$('bClean').hidden=platRO||!(isAdmin||myV().length);$('bImp').hidden=true;$('bImpP').hidden=true;$('bAtuOb').hidden=platRO||!(isAdmin||isVAdm('obras'))}
-$('bAtuOb').onclick=()=>{$('fAtuOb').value='';$('fAtuOb').click()};$('fAtuOb').onchange=e=>{const f=e.target.files[0];if(f)obImport(f)};$('fMeta').onchange=e=>{const f=e.target.files[0];if(f)mtImport(f)};
+$('bAtuOb').onclick=()=>{$('fAtuOb').value='';$('fAtuOb').click()};$('fAtuOb').onchange=e=>{const f=e.target.files[0];if(f)obImport(f)};$('fMeta').onchange=e=>{const f=e.target.files[0];if(f)mtImport(f)};$('fCron').onchange=e=>{const f=e.target.files[0];if(f)cpImport(f)};
 $('bCadP').onclick=projDialog;$('bAdmV').onclick=admDialog;$('bMapa').onclick=mapaAbrir;
 function projSt(r){if(pjCanc(r))return 'CANCELADO';if(obProj(r))return obOrc(r)?'CONCLUIDO':'FALTA ORCAMENTO';return String(pjv(r,'g')||'').trim()?'EM PROJETO':'SEM PROJETO'}
 window.__blMapData=()=>{const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cA=findCol('c25','ANO'),cK=findCol('c7','POT_NOM'),cU=colById('c10'),cM=colById('m1');const out=[];
@@ -2661,7 +2661,7 @@ function homeRes(){RQ.dash='consulta';ls.set('dfr-rel',RQ);const tabs=`<div clas
       <div><small><i class="sdot" style="--c:#0aac23"></i>Concluídas</small><b>${fmtN(sc.get('CONCLUIDO')||0)}</b></div><div><small><i class="sdot" style="--c:#fbb315"></i>Parciais</small><b>${fmtN(sc.get('PARCIAL')||0)}</b></div><div><small><i class="sdot" style="--c:#dc3c3d"></i>Canceladas</small><b>${fmtN(sc.get('CANCELADO')||0)}</b></div></div>`;
   $('hres').innerHTML=`<div class="hhero"><div class="hht"><small>${q.busca?'Busca “'+esc(q.busca)+'” · ':''}${esc(t2||'Todas as datas')}${q.visao==='projeto'||q.visao==='obras'||q.visao==='lev'||q.visao==='prog'?' · sem expurgadas':''}</small><h2>${esc(t1)}</h2></div>
       <div class="hcta"><button class="bigbtn" data-open${rows.length?'':' disabled'}>Abrir planilha <span>${fmtN(rows.length)} instalações</span> →</button>
-      <button class="btn" data-xls${downloads?'':' disabled title="Exportação indisponível nesta visualização"'}>⤓ Exportar Excel</button>${q.visao==='projeto'&&canV('projeto')?'<button class="btn" data-impo title="Ler um orçamento (RDU…-OR.xlsm) e preencher as colunas de projeto">⤒ Importar orçamento</button>':''}${q.visao==='prog'&&canV('prog')?'<button class="btn" data-impp title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>':''}</div></div>
+      <button class="btn" data-xls${downloads?'':' disabled title="Exportação indisponível nesta visualização"'}>⤓ Exportar Excel</button>${q.visao==='projeto'&&canV('projeto')?'<button class="btn" data-impo title="Ler um orçamento (RDU…-OR.xlsm) e preencher as colunas de projeto">⤒ Importar orçamento</button>':''}${q.visao==='prog'&&canV('prog')?'<button class="btn" data-cpimp title="Ler o cronograma de avanço físico (aba COLAR OBRAS) e criar os grupos de programação por dia">⤒ Programações do cronograma</button>':''}${q.visao==='prog'&&canV('prog')?'<button class="btn" data-impp title="Ler a planilha de programação (.xlsm, abas PROG e DADOS) ou o PDF e amarrar à instalação pelo RDU">⤒ Importar programação</button>':''}</div></div>
     ${q.visao==='obras'?'<div id="oddash">'+odDash()+'</div>':q.visao==='lev'?levDash():q.visao==='projeto'?'':KP}
     ${q.visao==='base'?baseFil(rows)+expCard(rows):q.visao==='lev'?levResp()+levBairros():q.visao==='projeto'?pjHome()+prodDash()+projLists()+projResp():q.visao==='prog'?ggHome():''}${q.visao==='obras'||q.visao==='lev'||q.visao==='projeto'?'':repDash(rows,q)}`;$('hres').querySelector('.hhero').insertAdjacentHTML('afterend',q.visao==='obras'?odHome():q.visao==='lev'?rbStrip()+psLevCard():q.visao==='projeto'?KP+lsgCard()+semOrcCard():'');if(readOnly&&!platRO){const m=myV();$('hres').querySelector('.hhero').insertAdjacentHTML('beforebegin',`<div class="robar">👁 <b>Somente visualização nesta visão.</b> ${m.length?'Você edita: '+esc(m.map(v=>VNAME[v]).join(', '))+'.':'Você ainda não é admin de nenhuma visão.'}</div>`)}$('hres').querySelectorAll('[data-prdin]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=document.querySelector(`[data-prdok="${CSS.escape(i.dataset.prdin)}"]`);b&&b.click()}});$('hres')._rows=rows;expWire();obWire();odWire();const lf=$('lgnew');if(lf)lf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(lf.n.value.trim());if(!n)return;const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await lgSave(id,{nome:n,resp:[],criado:new Date().toISOString(),data:lf.d.value||''});wsOpen(id)};const gf=$('ggnew');if(gf)gf.onsubmit=e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const d=gf.d.value;if(d)ggCreate(d)};const pf=$('pgnew');if(pf)pf.onsubmit=async e=>{e.preventDefault();if(readOnly){toast(roMsg());return}const n=up(pf.n.value.trim());if(!n)return;const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await pgSave(id,{nome:n,resp:[],criado:new Date().toISOString()});pwOpen(id)};const hg=$('hgo');if(hg)hg.textContent='Ver resultado · '+fmtN(rows.length)+' instalações ↓';
   $('hres')._rows=rows}
@@ -2680,6 +2680,7 @@ $('bHome').onclick=goHome;
     if(d.dash){RQ.dash=d.dash;return homeRes()}
     if(d.contr!=null)return contratoDialog();
     if(d.lsg!=null)return lsgOpen();
+    if(d.cpimp!=null){$('fCron').value='';$('fCron').click();return}
     if(d.impo!=null)return $('bImp').onclick();if(d.impp!=null)return $('bImpP').onclick();
     if(d.mtab){MTS.tab=d.mtab;ls.set('dfr-mttab',MTS.tab);return homeRes()}
     if(d.open!=null)return goGrid();if(d.hgo!=null)return $('hres').scrollIntoView({behavior:'smooth'});if(d.xls!=null){const rows=$('hres')._rows||[];const [t1,t2]=repTitle(RQ);return repExport(rows,repCols(RQ),t1,t2)}
@@ -2997,6 +2998,70 @@ function obDialog(S,L,fonte,bn,temP,nP){const nome=id=>{const c=colById(id);retu
   pop.onclick=e=>{if(e.target.closest('[data-x]'))return closePop();if(!e.target.closest('[data-ok]'))return;
     const rg=$('obRg')&&$('obRg').checked,list=L.concat(rg?S.regr.flatMap(x=>x.ch.map(c=>({r:c.r,id:c.id,v:c.v}))):[]);if(!list.length){closePop();return}
     closePop();ROBYPASS=true;try{setCells(list)}finally{ROBYPASS=false}toast(fmtN(new Set(list.map(x=>x.r)).size)+' obra(s) atualizada(s) pelo avanço físico — dá para desfazer');if(!$('home').hidden)homeDraw()}}
+
+/* ---------- programações do cronograma (aba COLAR OBRAS) → grupos por dia na Visão Programações ----------
+   RDU de cada programação → instalações pela aba B-AAAA (RDU de projeto e de execução) e pela RDU que já está na base.
+   Só entram RDUs com instalação na base. Instalações dessas RDUs: ficam levantadas e com projeto elaborado
+   quando isso ainda não estiver preenchido (o que já existe de levantamento, projeto e orçamento é mantido). */
+let CPX=null;
+async function cpImport(f){if(!canV('prog')){toast(roMsg());return}toast('Lendo '+f.name+'… (pode levar alguns segundos)');
+  try{const bk=await xlBook(f,n=>norm(n)==='COLAR OBRAS'||/^B-\d{4}$/i.test(n.trim()));
+    const cn=Object.keys(bk.grids).find(n=>norm(n)==='COLAR OBRAS');if(!cn)throw new Error('Não encontrei a aba COLAR OBRAS.');
+    const G=bk.grids[cn];let hr=null,H=null;for(const r of gRows(G).slice(0,10)){const h=gHead(G.get(r));if(h.some(x=>x[1]==='DIA/MES')&&h.some(x=>x[1]==='PROJETO SAP')){hr=r;H=h;break}}
+    if(!H)throw new Error('A aba COLAR OBRAS não tem a linha de títulos com DIA/MÊS e PROJETO SAP.');
+    const col=n=>{const x=H.find(y=>y[1]===n);return x?x[0]:null},cD=col('DIA/MES'),cS=col('STATUS'),cP=col('PROJETO SAP'),cA=col('PROJETO ANTIGO'),cC=col('CONTRATO'),cF=col('FISCAL'),cU=col('UC');
+    const P=[];for(const r of gRows(G)){if(r<=hr)continue;const row=G.get(r),dv=row.get(cD);if(typeof dv!=='number'||dv<30000)continue;
+      const rdu=norm(obT(row.get(cP))||obT(cA?row.get(cA):''));if(!/^RD[A-Z]?-?\d/.test(rdu))continue;
+      P.push({data:xdate(dv),rdu,st:norm(obT(cS?row.get(cS):'')),ctr:obT(cC?row.get(cC):''),fis:obT(cF?row.get(cF):''),uc:obN(cU?row.get(cU):'')})}
+    /* RDU → instalações pela aba B-AAAA */
+    const R2I=new Map(),bn=Object.keys(bk.grids).filter(n=>/^B-\d{4}$/i.test(n.trim())).sort().pop();
+    if(bn){const B=bk.grids[bn];let bh=null,BH=null;for(const r of gRows(B).slice(0,15)){const h=gHead(B.get(r));if(h.some(x=>x[1]==='INSTALACAO')){bh=r;BH=h;break}}
+      if(BH){const cI=BH.find(x=>x[1]==='INSTALACAO')[0],cRs=BH.filter(x=>x[1]==='RDU').map(x=>x[0]);
+        for(const r of gRows(B)){if(r<=bh)continue;const row=B.get(r),ik=ikey(row.get(cI));if(!ik)continue;for(const c of cRs)for(const R of rduList(obT(row.get(c)))){if(!R2I.has(R))R2I.set(R,new Set());R2I.get(R).add(ik)}}}}
+    CPX={P,R2I,fonte:f.name,bn};cpDialog(cpDefDate())}
+  catch(err){console.error(err);openPop(`<div class="ttl">Não foi possível ler o cronograma</div><p style="margin:0 8px">${esc(err&&err.message?err.message:'Arquivo inválido.')}</p><div class="row2"><button class="btn pri" data-x>Fechar</button></div>`,null,true);pop.onclick=e=>{if(e.target.closest('[data-x]'))closePop()}}}
+const cpDefDate=()=>{const h=isoD(new Date());return h.slice(8)>='15'?h.slice(0,8)+'15':h};
+function cpPlan(de){const {P,R2I}=CPX,hoje=isoD(new Date()),cI=findCol('c5','INSTALAÇÃO'),cR=colById('p16'),idx=new Map(),byR=new Map();
+  for(const r of active){const k=ikey(cI?val(r,cI):'');if(k){if(!idx.has(k))idx.set(k,[]);idx.get(k).push(r)}for(const R of rduList(cR?val(r,cR):'')){if(!byR.has(R))byR.set(R,new Set());byR.get(R).add(r)}}
+  const L=P.filter(p=>p.data>=de&&p.st!=='CANCELADO'),dias=new Map(),semB=[],semBase=[],parcial=[],outro=[],seen=new Map();
+  for(const p of L){const ins=R2I.get(p.rdu)||new Set(),rows=new Set(byR.get(p.rdu)||[]),fora=[];
+    for(const ik of ins){const c=(idx.get(ik)||[]).filter(r=>!isExp(r));if(c.length)c.forEach(r=>rows.add(r));else fora.push(ik)}
+    if(!rows.size){(ins.size?semBase:semB).push({p,ins:[...ins]});continue}if(fora.length)parcial.push({p,fora});
+    const D=dias.get(p.data)||{data:p.data,rdus:[],rows:new Set()};D.rdus.push(p.rdu);
+    for(const r of rows){const k=ggKey(r),g=k?GG.get(k):null;if(seen.has(r)&&seen.get(r)!==p.data)continue;seen.set(r,p.data);
+      if(g&&g.data!==p.data&&!(g.data<hoje&&g.enviado)){outro.push({r,p,g});continue}D.rows.add(r)}
+    dias.set(p.data,D)}
+  let lev=0,pro=0;const all=new Set();for(const D of dias.values())for(const r of D.rows)all.add(r);
+  for(const r of all){if(levSit(r)!=='REALIZADO'&&levSit(r)!=='CANCELADO')lev++;if(!pjv(r,'pe')&&!pjCanc(r))pro++}
+  return {de,L,dias:[...dias.values()].sort((a,b)=>a.data.localeCompare(b.data)),semB,semBase,parcial,outro,lev,pro,all}}
+function cpDialog(de){const X=cpPlan(de),cI=findCol('c5','INSTALAÇÃO'),nm=r=>esc(cI?disp(cI,val(r,cI)):''),G0=ggList();
+  const nd=X.dias.map(D=>{const g=G0.find(x=>x.data===D.data&&!x.arq);return `<li><b>${esc(brD(D.data))}</b> · ${esc(wdName(D.data))}: ${fmtN(D.rdus.length)} RDU, ${fmtN(D.rows.size)} instalação(ões) ${g?`<small>(entra no grupo existente ${esc(g.nome)})</small>`:'<small>(grupo novo)</small>'}</li>`}).join('');
+  const lst=(A,f)=>A.slice(0,40).map(f).join(', ')+(A.length>40?'…':'');
+  openPop(`<div class="ttl">Programações do cronograma → grupos por dia</div><div class="imp">
+    <p style="margin:0 0 8px">Arquivo <b>${esc(CPX.fonte)}</b> · aba COLAR OBRAS${CPX.bn?' + '+esc(CPX.bn)+' para achar as instalações':''}.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px">Programações a partir de <input type="date" class="pin" id="cpDe" value="${esc(de)}" style="max-width:180px;margin:0"></label>
+    <p style="margin:0 0 6px"><b>${fmtN(X.L.length)}</b> programação(ões) com RDU no período (canceladas ficam de fora) · <b>${fmtN(X.all.size)}</b> instalação(ões) da base em <b>${fmtN(X.dias.length)}</b> grupo(s):</p>
+    ${nd?`<ul style="margin:0 0 8px;padding-left:18px">${nd}</ul>`:''}
+    <p style="margin:0 0 8px">Serão marcadas como <b>levantadas</b>: ${fmtN(X.lev)} · com <b>projeto elaborado</b>: ${fmtN(X.pro)}. O que já está preenchido de levantamento, projeto e orçamento não muda. Orçamento e arquivo de programação ficam para você.</p>
+    ${X.semBase.length?`<div class="mtwarn" style="margin:0 0 8px"><b>${fmtN(X.semBase.length)} RDU(s) cujas instalações não estão na base</b> (ficam de fora): ${lst(X.semBase,x=>esc(x.p.rdu)+' <small>('+esc(brD(x.p.data))+': '+x.ins.map(esc).join(', ')+')</small>')}</div>`:''}
+    ${X.semB.length?`<div class="mtwarn" style="margin:0 0 8px"><b>${fmtN(X.semB.length)} RDU(s) sem instalação na aba ${esc(CPX.bn||'B-AAAA')} nem na base</b> (ficam de fora): ${lst(X.semB,x=>esc(x.p.rdu)+' <small>('+esc(brD(x.p.data))+')</small>')}</div>`:''}
+    ${X.parcial.length?`<p style="margin:0 0 8px">${fmtN(X.parcial.length)} RDU(s) com parte das instalações fora da base (entram só as encontradas): ${lst(X.parcial,x=>esc(x.p.rdu)+' <small>(fora: '+x.fora.map(esc).join(', ')+')</small>')}</p>`:''}
+    ${X.outro.length?`<p style="margin:0 0 8px">${fmtN(X.outro.length)} instalação(ões) já estão em grupo de programação de outro dia e ficam onde estão: ${lst(X.outro,x=>nm(x.r)+' <small>('+esc(x.p.rdu)+' · grupo '+esc(x.g.nome)+')</small>')}</p>`:''}
+    <p style="margin:0;color:var(--mute)">Depois de aplicar, dá para desfazer as marcações com ↶ Desfazer na grade; os grupos criados podem ser excluídos na Visão Programações.</p></div>
+    <div class="row2"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok${X.all.size?'':' disabled'}>Criar grupos e marcar</button></div>`,null,true);
+  pop.style.width='min(720px,calc(100vw - 16px))';
+  pop.onchange=e=>{if(e.target.id==='cpDe'&&e.target.value)cpDialog(e.target.value)};
+  pop.onclick=async e=>{if(e.target.closest('[data-x]')){CPX=null;return closePop()}if(!e.target.closest('[data-ok]'))return;closePop();await cpApply(X);CPX=null}}
+async function cpApply(X){const hoje=isoD(new Date()),L=[],set=(r,id,v)=>{const c=id[0]==='_'?{id}:colById(id);if(c&&String(raw(r,c)??'')!==String(v??''))L.push({r,id,v})};
+  ROBYPASS=true;try{const G0=ggList();let ng=0;
+    for(const D of X.dias){let g=G0.find(x=>x.data===D.data&&!x.arq),gid,nome;
+      if(g){gid=g.id;nome=g.nome}else{gid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);nome=ggName(D.data);await ggSaveDoc(gid,{data:D.data,nome,criado:new Date().toISOString(),enviado:'',mig:false});ng++}
+      for(const r of D.rows){if(ggKey(r)!==gid){const k=ggKey(r);if(k)for(const x of ggRelease(r))L.push(x);if(!raw(r,{id:'_gprev'}))set(r,'_gprev',JSON.stringify({o41:String(raw(r,colById('o41')||{id:'o41'})??'')}));
+          const st=stOf(r);if(st==='(vazio)'||st==='PROGRAMAR'||st==='CANCELADO'||st==='PARCIAL'||st==='DESISTENCIA')set(r,'o41','PREVISTO');set(r,'_gg',gid);set(r,'g1',nome);set(r,'g2',D.data)}}}
+    for(const r of X.all){if(levSit(r)!=='REALIZADO'&&levSit(r)!=='CANCELADO'){set(r,'l4','REALIZADO');if(!String(lv(r,'d')||'').trim())set(r,'l3',hoje);set(r,'l5',hoje)}
+      if(!pjv(r,'pe')&&!pjCanc(r))set(r,'j5',hoje)}
+    if(L.length)setCells(L);toast(`${fmtN(X.dias.length)} grupo(s) de programação (${fmtN(ng)} novo(s)) · ${fmtN(X.all.size)} instalação(ões) atualizadas`)}
+  finally{ROBYPASS=false}if(!$('home').hidden)homeDraw()}
 
 /* ---------- início ---------- */
 $('fInst').value=prefs.inst;$('fBusca').value=prefs.busca;
