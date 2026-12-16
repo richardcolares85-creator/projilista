@@ -6,7 +6,7 @@ const relo=(k,n)=>{if(String(n).includes("+")){const a=String(n).split("+").slic
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fq=v=>(Math.round(v*100)/100).toString().replace(".",",");
-const des=c=>(D.M[c]||["",""])[0];
+const mxUC=(c,d)=>String(c)=="400474"&&d?d.replace(/\(\s*COMPONENTE MENOR\s*\)/i,"(UC)"):d;const des=c=>mxUC(c,(D.M[c]||["",""])[0]);
 const KREN={"AS1":"Aterramento de BT","AS1-MENSAGEIRO":"Aterramento do Mensageiro"};
 const IDX={};function buildIdx(){for(const k in D.S)D.S[k].forEach(e=>{const nn=KREN[e[0]];if(nn){if(D.SF&&D.SF[k]&&D.SF[k][e[0]]!=null){D.SF[k][nn]=D.SF[k][e[0]]}e[0]=nn}});for(const k in IDX)delete IDX[k];for(const k in D.S){IDX[k]={};D.S[k].forEach(([n,l])=>{IDX[k][n]=l;});}SEC.forEach(([k])=>{if(!D.S[k])D.S[k]=[];if(!IDX[k])IDX[k]={};});}buildIdx();
 const KEY="cadpostes_v1",MAXP=40;
@@ -40,7 +40,7 @@ function cintas(po){if(!po||!po.inst)return[];const s=ptOf(po);if(s.t!=="c")retu
  return out}
 const cinPole=ds=>P&&P.postes?P.postes.find(x=>x.inst===ds):null;
 function clean(r){const IDM={};const o={vaos:{inst:[],ret:[],ex:[]},vaoDef:null,postes:[],sel:0,nid:1,tab:"inst",view:"postes",cabos:{inst:emptyDs(),ret:emptyDs(),ex:emptyDs()},open:{inst:{},ret:{},ex:{}},mode:"both",fmt:"pdf",info:{rdu:"",tecnico:"",sm:"",equipe:"",data:""}};
-const ds=(x,mx=10)=>{const d=emptyDs();if(!x||typeof x!="object")return d;(Array.isArray(x.fotos)?x.fotos:[]).filter(f=>f&&typeof f.id=="string"&&/^f[a-z0-9]+$/.test(f.id)).slice(0,mx).forEach(f=>d.fotos.push({id:f.id,at:+f.at||0,geo:fgeo(f.geo)}));(Array.isArray(x.MAT)?x.MAT:[]).forEach(a=>{const c=+a[0],v=+a[1];if(D.M[c]&&v>0&&d.MAT.length<100)d.MAT.push(a[2]=="MT"||a[2]=="BT"?[c,Math.round(v*100)/100,a[2]].concat([2,3].includes(+a[3])?[+a[3]]:[]):[c,Math.round(v*100)/100]);});if(Array.isArray(x.KIT))x.KIT.slice(0,60).forEach(k=>{if(k&&D.M[+k.ph]&&(!k.ne||D.M[+k.ne])&&[1,2,3].includes(+k.n)&&+k.m>0)d.KIT.push({id:String(k.id||"k"+Math.random().toString(36).slice(2,7)).slice(0,16),ph:+k.ph,ne:+k.ne||null,n:+k.n,m:Math.round(+k.m*100)/100,net:k.net=="MT"?"MT":"BT"});});[...SEC.map(s=>s[0]),"TRAFO"].forEach(k=>{(Array.isArray(x[k])?x[k]:[]).forEach(n=>{const r=relo(k,n);if(r&&d[r[0]].length<SEC.find(s=>s[0]==r[0])[2])d[r[0]].push(r[1]);});});if(x.AJ&&typeof x.AJ=="object")Object.keys(x.AJ).slice(0,300).forEach(c=>{const v=+x.AJ[c];if(D.M[c]&&isFinite(v)&&v>=0)d.AJ[c]=Math.round(v*100)/100;});if(typeof x.OBS=="string"&&x.OBS.trim())d.OBS=x.OBS.slice(0,2000);if(x.EQD&&typeof x.EQD=="object"){d.EQD={};for(const k in x.EQD){if(!/^[mk][\w.-]{1,40}$/.test(k))continue;const o=x.EQD[k],r={};if(o&&typeof o=="object")for(const t in o){const tt=String(t).trim().replace(/\s+/g," ").slice(0,40);if(!tt)continue;const v=o[t];if(v==="*")r[tt]="*";else if(+v>0)r[tt]=Math.round(+v*100)/100}if(Object.keys(r).length)d.EQD[k]=r}}if(x.NV&&typeof x.NV=="object"){d.NV={};["MT","BT"].forEach(k=>{if(Array.isArray(x.NV[k]))d.NV[k]=x.NV[k].slice(0,4).map(v=>{v=parseInt(v);return v>=1&&v<=4?v:0})})}return d;};
+const ds=(x,mx=10)=>{const d=emptyDs();if(!x||typeof x!="object")return d;(Array.isArray(x.fotos)?x.fotos:[]).filter(f=>f&&typeof f.id=="string"&&/^f[a-z0-9]+$/.test(f.id)).slice(0,mx).forEach(f=>d.fotos.push({id:f.id,at:+f.at||0,geo:fgeo(f.geo)}));(Array.isArray(x.MAT)?x.MAT:[]).forEach(a=>{const c=+a[0],v=+a[1];if(D.M[c]&&v>0&&d.MAT.length<100)d.MAT.push(a[2]=="MT"||a[2]=="BT"?[c,Math.round(v*100)/100,a[2]].concat([2,3].includes(+a[3])?[+a[3]]:[]):[c,Math.round(v*100)/100]);});if(Array.isArray(x.KIT))x.KIT.slice(0,60).forEach(k=>{if(k&&D.M[+k.ph]&&(!k.ne||D.M[+k.ne])&&([1,2,3].includes(+k.n)||(+k.n===0&&k.net!="MT"&&+k.ne===+k.ph))&&+k.m>0)d.KIT.push({id:String(k.id||"k"+Math.random().toString(36).slice(2,7)).slice(0,16),ph:+k.ph,ne:+k.ne||null,n:+k.n,m:Math.round(+k.m*100)/100,net:k.net=="MT"?"MT":"BT"});});[...SEC.map(s=>s[0]),"TRAFO"].forEach(k=>{(Array.isArray(x[k])?x[k]:[]).forEach(n=>{const r=relo(k,n);if(r&&d[r[0]].length<SEC.find(s=>s[0]==r[0])[2])d[r[0]].push(r[1]);});});if(x.AJ&&typeof x.AJ=="object")Object.keys(x.AJ).slice(0,300).forEach(c=>{const v=+x.AJ[c];if(D.M[c]&&isFinite(v)&&v>=0)d.AJ[c]=Math.round(v*100)/100;});if(typeof x.OBS=="string"&&x.OBS.trim())d.OBS=x.OBS.slice(0,2000);if(x.FT&&typeof x.FT=="object"){const f={};Object.keys(x.FT).slice(0,80).forEach(k=>{const v=parseInt(x.FT[k]);if(/^(\*|E:.{0,40})$/.test(k)&&v>=0&&v<=9999)f[k]=v});if(Object.keys(f).length)d.FT=f}if(x.EQD&&typeof x.EQD=="object"){d.EQD={};for(const k in x.EQD){if(!/^[mk][\w.-]{1,40}$/.test(k))continue;const o=x.EQD[k],r={};if(o&&typeof o=="object")for(const t in o){const tt=String(t).trim().replace(/\s+/g," ").slice(0,40);if(!tt)continue;const v=o[t];if(v==="*")r[tt]="*";else if(+v>0)r[tt]=Math.round(+v*100)/100}if(Object.keys(r).length)d.EQD[k]=r}}if(x.NV&&typeof x.NV=="object"){d.NV={};["MT","BT"].forEach(k=>{if(Array.isArray(x.NV[k]))d.NV[k]=x.NV[k].slice(0,4).map(v=>{v=parseInt(v);return v>=1&&v<=4?v:0})})}return d;};
 if(r&&Array.isArray(r.postes)){r.postes.slice(0,MAXP).forEach(x=>{const nid=o.nid++;if(x&&x.id!=null)IDM[x.id]=nid;o.postes.push({id:nid,nome:String(x&&x.nome||"").trim().slice(0,20)||"P"+o.nid,inst:ds(x&&(x.inst||x)),ret:ds(x&&x.ret),ex:ds(x&&x.ex),ram:(z=>{const n=v=>Math.max(0,Math.min(999,parseInt(v)||0));return{m:n(z&&z.m),b:n(z&&z.b),t:n(z&&z.t),nt:NT(z&&z.nt),bar:(z&&Array.isArray(z.bar)?z.bar:[]).slice(0,20).map((x,i)=>({id:String(x&&x.id||"b"+i).slice(0,16),nome:String(x&&x.nome||"Barramento "+(i+1)).slice(0,30),f:[1,2,3].includes(+(x&&x.f))?+x.f:0,nt:NT(x&&x.nt),bit:String(x&&x.bit||"").slice(0,40),ind:x&&(x.ind=="I"||x.ind=="N")?x.ind:"",m:n(x&&x.m),b:n(x&&x.b),t:n(x&&x.t)})),med:(z&&Array.isArray(z.med)?z.med:[]).slice(0,20).map((x,i)=>({id:String(x&&x.id||"m"+i).slice(0,16),num:String(x&&x.num||"").slice(0,30),bit:String(x&&x.bit||"").slice(0,40),fotos:(x&&Array.isArray(x.fotos)?x.fotos:[]).filter(f=>f&&typeof f.id=="string"&&/^f[a-z0-9]+$/.test(f.id)).slice(0,3).map(f=>({id:f.id,at:+f.at||0,geo:fgeo(f.geo)}))}))}})(x&&x.ram),geo:fgeo(x&&x.geo),pt:ptClean(x&&x.pt),eq:(x&&typeof x.eq=="string")?x.eq.trim().replace(/\s+/g," ").slice(0,40):""});});
 
 if(r.tab=="ret"||r.tab=="ex")o.tab=r.tab;}
@@ -117,13 +117,13 @@ function renderAcc(){const p=cd(),op=P.open[P.tab],cb=P.view=="cabos",L=cb?[["CM
 function renderNav(){$("#nav").innerHTML=P.postes.filter(p=>!EQF||eqEq(p.eq,EQF)).map(p=>`<button class="pn${p.id==P.sel?" on":""}${MODE==="obra"&&!p.eq?" pn-sem":""}" data-a="go" data-id="${p.id}">${esc(p.nome)}${MODE==="obra"&&!EQF?`<small class="pn-eq">${p.eq?esc(p.eq):"sem equipe"}</small>`:""}</button>`).join("")+`<button class="pn" data-a="newp" aria-label="Novo poste" ${P.postes.length>=MAXP?"disabled":""}>+</button>`;
 $("#cnt").textContent=P.postes.length+"/"+MAXP;const on=$("#nav .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});}
 function renderHead(){$("#head").innerHTML=`<div><label for="pn">Nome do poste</label><input id="pn" maxlength="20" value="${esc(cur().nome)}"></div><button class="btn" data-a="del">Excluir poste</button>`+(MODE==="obra"?peqHtml():"");}
-function bomRaw(p){const q={};SEC.forEach(([k])=>p[k].forEach(n=>spIt(k,n,p).forEach(([c,v])=>{q[c]=(q[c]||0)+v;})));{const po=cinPole(p);if(po)cintas(po).forEach(z=>{if(z.code)q[z.code]=(q[z.code]||0)+1;});}p.MAT.forEach(([c,v,t,f])=>{const w=t?nuKg(c):null,m=v*(f||1);q[c]=(q[c]||0)+(w?m*w:m);});(p.KIT||[]).forEach(k=>{const add=(c,m)=>{const w=nuKg(c);q[c]=(q[c]||0)+(w?m*w:m)};add(k.ph,k.m*k.n);if(k.ne)add(k.ne,k.m);});if(P&&P.cabos&&(p===P.cabos.inst||p._inst)){let z=0;for(const c in q)if(c!=ZIPC&&cc9595(c))z+=q[c];if(z>0)q[ZIPC]=(q[ZIPC]||0)+Math.ceil(Math.round(z/1.5*1000)/1000);}if(P&&P.cabos&&(p===P.cabos.inst||p._inst))for(const c in q){const t=cabCls(c).t;if(t=="nu"||t=="cord")q[c]=Math.round(q[c]*1.03*100)/100;else if(t=="mpx"||t=="spc"||t=="cc")q[c]=p._inst?Math.round(q[c]*1.05*100)/100:Math.ceil(Math.round(q[c]*1.05*1000)/1000);}for(const c in q)q[c]=Math.round(q[c]*1000)/1000;return q;}
+function bomRaw(p){const q={};SEC.forEach(([k])=>p[k].forEach(n=>spIt(k,n,p).forEach(([c,v])=>{q[c]=(q[c]||0)+v;})));trBlDup(p,q);{const po=cinPole(p);if(po)cintas(po).forEach(z=>{if(z.code)q[z.code]=(q[z.code]||0)+1;});}p.MAT.forEach(([c,v,t,f])=>{const w=t?nuKg(c):null,m=v*(f||1);q[c]=(q[c]||0)+(w?m*w:m);});(p.KIT||[]).forEach(k=>{const add=(c,m)=>{const w=nuKg(c);q[c]=(q[c]||0)+(w?m*w:m)};add(k.ph,k.m*k.n);if(k.ne)add(k.ne,k.m);});if(P&&P.cabos&&(p===P.cabos.inst||p._inst)){let z=0;for(const c in q)if(c!=ZIPC&&cc9595(c))z+=q[c];if(z>0)q[ZIPC]=(q[ZIPC]||0)+Math.ceil(Math.round(z/1.5*1000)/1000);}if(P&&P.cabos&&(p===P.cabos.inst||p._inst))for(const c in q){const t=cabCls(c).t;if(t=="nu"||t=="cord")q[c]=Math.round(q[c]*1.03*100)/100;else if(t=="mpx"||t=="spc"||t=="cc")q[c]=p._inst?Math.round(q[c]*1.05*100)/100:Math.ceil(Math.round(q[c]*1.05*1000)/1000);}delete q[FITA];for(const c in q)q[c]=Math.round(q[c]*1000)/1000;return q;}
 function bomEff(p){const q=bomRaw(p);if(p.AJ)for(const c in p.AJ)if(c in q)q[c]=p.AJ[c];for(const c in q)if(!(q[c]>0))delete q[c];return q;}
-function bom(list){const m={};list.forEach(p=>{const q=bomEff(p);for(const c in q)m[c]=(m[c]||0)+q[c];});const E=Object.entries(m);return MODE==="obra"?E.sort((a,b)=>String(des(a[0])||"").trim().localeCompare(String(des(b[0])||"").trim(),"pt-BR",{sensitivity:"base",numeric:true})||a[0]-b[0]):E.sort((a,b)=>a[0]-b[0]);}
+function bom(list,xf){const m={};list.forEach(p=>{const q=bomEff(p);for(const c in q)m[c]=(m[c]||0)+q[c];});if(xf)for(const c in xf)if(xf[c]>0)m[c]=(m[c]||0)+xf[c];const E=Object.entries(m);return MODE==="obra"?E.sort((a,b)=>String(des(a[0])||"").trim().localeCompare(String(des(b[0])||"").trim(),"pt-BR",{sensitivity:"base",numeric:true})||a[0]-b[0]):E.sort((a,b)=>a[0]-b[0]);}
 const bomList=()=>P.view=="cabos"?[cd()]:scope=="poste"?[cd()]:P.postes.filter(p=>!EQF||eqEq(p.eq,EQF)).map(p=>p[P.tab]);
 function renderBom(){renderBom0();if(P.view=="cabos"&&P.tab=="inst"&&Object.keys(bomEff(cd())).length){const b=$("#bom");if(b)b.insertAdjacentHTML("beforeend",`<p class="mu bj-help">Quantidades com folga: +3% no peso dos cabos nus, cordoalhas e mensageiro; +5% em multiplex, Space e concêntrico (arredondado para cima, em metros).${bomEff(cd())[ZIPC]&&Object.keys(bomEff(cd())).some(cc9595)?" Concêntrico 3x95+95: abraçadeira zip tie "+ZIPC+" na metragem lançada do cabo (sem folga) ÷ 1,5.":""}</p>`)}}
 function renderBom0(){if(P.tab=="ex"){$("#bh").textContent=P.view=="cabos"?"Cabos existentes":"Rede existente";$("#scp").hidden=true;$("#bom").innerHTML=`<p class="mu">A rede existente não gera lista de material. O que for cadastrado aqui aparece nos menus A INSTALAR e A RETIRAR como referência.</p>`;return;}$("#bh").textContent=(P.view=="cabos"?"Lista de cabos: "+(P.tab=="ret"?"A RETIRAR":"A INSTALAR"):"Lista de materiais: "+tabLb()+(EQF?" · Equipe "+EQF:""));$("#scp").hidden=P.view=="cabos";$("#scp").innerHTML=[["poste","Este poste"],["all","Todos os postes"]].map(([v,l])=>`<button class="chip${scope==v?" on":""}" data-a="sc" data-v="${v}">${l}</button>`).join("");
-if(P.view!="cabos"&&P.tab!="ex"&&scope=="poste"){renderBomAj();return;}const b=bom(bomList()),adj=P.view!="cabos"&&scope!="poste"?new Set(P.postes.flatMap(p=>Object.keys(p[P.tab].AJ||{}))):new Set();$("#bom").innerHTML=b.length?b.map(([c,v])=>`<div class="br"><span class="bc">${c}</span><span class="bd">${esc(des(c).replace(/\s+/g," ").trim())}</span><span class="bq">${fq(v)} ${esc((D.M[c]||["",""])[1])}${adj.has(c)?`<small class="bj-n" style="display:block;text-align:right">ajustado</small>`:""}</span></div>`).join("")+(P.view!="cabos"?`<p class="mu bj-help">Soma de todos os postes, já com os ajustes. Para ajustar uma linha, escolha “Este poste”.</p>`:cabNote()):`<p class="mu">Adicione estruturas para ver os materiais.</p>`;}
+if(P.view!="cabos"&&P.tab!="ex"&&scope=="poste"){renderBomAj();return;}const b=bom(bomList(),FTX()),adj=P.view!="cabos"&&scope!="poste"?new Set(P.postes.flatMap(p=>Object.keys(p[P.tab].AJ||{}))):new Set();$("#bom").innerHTML=b.length?b.map(([c,v])=>`<div class="br"><span class="bc">${c}</span><span class="bd">${esc(des(c).replace(/\s+/g," ").trim())}</span><span class="bq">${c==FITA&&FTK()!=null?fitaInp(v):fq(v)+" "+esc((D.M[c]||["",""])[1])}${adj.has(c)?`<small class="bj-n" style="display:block;text-align:right">ajustado</small>`:""}</span></div>`).join("")+(P.view!="cabos"?`<p class="mu bj-help">Soma de todos os postes, já com os ajustes. Para ajustar uma linha, escolha “Este poste”.</p>`:cabNote()):`<p class="mu">Adicione estruturas para ver os materiais.</p>`;}
 function renderInfo(){setTimeout(renderOff,0);for(const k in P.info)$("#f-"+k).value=P.info[k];const fe=$("#f-equipe");if(fe)fe.closest("div").hidden=MODE==="obra";EQF=null;renderEqMenu();}
 const PMS=[["poste","Por poste"],["total","Lista única"],["both","Ambas"]];
 function renderPm(){$("#pm").innerHTML=PMS.map(([v,l])=>`<button class="chip${P.mode==v?" on":""}" data-a="pm" data-v="${v}" aria-pressed="${P.mode==v}">${l}</button>`).join("");}
@@ -288,7 +288,7 @@ if(y+h>PH-MB){page();if(hdr&&!H)row(hdr,true);}
 let x=x0;L.forEach((ls,i)=>{const b=H||cols[i].b;R(x,y,cols[i].w,h,H?0.92:null);ls.forEach((t,j)=>{T(cols[i].a=="r"?x+cols[i].w-pad-tw(t,sz,b):x+pad,y+pad+sz*0.8+j*ld,t,sz,b,0);});x+=cols[i].w;});y+=h;};
 if(hdr)row(hdr,true);rows.forEach(r=>row(r));}
 const MC=[{w:52},{w:365},{w:34},{w:76,a:"r"}],MH=["Cód.","Descrição","Un.","Qtde"];
-const mat=l=>bom(l).map(([c,v])=>[String(c),des(c),unit(c),fq(v)]);
+const mat=(l,x)=>bom(l,x).map(([c,v])=>[String(c),des(c),unit(c),fq(v)]);
 const i=P.info,j=a=>a.join(", ")||"-",mode=P.mode||"both",TB=[["inst","A INSTALAR"],["ret","A RETIRAR"]],TB3=MODE==="obra"?[["inst","A INSTALAR"],["ret","A RETIRAR"]]:[["ex","EXISTENTE"],["inst","A INSTALAR"],["ret","A RETIRAR"]],OB=MODE==="obra";
 const sm=ds=>{const L=SEC.filter(([k])=>ds[k].length).map(([k,tt])=>tt+": "+ds[k].join(", "));if(ds.MAT.length)L.push("Materiais avulsos: "+ds.MAT.length+" item(ns)");return L.join("\n")||"-";};
 const nm=ds=>ds.MAT.length?ds.MAT.length+" item(ns)":"-";
@@ -300,17 +300,17 @@ T(MX,y+16,OB?"Relatório de materiais da obra":"Relatório do projeto",18,true,0
 T(MX,y+8,`Emitido em ${new Date().toLocaleDateString("pt-BR")} · ${P.postes.length} poste(s)`,9,false,0.35);y+=18;
 table([{w:60,b:1},{w:203},{w:60,b:1},{w:204}],null,[["RDU",i.rdu,"Técnico",i.tecnico],["SM",i.sm,OB?"EQUIPES":"EQUIPE",OB?eqNomes().join(", ")||"-":i.equipe],["DATA",fdt(i.data),"",""]]);
 if(OB){const MC2=[{w:62,b:1},{w:345},{w:45},{w:75,a:"r"}],MH2=["Código","Descrição","Un.","Qtde"],TT=[["inst","A INSTALAR"],["ret","A RETIRAR"]];
- const lista=l=>bom(l).map(([c,v])=>[String(c),des(c).replace(/\s+/g," ").trim(),unit(c),fq(v)]);
+ const lista=(l,x)=>bom(l,x).map(([c,v])=>[String(c),des(c).replace(/\s+/g," ").trim(),unit(c),fq(v)]);
  const BAN=(t,s,rgb,h)=>{if(y+h+60>PH-MB)page();cur.push(`${rgb} rg ${MX} ${(PH-y-h).toFixed(2)} ${CW} ${h} re f`);T(MX+12,y+(s?h/2:h/2+5),t,h>40?20:14,true,"1 g");if(s)T(MX+12,y+h/2+14,s,9,false,"1 g");y+=h+10;};
  const sub=(t,rgb)=>{if(y+40>PH-MB)page();cur.push(`${rgb} rg ${MX} ${(PH-y-16).toFixed(2)} 4 16 re f`);T(MX+10,y+12,t,11,true,0);y+=20;};
- const blocos=(lst,eqn)=>{TT.forEach(([tb,lb])=>{const r=lista(lst.map(p=>p[tb]).concat(tb=="inst"&&eqn!=null?[cabEqDs(eqn)]:[]));if(!r.length&&tb=="ret")return;sub(lb,tb=="ret"?"0.85 0.41 0.16":"0.12 0.54 0.62");if(r.length)table(MC2,MH2,r);else none();y+=6;});};
+ const blocos=(lst,eqn)=>{TT.forEach(([tb,lb])=>{const r=lista(lst.map(p=>p[tb]).concat(tb=="inst"&&eqn!=null?[cabEqDs(eqn)]:[]),tb=="inst"&&eqn!=null?{[FITA]:fitaEq(eqn)}:null);if(!r.length&&tb=="ret")return;sub(lb,tb=="ret"?"0.85 0.41 0.16":"0.12 0.54 0.62");if(r.length)table(MC2,MH2,r);else none();y+=6;});};
  const E=eqNomes(),sem=P.postes.filter(p=>!String(p.eq||"").trim());
  y+=12;BAN("1. MATERIAL POR EQUIPE",null,"0.365 0.427 0.494",26);
  eqGrupos().forEach(([n,L,key],k)=>{if(k)y+=8;if(y>PH-MB-160)page();BAN("EQUIPE "+n,(L.length?L.length+" poste(s): "+L.map(p=>p.nome).join(", "):"sem postes")+(cabEqTem(key)?" · com cabos":""),"0.20 0.24 0.29",34);blocos(L,key)});
  page();BAN("2. MATERIAL POR POSTE",null,"0.365 0.427 0.494",26);
  P.postes.forEach((p,k)=>{if(!has(p.inst)&&!has(p.ret))return;if(y>PH-MB-150)page();else if(k)y+=8;H2(p.nome+"  ·  EQUIPE "+(String(p.eq||"").trim()||"SEM EQUIPE"));blocos([p])});
  page();if(y+90>PH-MB)page();cur.push(`0.11 0.13 0.16 rg ${MX} ${(PH-y-70).toFixed(2)} ${CW} 70 re f`);cur.push(`0.85 0.41 0.16 rg ${MX} ${(PH-y-70).toFixed(2)} 8 70 re f`);T(MX+22,y+32,"3. LISTAGEM GERAL TOTAL",24,true,"1 g");T(MX+22,y+54,"Soma de todas as equipes e de todos os postes, com os cabos lançados",10,false,"1 g");y+=84;
- TT.forEach(([tb,lb])=>{const r=lista([...P.postes.map(p=>p[tb]),P.cabos[tb]]);sub("TOTAL GERAL - "+lb,tb=="ret"?"0.85 0.41 0.16":"0.12 0.54 0.62");if(r.length)table(MC2.map((c,i)=>i==3?{...c,b:1}:c),MH2,r);else none();y+=10;});
+ TT.forEach(([tb,lb])=>{const r=lista([...P.postes.map(p=>p[tb]),P.cabos[tb]],tb=="inst"?{[FITA]:fitaTot()}:null);sub("TOTAL GERAL - "+lb,tb=="ret"?"0.85 0.41 0.16":"0.12 0.54 0.62");if(r.length)table(MC2.map((c,i)=>i==3?{...c,b:1}:c),MH2,r);else none();y+=10;});
 }else{y+=10;H2("Resumo dos postes");
 (OB?table([{w:44,b:1},{w:195},{w:195},{w:93}],["Poste","A INSTALAR","A RETIRAR","Posição"],P.postes.map(p=>[p.nome,sm(p.inst),sm(p.ret),p.geo?p.geo.lat+"\n"+p.geo.lng:"-"])):table([{w:40,b:1},{w:133},{w:133},{w:133},{w:88}],["Poste","EXISTENTE","A INSTALAR","A RETIRAR","Posição"],P.postes.map(p=>[p.nome,sm(p.ex),sm(p.inst),sm(p.ret),p.geo?p.geo.lat+"\n"+p.geo.lng:"-"])));
 const VZ=tb=>(P.vaos&&P.vaos[tb])||[],hasC=ds=>ds.MAT.length>0||(ds.KIT||[]).length>0||ds.fotos.length>0,hasT=tb=>hasC(P.cabos[tb])||VZ(tb).length>0,anyC=TB3.some(([tb])=>hasT(tb));
@@ -326,7 +326,7 @@ if(hasR){y+=8;const rl=x=>`${x.m} mono · ${x.b} bi · ${x.t} tri`,rn=x=>{const 
 y+=10;
 TB.forEach(([tb,lb])=>{H2("Materiais - "+lb);const m=mat([p[tb]]);if(m.length)table(MC,MH,m);else none();});});
 if(mode!="poste"){if(mode=="total"&&y<PH-MB-120)y+=16;else page();
-TB.forEach(([tb,lb],q)=>{if(q&&y>PH-MB-120)page();H2("Total de materiais - "+lb);const m=mat(P.postes.map(p=>p[tb]));if(m.length)table(MC,MH,m);else none();y+=8;});}
+TB.forEach(([tb,lb],q)=>{if(q&&y>PH-MB-120)page();H2("Total de materiais - "+lb);const m=mat(P.postes.map(p=>p[tb]),tb=="inst"?{[FITA]:fitaTot()}:null);if(m.length)table(MC,MH,m);else none();y+=8;});}
 
 if(anyC){const cabP=[];for(const[tb]of TB3){const a=[];for(const f of P.cabos[tb].fotos){try{const bl=await fGet(PID+"/"+f.id);if(bl){const bm=await createImageBitmap(bl);a.push({n:PHS.length,w:bm.width,h:bm.height});PHS.push({u:new Uint8Array(await bl.arrayBuffer()),w:bm.width,h:bm.height});}}catch(e){}}cabP.push(a);}
 let fc=true;
@@ -387,16 +387,16 @@ const last=colL(o.w.length-1)+rows.length;
 return XH+`<worksheet ${XNS}><sheetViews><sheetView workbookViewId="0">${o.freeze?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':""}</sheetView></sheetViews><cols>${o.w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join("")}</cols><sheetData>${R}</sheetData>${o.filter&&rows.length>1?`<autoFilter ref="A1:${last}"/>`:""}</worksheet>`;}
 function buildXlsx(){const i=P.info,mode=P.mode||"both",q2=v=>Math.round(v*100)/100;
 const sm=ds=>SEC.filter(([k])=>ds[k].length).map(([k,t])=>t+": "+ds[k].join(", ")).concat(ds.MAT.length?["Materiais avulsos: "+ds.MAT.length+" item(ns)"]:[]).join("; ")||"-";
-const mrows=l=>bom(l).map(([c,v])=>[Number(c),des(c),unit(c),q2(v)]);const mrowsE=l=>mrows(l).map(x=>[...x,...EQV]);
+const mrows=(l,x)=>bom(l,x).map(([c,v])=>[Number(c),des(c),unit(c),q2(v)]);const mrowsE=(l,x)=>mrows(l,x).map(x=>[...x,...EQV]);
 const D1={bold:[0],freeze:true,filter:true},SH=[],EQV=String(i.equipe||"").trim()?[String(i.equipe).trim()]:[],EQH=EQV.length?["Equipe"]:[];
 if(MODE==="obra"){const TT=[["inst","A INSTALAR"],["ret","A RETIRAR"]],E=eqNomes(),sem=P.postes.filter(p=>!String(p.eq||"").trim()),G=eqGrupos();
- const r1=[["Equipe","Ação","Código","Descrição","Un.","Qtde"]];G.forEach(([n,L,key])=>TT.forEach(([t,l])=>mrows(L.map(p=>p[t]).concat(t=="inst"?[cabEqDs(key)]:[])).forEach(x=>r1.push([n,l,...x]))));SH.push(["1 Por equipe",sheetXml(r1,{...D1,w:[16,14,12,70,7,10]})]);
+ const r1=[["Equipe","Ação","Código","Descrição","Un.","Qtde"]];G.forEach(([n,L,key])=>TT.forEach(([t,l])=>mrows(L.map(p=>p[t]).concat(t=="inst"?[cabEqDs(key)]:[]),t=="inst"?{[FITA]:fitaEq(key)}:null).forEach(x=>r1.push([n,l,...x]))));SH.push(["1 Por equipe",sheetXml(r1,{...D1,w:[16,14,12,70,7,10]})]);
  const r2=[["Poste","Equipe","Ação","Código","Descrição","Un.","Qtde"]];P.postes.forEach(p=>TT.forEach(([t,l])=>mrows([p[t]]).forEach(x=>r2.push([p.nome,String(p.eq||"").trim()||"SEM EQUIPE",l,...x]))));SH.push(["2 Por poste",sheetXml(r2,{...D1,w:[12,16,14,12,70,7,10]})]);
- const r3=[["LISTAGEM GERAL TOTAL - soma de todas as equipes, postes e cabos"],[],["Ação","Código","Descrição","Un.","Qtde"]];TT.forEach(([t,l])=>mrows([...P.postes.map(p=>p[t]),P.cabos[t]]).forEach(x=>r3.push([l,...x])));SH.push(["3 GERAL TOTAL",sheetXml(r3,{bold:[0,2],freeze:false,filter:false,w:[14,12,70,7,10]})]);
+ const r3=[["LISTAGEM GERAL TOTAL - soma de todas as equipes, postes e cabos"],[],["Ação","Código","Descrição","Un.","Qtde"]];TT.forEach(([t,l])=>mrows([...P.postes.map(p=>p[t]),P.cabos[t]],t=="inst"?{[FITA]:fitaTot()}:null).forEach(x=>r3.push([l,...x])));SH.push(["3 GERAL TOTAL",sheetXml(r3,{bold:[0,2],freeze:false,filter:false,w:[14,12,70,7,10]})]);
 }else{
 SH.push(["Resumo",sheetXml([["RDU",i.rdu],["Técnico",i.tecnico],["SM",i.sm],["EQUIPE",i.equipe],["DATA",fdt(i.data)],["Emitido em",new Date().toLocaleDateString("pt-BR")],[],["Poste","A INSTALAR","A RETIRAR","Latitude","Longitude"],...P.postes.map(p=>[p.nome,sm(p.inst),sm(p.ret),p.geo?p.geo.lat:null,p.geo?p.geo.lng:null]),[],["Cabos","A INSTALAR","A RETIRAR"],["Cabos (itens)",P.cabos.inst.MAT.length,P.cabos.ret.MAT.length],["Fotos",P.cabos.inst.fotos.length,P.cabos.ret.fotos.length]],{w:[18,60,60,13,13],bold:[6,8+P.postes.length],freeze:false,filter:false})]);
 if(mode!="total"){const r=[["Poste","Ação","Código","Descrição","Un.","Qtde",...EQH]];P.postes.forEach(p=>TBS.forEach(([t,l])=>mrows([p[t]]).forEach(x=>r.push([p.nome,l,...x,...EQV]))));SH.push(["Materiais por poste",sheetXml(r,{...D1,w:[12,14,12,70,7,10,16]})]);}
-if(mode!="poste")TBS.forEach(([t,l])=>SH.push(["Total "+l,sheetXml([["Código","Descrição","Un.","Qtde",...EQH],...mrowsE(P.postes.map(p=>p[t]))],{...D1,w:[12,70,7,10,16]})]));
+if(mode!="poste")TBS.forEach(([t,l])=>SH.push(["Total "+l,sheetXml([["Código","Descrição","Un.","Qtde",...EQH],...mrowsE(P.postes.map(p=>p[t]),t=="inst"?{[FITA]:fitaTot()}:null)],{...D1,w:[12,70,7,10,16]})]));
 TBS.forEach(([t,l])=>{const ds=P.cabos[t];if(ds.MAT.length||(ds.KIT||[]).length)SH.push(["Cabos "+l,sheetXml([["Código","Descrição","Un.","Qtde",...EQH],...mrowsE([ds])],{...D1,w:[12,70,7,10,16]})]);});}
 const N=SH.length,M="application/vnd.openxmlformats-officedocument.spreadsheetml",R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const files=[["[Content_Types].xml",XH+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${M}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${M}.styles+xml"/>${SH.map((_,k)=>`<Override PartName="/xl/worksheets/sheet${k+1}.xml" ContentType="${M}.worksheet+xml"/>`).join("")}</Types>`],
@@ -616,7 +616,7 @@ rmm:b=>{cd().MAT.splice(+b.dataset.i,1);change();},
 pm:b=>{P.mode=b.dataset.v;save();renderPm();},
 pf:b=>{P.fmt=b.dataset.v;save();renderPf();},
 pdf:()=>exportPdf(),
-copy:()=>{const t=[["RDU",P.info.rdu],["Técnico",P.info.tecnico],["SM",P.info.sm],["EQUIPE",P.info.equipe],["DATA",fdt(P.info.data)]].map(x=>x.join("\t")).join("\n")+"\n\nCOD\tDESCRICAO\tUN\tQTDE\n"+bom(bomList()).map(([c,v])=>[c,des(c).replace(/\s+/g," ").trim(),(D.M[c]||["",""])[1],fq(v)].join("\t")).join("\n");
+copy:()=>{const t=[["RDU",P.info.rdu],["Técnico",P.info.tecnico],["SM",P.info.sm],["EQUIPE",P.info.equipe],["DATA",fdt(P.info.data)]].map(x=>x.join("\t")).join("\n")+"\n\nCOD\tDESCRICAO\tUN\tQTDE\n"+bom(bomList(),FTX()).map(([c,v])=>[c,des(c).replace(/\s+/g," ").trim(),(D.M[c]||["",""])[1],fq(v)].join("\t")).join("\n");
 const ok=()=>{setSt("Lista copiada");};
 const fb=()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){setSt("Não foi possível copiar");}ta.remove();};
 try{navigator.clipboard.writeText(t).then(ok,fb);}catch(e){fb();}},
@@ -638,7 +638,7 @@ const tabNome=()=>P.tab=="ret"?"A RETIRAR":P.tab=="ex"?"EXISTENTE":"A INSTALAR";
 const mpP=id=>P.postes.find(p=>p.id==id);
 const hav=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b.lat-a.lat)*t,dg=(b.lng-a.lng)*t,s=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
 const gpsLen=v=>{const a=mpP(v.a),b=mpP(v.b);return a&&b&&a.geo&&b.geo?Math.round(hav(a.geo,b.geo)*10)/10:null};
-const cabDesc=c=>c?(D.M[c]?D.M[c][0]:"Código "+c):"";
+const cabDesc=c=>c?(D.M[c]?mxUC(c,D.M[c][0]):"Código "+c):"";
 const cabUn=c=>c&&D.M[c]?String(D.M[c][1]||""):"";
 const cabTipo=c=>{const d=cabDesc(c).toUpperCase();return /CONC[EÊ]NTRIC/.test(d)?"cc":/\bNU\b/.test(d)?"nu":/COBERTO|SPACER|COMPACT/.test(d)?"spc":c?"mpx":"none"};
 const cabCurto=c=>{if(!c)return "";const d=cabDesc(c).replace(/\(UC\)/gi,"").toUpperCase().replace(/MM[²2]|MM/g,"").replace(/\s+/g," ");
@@ -868,12 +868,12 @@ function cabNote(){const ds=cd(),nu=new Set();ds.MAT.forEach(([c,,t])=>{if(t&&nu
 const cabCount=(p,net)=>p.MAT.filter(e=>(e[2]||"BT")==net).length+(p.KIT||[]).filter(k=>k.net==net).length;
 const cobSec=c=>{const m=nz(des(c)).toUpperCase().match(/(\d+(?:[.,]\d+)?)\s*MM/);return m?m[1]:String(c)};
 const kitG=c=>cabCls(c).t=="spc"?cobSec(c):nuGauge(c),kitSfx=c=>cabCls(c).t=="spc"?"XLPE":"AL";
-const kitNome=k=>k.net=="MT"?`${k.n}#${kitG(k.ph)}${kitSfx(k.ph)}`:`${k.n}#${kitG(k.ph)}(${k.ne?kitG(k.ne):""})${kitSfx(k.ph)}`;
-const kitDesc=k=>`${k.n}× fase ${esc(kitG(k.ph))}${cabCls(k.ph).t=="spc"?" mm² coberto":" CA"}${k.ne?" + neutro "+esc(kitG(k.ne))+" CA":k.net=="MT"?"":" · sem neutro"}`;
+const kitNome=k=>k.n===0?`(${kitG(k.ne)})${kitSfx(k.ne)}`:k.net=="MT"?`${k.n}#${kitG(k.ph)}${kitSfx(k.ph)}`:`${k.n}#${kitG(k.ph)}(${k.ne?kitG(k.ne):""})${kitSfx(k.ph)}`;
+const kitDesc=k=>k.n===0?`neutro ${esc(kitG(k.ne))} CA · sem fase`:`${k.n}× fase ${esc(kitG(k.ph))}${cabCls(k.ph).t=="spc"?" mm² coberto":" CA"}${k.ne?" + neutro "+esc(kitG(k.ne))+" CA":k.net=="MT"?"":" · sem neutro"}`;
 function genKits(net,t){const nu=D.C.map(x=>x[0]).filter(isNuCA).sort((a,b)=>nuKg(a)-nuKg(b)),o=[];
  if(t=="mpx"||t=="cc")return D.C.map(x=>x[0]).filter(c=>cabCls(c).t==t).map(c=>({cab:c,n:cabCls(c).f||0,t}));
  const L=t=="spc"?D.C.map(x=>x[0]).filter(c=>cabCls(c).t=="spc").sort((a,b)=>parseFloat(cobSec(a))-parseFloat(cobSec(b))):nu;
- for(const n of [1,2,3])for(const ph of L){if(net=="MT"){o.push({n,ph,ne:null,t});continue}for(const ne of nu)o.push({n,ph,ne,t});if(n>1||t=="spc")o.push({n,ph,ne:null,t})}return o}
+ if(t=="nu"&&net=="BT")for(const ne of nu)o.push({n:0,ph:ne,ne,t});for(const n of [1,2,3])for(const ph of L){if(net=="MT"){o.push({n,ph,ne:null,t});continue}for(const ne of nu)o.push({n,ph,ne,t});if(n>1||t=="spc")o.push({n,ph,ne:null,t})}return o}
 const CFN={MT:{t:"",f:0},BT:{t:"",f:0}},KF={MT:0,BT:0},KT={MT:"",BT:""},KTS={MT:[["nu","Nu"],["spc","Space"]],BT:[["nu","Nu"],["mpx","Multiplex"],["spc","Space"],["cc","Concêntrico"]]};
 function bodyCab(p,net){const it=p.MAT.map((e,i)=>[e,i]).filter(([e])=>(e[2]||"BT")==net);
  const rows=it.map(([[c,v,t,f],i])=>{const CE=cabEqHtml("m"+c+"_"+net+"_"+(f||1),v,t?"m":unit(c));const kg=t&&nuKg(c),fz=f||1,nu=t&&cabCls(c).t=="nu";return `<div class="it"><span><b>${c}</b><small>${esc(des(c))}${kg?` · ≈ <span class="kgv">${fq(Math.round(v*fz*kg*100)/100)}</span> kg`:""}</small>${nu?`<label class="fzl">Fases <select class="fz" data-i="${i}" aria-label="Número de fases do cabo ${c}">${[1,2,3].map(n=>`<option value="${n}"${n==fz?" selected":""}>${net=="MT"?n+"#":["Mono","Bi","Tri"][n-1]} · ×${n}</option>`).join("")}</select></label>`:""}<small>${t?"":" · lançamento antigo"}</small></span><input class="qt" type="number" inputmode="decimal" min="0" step="any" value="${v}" data-i="${i}" aria-label="Quantidade do código ${c}"><small style="flex:0 0 auto">${t?"m":esc(unit(c))}</small><button data-a="rmm" data-i="${i}">Remover</button></div>${CE}${corBox(net,"m",c)}`}).join("");
@@ -893,7 +893,7 @@ function listKit(net){const s=nz(q["k"+net]||"").replace(/\s+/g,"").toUpperCase(
  if(!f&&!s&&!tsel)return `<p class="mu" style="padding:8px 12px">Escolha o tipo e/ou ${net=="MT"?"1#, 2# ou 3#":"Mono, Bi ou Tri"}, ou digite parte do kit.</p>`;
  const types=tsel?[tsel]:KTS[net].map(x=>x[0]);let out="",tot=0;
  for(const t of types){const all=genKits(net,t),lab=KTS[net].find(x=>x[0]==t)[1];
-  const r=all.filter(k=>(!f||k.n==f)&&(!s||(k.cab?(nz(des(k.cab)).toUpperCase().replace(/\s+/g,"")+String(k.cab)).includes(s):kitNome({...k,net}).toUpperCase().includes(s))));if(!r.length)continue;tot+=r.length;
+  const r=all.filter(k=>(!f||k.n==f||(f==1&&k.n===0))&&(!s||(k.cab?(nz(des(k.cab)).toUpperCase().replace(/\s+/g,"")+String(k.cab)).includes(s):kitNome({...k,net}).toUpperCase().includes(s))));if(!r.length)continue;tot+=r.length;
   out+=`<p class="cf-h">${lab} <span>${r.length}</span></p>`+r.slice(0,90).map(k=>k.cab?`<button class="op" data-a="addc" data-n="${net}" data-c="${k.cab}"><b>${esc(cabCurto(k.cab)||k.cab)}</b> ${esc(des(k.cab))}<small>${k.n?CFS[k.n-1][1]+" · ":""}cabo único com fases e neutro · em metros</small></button>`
    :`<button class="op" data-a="addk" data-n="${net}" data-ph="${k.ph}" data-ne="${k.ne||""}" data-f="${k.n}"><b>${kitNome({...k,net})}</b><small>${kitDesc({...k,net})} · em metros</small></button>`).join("")}
  return tot?out:`<p class="mu" style="padding:8px 12px">Nenhum kit encontrado.</p>`}
@@ -1117,6 +1117,35 @@ addEventListener("online",()=>renderOff());addEventListener("offline",()=>render
 /* abraçadeira zip tie que acompanha o cabo concêntrico 3x95+95 */
 const ZIPC="410177";
 const cc9595=c=>cabCls(c).t=="cc"&&/\b(?:3\s*X\s*)?95\s*\+\s*95\b/.test(nz(des(c)).toUpperCase());
+
+
+/* ---- fita isolante 403121: regra própria ---- */
+const FITA="403121",FITA_ROLO=20;
+const isIPb=n=>/(^|[^A-Z])IP([^A-Z]|$)/i.test(String(n))||String(((D.SF||{}).BLIND||{})[n]||"").trim().toUpperCase()=="IP";
+function fitaM(ds){if(!ds)return 0;return (ds.BT||[]).length*1+(ds.MT||[]).length*2+(ds.BLIND||[]).filter(isIPb).length*1+(ds.EQUIP||[]).reduce((a,n)=>a+(/^1#/.test(String(n))?FITA_ROLO/2:FITA_ROLO),0)}
+const fitaPost=L=>L.reduce((a,p)=>a+fitaM(p.inst),0),fitaRol=m=>Math.ceil(Math.round(m/FITA_ROLO*1000)/1000);
+const FTo=()=>P.cabos.inst.FT||(P.cabos.inst.FT={});
+const eqPost=n=>P.postes.filter(p=>String(n||"").trim()?eqEq(p.eq,n):!String(p.eq||"").trim());
+const fitaKey=n=>n==null?"*":"E:"+String(n||"").trim().toUpperCase();
+function fitaCalc(n){if(n!=null)return fitaRol(fitaPost(eqPost(n)));if(MODE==="obra"&&typeof eqGrupos=="function"){const G=eqGrupos();if(G.length)return G.reduce((a,[,,k])=>a+fitaEq(k),0)}return fitaRol(fitaPost(P.postes))}
+function fitaMet(n){return fitaPost(n!=null?eqPost(n):P.postes)}
+const fitaEq=n=>{const v=(P.cabos.inst.FT||{})[fitaKey(n)];return v!=null?v:fitaCalc(n)},fitaTot=()=>{const v=(P.cabos.inst.FT||{})["*"];return v!=null?v:fitaCalc(null)};
+const FTK=()=>P.view!="cabos"&&P.tab=="inst"&&scope!="poste"?(EQF?fitaKey(EQF):"*"):null;
+const FTN=()=>EQF?EQF:null;
+const FTX=()=>{const k=FTK();if(k==null)return null;return {[FITA]:EQF?fitaEq(EQF):fitaTot()}};
+function fitaInp(v){const n=FTN(),c=fitaCalc(n),k=FTK(),ed=(P.cabos.inst.FT||{})[k]!=null;
+ return `<input class="ft-in" type="number" inputmode="numeric" min="0" step="1" value="${v}" data-ft="${esc(k)}" aria-label="Quantidade de rolos de fita isolante"> ${esc(unit(FITA))}<small class="bj-n" style="display:block;text-align:right">${ed?`editado · calculado ${c} <button class="bj-l" data-a="ftx">voltar</button>`:(n==null&&MODE==="obra"&&typeof eqGrupos=="function"&&eqGrupos().length?`soma das equipes · ${fq(Math.round(fitaMet(n)*10)/10)} m`:`${fq(Math.round(fitaMet(n)*10)/10)} m ÷ ${FITA_ROLO} m`)}</small>`}
+document.addEventListener("change",e=>{const t=e.target;if(!t.classList||!t.classList.contains("ft-in"))return;const k=t.dataset.ft,v=parseInt(t.value),F=FTo();
+ if(!(v>=0)){renderBom();return}const c=fitaCalc(k=="*"?null:FTN());if(v===c)delete F[k];else F[k]=Math.min(9999,v);save();renderBom()});
+Object.assign(A,{ftx:()=>{const k=FTK();if(k!=null&&P.cabos.inst.FT){delete P.cabos.inst.FT[k];save();renderBom()}}});
+
+
+/* ---- trafo + blindagem de caixa de trafo: materiais que não somam ---- */
+const TRBL=["01CX-UC+01CX-TRAFO-DT","01CX-UC+01CX-TRAFO-CC","2CAIXA-TRAFO-DT","2CAIXA-TRAFO-CC"];
+function trBlDup(p,q){const tr=(p.EQUIP||[]).filter(isTr),bl=(p.BLIND||[]).filter(n=>TRBL.includes(String(n).toUpperCase()));if(!tr.length||!bl.length)return;
+ const sum=(k,L,c)=>L.reduce((a,n)=>a+spIt(k,n,p).filter(([x])=>String(x)==c).reduce((s,[,v])=>s+(+v||0),0),0);
+ [["402152","max"],["400813","trafo"]].forEach(([c,r])=>{const t=sum("EQUIP",tr,c),b=sum("BLIND",bl,c);if(!t||!b||!(c in q))return;
+  q[c]=r=="max"?q[c]-t-b+Math.max(t,b):q[c]-b;if(!(q[c]>0))delete q[c]})}
 
 (window.__fbReady||Promise.resolve()).then(boot);
 if(window.PROJILISTA)PROJILISTA.registrar("projetos",{status(){const n=window.PL_NPROJ?PL_NPROJ("proj"):0;return n?(n==1?"1 projeto salvo":n+" projetos salvos"):""}});
