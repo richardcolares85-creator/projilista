@@ -1764,7 +1764,7 @@ function srtTh(lab,k,s,attr,cls='n'){const on=d=>s&&s.k===k&&s.d===d?' on':'';re
 function srtSet(w,v){const [k,d]=v.split(':');w.srt=w.srt&&w.srt.k===k&&w.srt.d===+d?null:{k,d:+d};w.apg=0}
 function wsAddRows(){const a=lws.af,Q=norm(a.q||lws.aq),D=digits(lws.aq),cA=findCol('c25','ANO'),cB=findCol('c0','NOME_BAIRRO'),cI=findCol('c5','INSTALAÇÃO'),cC=colById('c1'),bs=new Set(a.bairros);
   return active.filter(r=>{if(lws.mem.has(r)||isExp(r)||levImp(r))return false;if(a.ano&&cA&&String(val(r,cA))!==a.ano)return false;if(bs.size&&cB&&!bs.has(String(val(r,cB))))return false;
-    {const k=gKey(r);if(k&&k!==lws.oldId)return false} /* já atribuída a um grupo (inclusive arquivado): sai da lista de disponíveis */
+    if(a.livres){const k=gKey(r);if(k&&k!==lws.oldId)return false}
     if(a.med&&!String(val(r,colById('m1')||{id:'m1'})||'').trim())return false;
     for(const [id,[mn,mx]] of Object.entries(a.r)){const c=colById(id);const x=c?num(val(r,c)):null;if((mn!==''&&mn!=null&&(x==null||x<+mn))||(mx!==''&&mx!=null&&(x==null||x>+mx)))return false}
     if(Q.length>=2){const i=norm(cI?val(r,cI):'');if(!(i.includes(Q)||norm(cB?val(r,cB):'').includes(Q)||(D.length>=5&&cC&&digits(val(r,cC)).includes(D))))return false}return true}).map((r,i)=>[r,(psLev(r)?0:1e6)+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
@@ -1795,8 +1795,9 @@ function wsRender(){const w=lws,M=wsMemRows(),np=Math.max(1,Math.ceil(M.length/L
       <label class="wf"><span>Ano</span><select class="pin" data-waano><option value="">Todos</option>${anos.map(a=>`<option${w.af.ano===a?' selected':''}>${esc(a)}</option>`).join('')}</select></label>
       <div class="wf"><span>Bairro</span><details class="rdd"><summary class="pin">${w.af.bairros.length?w.af.bairros.length+' bairro(s)':'Todos'}</summary><div class="bl">${bairros.map(b=>`<label><input type="checkbox" data-wabai="${esc(b)}"${w.af.bairros.includes(b)?' checked':''}>${esc(b)}</label>`).join('')}</div></details></div>
       ${rg('c10','UC')}${rg('c7','Potência (kVA)')}${rg('l6','% UC blindada')}${rg('c14','Tam. circuito (m)')}
+      <label class="wf wck"><input type="checkbox" data-walivre${w.af.livres?' checked':''}> Mostrar só instalações sem grupo</label>
       <label class="wf wck"><input type="checkbox" data-wamed${w.af.med?' checked':''}> Só com número de medidor</label></div>
-    <p class="cnote">Só aparecem instalações que ainda não estão em nenhum grupo de levantamento. Para trocar uma instalação de grupo, tire-a do grupo atual primeiro.</p>
+    <p class="cnote">Instalações de outro grupo podem ser incluídas se lá estiverem pendentes ou canceladas (saem do grupo anterior ao salvar). Se já foram levantadas, ficam bloqueadas.</p>
     <div class="lbar"><b>${fmtN(A.length)} encontrada(s)</b>${(()=>{const ok=A.filter(r=>!blocked(r)).length,bl=A.length-ok,og=A.filter(r=>otherG(r)&&!blocked(r)).length;return (ok?`<button class="btn" data-waddall>＋ Incluir ${ok===A.length?'todas as ':''}${fmtN(ok)}${og?' ('+fmtN(og)+' de outros grupos)':''}</button>`:'')+(bl?`<span class="vsub">${fmtN(bl)} já levantada(s) em outro grupo, bloqueada(s)</span>`:'')})()}</div>
     ${A.length?`<div class="ptab ltab"><table><thead><tr><th>Instalação</th><th>Medidor</th>${srtTh('UC','uc',w.srt,'wasrt')}${srtTh('% UC blind.','puc',w.srt,'wasrt')}<th class="n">Tam. ckt</th>${srtTh('Potência','pot',w.srt,'wasrt')}<th>Mapa</th><th>Grupo atual</th><th></th></tr></thead><tbody>
     ${A.slice(w.apg*LWN,w.apg*LWN+LWN).map(r=>{const o=otherG(r),k=esc(kid(r));return `<tr>${wsCells(r,true)}<td>${o?`<span class="og${o.sit==='REALIZADO'?' blk':''}">${esc(o.nome)}<small>${o.sit==='REALIZADO'?'já levantada':o.sit==='CANCELADO'?'cancelada nesse grupo':'pendente nesse grupo'}</small></span>`:'<span class="vsub">sem grupo</span>'}</td>
