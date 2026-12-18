@@ -8,6 +8,7 @@ modulos/projetos/   Projetos e Obras + Admin   (modulo.html, estilo.css, app.js)
 modulos/tarefas/    Tarefas                    (modulo.html, estilo.css, app.js)
 modulos/queda/      Queda de tensão            (modulo.html, estilo.css, app.js)
 modulos/blinda/     BLINDA+ (blindagem)        (app.html roda numa janela própria; dados no Firebase em blinda/dados)
+modulos/os/         Ordens de serviço          (app.html roda numa janela própria; dados no Firebase em os/dados; sem anexos)
 modulos/_modelo/    ponto de partida para um item novo (não aparece até entrar em modulos.json)
 _headers            faz o navegador sempre buscar a versão mais nova dos arquivos
 
