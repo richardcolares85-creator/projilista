@@ -41,6 +41,7 @@ header button{white-space:nowrap}@media(max-width:760px){body{grid-template-colu
   <h4>Bairro</h4><input type="search" id="fbq" placeholder="Buscar bairro"><div class="list" id="fbai"></div>
   <h4>Potência (kVA)</h4><div class="list" id="fpot" style="max-height:130px"></div>
   <h4>Quantidade de UC</h4><div class="row"><input type="number" id="fumin" min="0" placeholder="mín."><span>a</span><input type="number" id="fumax" min="0" placeholder="máx."></div>
+  <h4>Em grupo de</h4><div class="chips" id="fgr"></div>
   <h4>Status do projeto</h4><div class="chips" id="fsp"></div>
   <h4>Status da obra</h4><div class="chips" id="fso"></div>
   <h4>Outros</h4><label class="ck"><input type="checkbox" id="fexp"> Incluir expurgadas</label>
@@ -55,7 +56,8 @@ const COL={'CONCLUIDO':'#0aac23','PARCIAL':'#fbb315','CANCELADO':'#dc3c3d','PROG
 const SPC={'CONCLUIDO':'#0aac23','FALTA ORCAMENTO':'#fbb315','EM PROJETO':'#257de0','CANCELADO':'#dc3c3d','SEM PROJETO':'#c7c9d3'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
-let D=[],F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),exp:false},LB={i:true,k:false,u:false,pb:false},cur=[],TS={k:'u',d:-1},MK=new Map();
+const GRP={lev:['Levantamento','#7b5cc4'],proj:['Projeto','#257de0'],prog:['Programações','#f47230'],obras:['Obras','#0aac23'],nenhum:['Nenhum grupo','#c7c9d3']};
+let D=[],F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),g:new Set(),exp:false},LB={i:true,k:false,u:false,pb:false},cur=[],TS={k:'u',d:-1},MK=new Map();
 const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([-3.07,-60.02],12);
 const base={'Ruas':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
  'Ruas (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri · OpenStreetMap'}),
@@ -72,15 +74,18 @@ function load(){try{D=Array.from(window.opener&&window.opener.__blMapData?window
   const anos=[...new Set(D.map(d=>d.a).filter(Boolean))].sort().reverse();$('fano').innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>`<option${F.ano===a?' selected':''}>${esc(a)}</option>`).join('');
   drawBai();const pot=[...new Set(D.map(d=>d.k).filter(v=>v!=null))].sort((a,b)=>a-b);
   $('fpot').innerHTML=pot.map(p=>`<label><input type="checkbox" data-p="${p}"${F.p.has(String(p))?' checked':''}> ${fmt(p)} kVA <small style="color:#888">(${D.filter(d=>d.k===p).length})</small></label>`).join('')||'<small>—</small>';
-  chips('fsp',SPC,F.sp,D.map(d=>d.sp));chips('fso',COL,F.so,D.map(d=>d.so));draw(true)}
+  grChips();chips('fsp',SPC,F.sp,D.map(d=>d.sp));chips('fso',COL,F.so,D.map(d=>d.so));draw(true)}
 function drawBai(){const q=$('fbq').value.trim().toUpperCase(),B=[...new Set(D.map(d=>d.b).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('fbai').innerHTML=B.filter(b=>!q||b.toUpperCase().includes(q)).map(b=>`<label><input type="checkbox" data-b="${esc(b)}"${F.b.has(b)?' checked':''}> ${esc(b)}</label>`).join('')||'<small>Nenhum bairro</small>'}
 function chips(id,C,S,vals){const n={};for(const v of vals)n[v]=(n[v]||0)+1;$(id).innerHTML=Object.keys(C).filter(k=>n[k]).map(k=>`<button type="button" data-c="${esc(k)}" class="${S.has(k)?'on':''}"><span class="dot" style="background:${C[k]}"></span>${esc(k.charAt(0)+k.slice(1).toLowerCase())} · ${n[k]}</button>`).join('')}
-function pass(d){if(!F.exp&&d.x)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(F.p.size&&!F.p.has(String(d.k)))return false;
+function grOf(d){const g=d.g||[];return g.length?g:['nenhum']}
+function grChips(){const n={};for(const d of D)for(const k of grOf(d))n[k]=(n[k]||0)+1;
+  $('fgr').innerHTML=Object.keys(GRP).map(k=>`<button type="button" data-gr="${k}" class="${F.g.has(k)?'on':''}" title="${k==='nenhum'?'Instalações que não estão em nenhum grupo de levantamento, projeto ou programação nem em obra':'Instalações que estão num grupo da Visão '+GRP[k][0]}"><span class="dot" style="background:${GRP[k][1]}"></span>${GRP[k][0]} · ${(n[k]||0).toLocaleString('pt-BR')}</button>`).join('')}
+function pass(d){if(F.g.size&&!grOf(d).some(k=>F.g.has(k)))return false;if(!F.exp&&d.x)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(F.p.size&&!F.p.has(String(d.k)))return false;
   if(F.umin!==''&&!(d.u>=+F.umin))return false;if(F.umax!==''&&!(d.u<=+F.umax))return false;if(F.sp.size&&!F.sp.has(d.sp))return false;if(F.so.size&&!F.so.has(d.so))return false;return true}
 function pop(d){return `<div class="pp"><b>${esc(d.i)}</b><br>${esc(d.b)} · ${esc(d.a)}<table>
   <tr><td>Potência</td><td>${fmt(d.k)} kVA</td></tr><tr><td>Qtde UC</td><td>${fmt(d.u)}</td></tr><tr><td>% UC blindada</td><td>${d.pb==null?'—':fmt(d.pb)+'%'}</td></tr>
-  <tr><td>RDU</td><td>${esc(d.rdu||'—')}</td></tr><tr><td>Projeto</td><td>${esc(d.sp)}</td></tr><tr><td>Obra</td><td>${esc(d.so)}</td></tr>${d.med?`<tr><td>Medidor</td><td>${esc(d.med)}</td></tr>`:''}</table>
+  <tr><td>RDU</td><td>${esc(d.rdu||'—')}</td></tr><tr><td>Grupos</td><td>${esc(grOf(d).map(k=>GRP[k][0]).join(', '))}</td></tr><tr><td>Projeto</td><td>${esc(d.sp)}</td></tr><tr><td>Obra</td><td>${esc(d.so)}</td></tr>${d.med?`<tr><td>Medidor</td><td>${esc(d.med)}</td></tr>`:''}</table>
   ${d.m?`<a href="${esc(d.m)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}</div>`}
 function draw(fit){cur=D.filter(pass);pts.clearLayers();MK=new Map();
   for(const d of cur)MK.set(d,L.circleMarker([d.lat,d.lng],{radius:6,color:'#fff',weight:1.5,fillColor:COL[d.so]||'#c7c9d3',fillOpacity:.92}).bindPopup(()=>pop(d)).addTo(pts));tlist();
@@ -102,9 +107,10 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='fumin')F.umin=t.value;else if(t.id==='fumax')F.umax=t.value;else if(t.id==='fexp')F.exp=t.checked;else return;draw(true)});
 $('fbq').oninput=drawBai;
 document.addEventListener('click',e=>{const ts=e.target.closest('[data-ts]');if(ts){const [k,d]=ts.dataset.ts.split(':');TS={k,d:+d};$('tl').scrollTop=0;return tlist()}
+  const gr=e.target.closest('[data-gr]');if(gr){const k=gr.dataset.gr;F.g.has(k)?F.g.delete(k):F.g.add(k);gr.classList.toggle('on');return draw(true)}
   const ti=e.target.closest('[data-ti]');if(ti){const d=(tlist.S||[])[+ti.dataset.ti],m=d&&MK.get(d);if(m){map.setView([d.lat,d.lng],Math.max(map.getZoom(),17));m.openPopup()}return}
   const c=e.target.closest('[data-c]');if(c){const S=c.parentElement.id==='fsp'?F.sp:F.so,k=c.dataset.c;S.has(k)?S.delete(k):S.add(k);c.classList.toggle('on');draw(true)}});
-$('clr').onclick=()=>{F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),exp:false};$('fumin').value='';$('fumax').value='';$('fexp').checked=false;$('fbq').value='';load()};
+$('clr').onclick=()=>{F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),g:new Set(),exp:false};$('fumin').value='';$('fumax').value='';$('fexp').checked=false;$('fbq').value='';load()};
 $('reload').onclick=load;$('fit').onclick=()=>{if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05),{maxZoom:17})};
 load();
 }})();
