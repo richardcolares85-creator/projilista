@@ -37,6 +37,7 @@ header button{white-space:nowrap}@media(max-width:760px){body{grid-template-colu
   <label class="ck"><input type="checkbox" data-lb="k"> kVA</label>
   <label class="ck"><input type="checkbox" data-lb="u"> Qtde UC</label>
   <label class="ck"><input type="checkbox" data-lb="pb"> % UC blindada</label>
+  <label class="ck"><input type="checkbox" data-lb="r"> RDU (todas as etapas)</label>
   <h4>Ano</h4><select id="fano"><option value="">Todos os anos</option></select>
   <h4>Bairro</h4><input type="search" id="fbq" placeholder="Buscar bairro"><div class="list" id="fbai"></div>
   <h4>Potência (kVA)</h4><div class="list" id="fpot" style="max-height:130px"></div>
@@ -57,7 +58,7 @@ const SPC={'CONCLUIDO':'#0aac23','FALTA ORCAMENTO':'#fbb315','EM PROJETO':'#257d
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
 const GRP={lev:['Levantamento','#7b5cc4'],proj:['Projeto','#257de0'],prog:['Programações','#f47230'],obras:['Obras','#0aac23'],nenhum:['Nenhum grupo','#c7c9d3']};
-let D=[],F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),g:new Set(),exp:false},LB={i:true,k:false,u:false,pb:false},cur=[],TS={k:'u',d:-1},MK=new Map();
+let D=[],F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),g:new Set(),exp:false},LB={i:true,k:false,u:false,pb:false,r:false},cur=[],TS={k:'u',d:-1},MK=new Map();
 const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([-3.07,-60.02],12);
 const base={'Ruas':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
  'Ruas (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri · OpenStreetMap'}),
@@ -83,9 +84,9 @@ function grChips(){const n={};for(const d of D)for(const k of grOf(d))n[k]=(n[k]
   $('fgr').innerHTML=Object.keys(GRP).map(k=>`<button type="button" data-gr="${k}" class="${F.g.has(k)?'on':''}" title="${k==='nenhum'?'Instalações que não estão em nenhum grupo de levantamento, projeto ou programação nem em obra':'Instalações que estão num grupo da Visão '+GRP[k][0]}"><span class="dot" style="background:${GRP[k][1]}"></span>${GRP[k][0]} · ${(n[k]||0).toLocaleString('pt-BR')}</button>`).join('')}
 function pass(d){if(F.g.size&&!grOf(d).some(k=>F.g.has(k)))return false;if(!F.exp&&d.x)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(F.p.size&&!F.p.has(String(d.k)))return false;
   if(F.umin!==''&&!(d.u>=+F.umin))return false;if(F.umax!==''&&!(d.u<=+F.umax))return false;if(F.sp.size&&!F.sp.has(d.sp))return false;if(F.so.size&&!F.so.has(d.so))return false;return true}
-function pop(d){return `<div class="pp"><b>${esc(d.i)}</b><br>${esc(d.b)} · ${esc(d.a)}<table>
+function pop(d){return `<div class="pp"><b>${esc(d.i)}</b>${d.et?' <small>· '+d.et.length+' etapas</small>':''}<br>${esc(d.b)} · ${esc(d.a)}<table>
   <tr><td>Potência</td><td>${fmt(d.k)} kVA</td></tr><tr><td>Qtde UC</td><td>${fmt(d.u)}</td></tr><tr><td>% UC blindada</td><td>${d.pb==null?'—':fmt(d.pb)+'%'}</td></tr>
-  <tr><td>RDU</td><td>${esc(d.rdu||'—')}</td></tr><tr><td>Grupos</td><td>${esc(grOf(d).map(k=>GRP[k][0]).join(', '))}</td></tr><tr><td>Projeto</td><td>${esc(d.sp)}</td></tr><tr><td>Obra</td><td>${esc(d.so)}</td></tr>${d.med?`<tr><td>Medidor</td><td>${esc(d.med)}</td></tr>`:''}</table>
+  ${d.et?d.et.map(e=>`<tr><td>Etapa ${e.n}</td><td>${esc(e.rdu||'sem RDU')} · ${esc(e.so)}</td></tr>`).join(''):`<tr><td>RDU</td><td>${esc(d.rdu||'—')}</td></tr>`}<tr><td>Grupos</td><td>${esc(grOf(d).map(k=>GRP[k][0]).join(', '))}</td></tr><tr><td>Projeto</td><td>${esc(d.sp)}</td></tr><tr><td>Obra</td><td>${esc(d.so)}</td></tr>${d.med?`<tr><td>Medidor</td><td>${esc(d.med)}</td></tr>`:''}</table>
   ${d.m?`<a href="${esc(d.m)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}</div>`}
 function draw(fit){cur=D.filter(pass);pts.clearLayers();MK=new Map();
   for(const d of cur)MK.set(d,L.circleMarker([d.lat,d.lng],{radius:6,color:'#fff',weight:1.5,fillColor:COL[d.so]||'#c7c9d3',fillOpacity:.92}).bindPopup(()=>pop(d)).addTo(pts));tlist();
@@ -94,7 +95,7 @@ function draw(fit){cur=D.filter(pass);pts.clearLayers();MK=new Map();
 function labels(){lbs.clearLayers();const on=Object.keys(LB).filter(k=>LB[k]);$('hint').style.display='none';if(!on.length)return;
   if(map.getZoom()<15){$('hint').style.display='block';return}const B=map.getBounds();let n=0;
   for(const d of cur){if(!B.contains([d.lat,d.lng]))continue;if(++n>500)break;
-    const t=[LB.i&&d.i,LB.k&&d.k!=null&&fmt(d.k)+' kVA',LB.u&&d.u!=null&&fmt(d.u)+' UC',LB.pb&&d.pb!=null&&fmt(d.pb)+'% blind.'].filter(Boolean).join(' · ');
+    const t=[LB.i&&d.i,LB.k&&d.k!=null&&fmt(d.k)+' kVA',LB.u&&d.u!=null&&fmt(d.u)+' UC',LB.pb&&d.pb!=null&&fmt(d.pb)+'% blind.',LB.r&&(d.rdus||d.rdu)].filter(Boolean).join(' · ');
     if(t)L.tooltip({permanent:true,direction:'right',offset:[7,0],className:'lb',interactive:false}).setLatLng([d.lat,d.lng]).setContent(esc(t)).addTo(lbs)}}
 const TK=[['k','Potência'],['u','UC'],['pb','% UC']];
 function tlist(){$('tsrt').innerHTML=TK.map(([k,l])=>`<span>${l}<button type="button" data-ts="${k}:1" class="${TS.k===k&&TS.d===1?'on':''}" title="Crescente">▲</button><button type="button" data-ts="${k}:-1" class="${TS.k===k&&TS.d===-1?'on':''}" title="Decrescente">▼</button></span>`).join('');
