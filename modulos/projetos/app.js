@@ -2,7 +2,7 @@ const D={"M":{"400827":["ARRUELA QUADRADA AÇO GALV. 5/8\"","PÇ"],"400942":["PA
 const SEC=[["POSTE","Poste",1],["MT","Média tensão",4],["BT","Baixa tensão",4],["BLIND","Blindagem",4],["EQUIP","Equipamento",4],["PROT","Proteção",3]];
 const isTr=n=>/KVA(DT|CC)$/i.test(String(n)),trOf=ds=>((ds&&ds.EQUIP)||[]).find(isTr);
 const REN={"CCAIXADT":"01CX-UC-DT","CCAIXACC":"01CX-UC-CC","CTRAFODT":"01CX-TRAFO-DT","CTRAFOCC":"01CX-TRAFO-CC","CCAIXA+CTRAFODT":"01CX-UC+01CX-TRAFO-DT","CCAIXA+CTRAFOCC":"01CX-UC+01CX-TRAFO-CC","2XCAIXADT":"2CAIXA-UC-DT","2XCAIXACC":"2CAIXA-UC-CC","2XCTRAFODT":"2CAIXA-TRAFO-DT","2CTRAFOCC":"2CAIXA-TRAFO-CC","CDERIVAÇÃO":"DERIVAÇÃO DE CAIXA","VULCON DUPLO":"COMPLEMENTO DE VULCON"};
-const relo=(k,n)=>{if(String(n).includes("+")){const a=String(n).split("+").slice(0,2).map(m=>relo0(k,m));return a.every(x=>x&&x[0]==a[0][0])?[a[0][0],a.map(x=>x[1]).join("+")]:null}return relo0(k,n)};const relo0=(k,n)=>{if(IDX[k]&&IDX[k][n])return[k,n];const n2=KREN[n]||REN[n]||n;for(const[K]of SEC)if(IDX[K]&&IDX[K][n2])return[K,n2];return null};
+const relo=(k,n)=>{if(IDX[k]&&IDX[k][n])return[k,n];if(String(n).includes("+")){const a=spParts(k,n).slice(0,k=="BLIND"?4:2).map(m=>relo0(k,m));return a.every(x=>x&&x[0]==a[0][0])?[a[0][0],a.map(x=>x[1]).join("+")]:null}return relo0(k,n)};const relo0=(k,n)=>{if(IDX[k]&&IDX[k][n])return[k,n];const n2=KREN[n]||REN[n]||n;for(const[K]of SEC)if(IDX[K]&&IDX[K][n2])return[K,n2];return null};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fq=v=>(Math.round(v*100)/100).toString().replace(".",",");
@@ -24,19 +24,21 @@ const CIN_BT={1:{9:[140,170,170,190,230,290],10:[170,190,190,210,250,310],11:[18
  3:{9:[150,180,180,200,240,300],10:[180,200,200,220,260,320],11:[190,220,220,240,280,340],12:[220,240,240,260,300,360],13:[0,0,250,270,310,360]},
  4:{9:[160,190,190,210,250,310],10:[180,200,200,220,260,320],11:[190,220,220,240,280,340],12:[220,240,240,260,300,360],13:[0,0,260,280,320,370]}};
 const CIN_N={MT:{NU:2,SPACE:2},BT:{NU:2,MULTIPLEX:1,RAMAL:1}};
-const CIN_Q={CE1:2,CEJ1:2,CE2:3,CEJ2:2,"CE2.3":3,CE2H:2,CE3C:3,CE3U:3,CEM3:3,CE4:3,CE4U:2,CEM4:3,U1S:2,U2S:2,U3S:1,U4S:2,SN:1,S2N:1};
-function cinN(k,n){return Math.max(...String(n).split("+").map(m=>{const b=String(m).replace(/(CC|DT)$/,"");if(CIN_Q[b]!=null)return CIN_Q[b];const t=SFk(k,m);return (CIN_N[k]&&CIN_N[k][t])||(k=="MT"?2:1)}))}
+const CIN_Q={CE1:2,CEJ1:2,CE2:3,CEJ2:2,"CE2.3":3,CE2H:2,CE3C:3,CE3U:3,CEM3:3,CE4:3,CE4U:2,CEM4:3,U1S:2,U2S:2,U3S:1,U4S:2,SN:1,S2N:1,ER1:2};
+function cinN(k,n){return Math.max(...spParts(k,n).map(m=>{const b=String(m).replace(/(CC|DT)$/,"");if(CIN_Q[b]!=null)return CIN_Q[b];const t=SFk(k,m);return (CIN_N[k]&&CIN_N[k][t])||(k=="MT"?2:1)}))}
 function ptOf(po){const m=(po&&po.pt)||{},pi=(po&&po.ex&&poleInfo(po.ex))||(po&&po.inst&&poleInfo(po.inst))||null;
  return{t:m.t||(pi?pi.mat:""),h:m.h||(pi&&pi.h)||0,cn:m.cn||(pi&&pi.e)||0,src:pi?pi.n:"",man:!!(m.t||m.h||m.cn)}}
 function cinCat(){const L=[];(D.F||[]).forEach(([c,d])=>{const s=String(d||"");if(!/CINTA\s+POSTE/i.test(s)||/TRAFO/i.test(s))return;const m=s.match(/(\d{3})\s*mm/i);if(m)L.push({d:+m[1],c:+c,txt:s})});return L.sort((a,b)=>a.d-b.d)}
 function cintas(po){if(!po||!po.inst)return[];const s=ptOf(po);if(s.t!=="c")return[];
  const ci=(()=>{const c=s.cn||300;let i=CIN_CG.findIndex(x=>x>=c);return i<0?CIN_CG.length-1:i})(),cat=cinCat(),out=[];
  const pega=arr=>{let i=ci;while(i<arr.length&&!arr[i])i++;return arr[i]||arr.filter(Boolean).pop()};
- const add=(pos,grp,i,d)=>{const k=cat.find(x=>x.d>=d),m=pos.match(/^(\S+) (.*) · (.*)$/);out.push({pos:pos.replace(/\+/g," + "),lvl:m[1],lv:+m[1].slice(2),nm:m[2].replace(/\+/g," + "),part:m[3],grp,i,d,code:k?k.c:null,dk:k?k.d:null,txt:k?k.txt:""})};
+ const add=(pos,grp,i,d)=>{const k=cat.find(x=>x.d>=d)||cat[cat.length-1],m=pos.match(/^(\S+) (.*) · (.*)$/);out.push({pos:pos.replace(/\+/g," + "),lvl:m[1],lv:+m[1].slice(2),nm:m[2].replace(/\+/g," + "),part:m[3],grp,i,d,code:k?k.c:null,dk:k?k.d:null,txt:k?k.txt:""})};
  nvOrd(po.inst,"MT").forEach(([n,i,lv])=>{const nm=String(n).toUpperCase(),c=cinN("MT",n);let P2;if(lv==1){const t=/^B/.test(nm)?"beco":/^M/.test(nm)?"meio":"normal",T=CIN_MT[t];P2=[["cruzeta/braço",T.cr],["mão francesa/poste",T.po],["3ª cinta",T.po]]}else P2=[["1ª cinta (derivação)",CIN_MT.der.c1],["2ª cinta (derivação)",CIN_MT.der.c2],["3ª cinta (derivação)",CIN_MT.der.c2]];
   P2.slice(0,c).forEach(([lb,T])=>add(`MT${lv} ${n} · ${lb}`,"MT",i,pega(T)))});
  const hb=Math.max(9,Math.min(13,s.h||11));let sl=0;
- {let pv=0;nvOrd(po.inst,"BT").forEach(([n,i,lv])=>{for(let L=pv+1;L<lv;L++){const xi=po.ex?atLv(po.ex,"BT",L):-1;if(xi>=0)sl+=cinN("BT",po.ex.BT[xi])}pv=lv;const c=cinN("BT",n);for(let j=0;j<c;j++){const T=CIN_BT[Math.min(sl+1,4)][hb];add(`BT${lv} ${n} · ${sl+1}ª cinta`,"BT",i,pega(T));sl++}});}
+ {let pv=0;nvOrd(po.inst,"BT").forEach(([n,i,lv])=>{for(let L=pv+1;L<lv;L++){const xi=po.ex?atLv(po.ex,"BT",L):-1;if(xi>=0)sl+=cinN("BT",po.ex.BT[xi])}pv=lv;const c=cinN("BT",n);for(let j=0;j<c;j++){const T=CIN_BT[Math.min(sl+1,4)][hb];add(`BT${lv} ${n} · ${sl+1}ª cinta`,"BT",i,pega(T));sl++}});
+  if((po.inst.BLIND||[]).length){for(let L=pv+1;L<=4;L++){const xi=po.ex?atLv(po.ex,"BT",L):-1;if(xi>=0)sl+=cinN("BT",po.ex.BT[xi])}
+   po.inst.BLIND.forEach((n,i)=>{const c=blN(n);for(let j=0;j<c;j++){const T=CIN_BT[Math.min(sl+1,4)][hb];add(`BL${i+1} ${n} · ${sl+1}ª cinta`,"BLIND",i,pega(T));sl++}})}}
  return out}
 const cinPole=ds=>P&&P.postes?P.postes.find(x=>x.inst===ds):null;
 function clean(r){const IDM={};const o={vaos:{inst:[],ret:[],ex:[]},vaoDef:null,postes:[],sel:0,nid:1,tab:"inst",view:"postes",cabos:{inst:emptyDs(),ret:emptyDs(),ex:emptyDs()},open:{inst:{},ret:{},ex:{}},mode:"both",fmt:"pdf",info:{rdu:"",tecnico:"",sm:"",equipe:"",data:""}};
@@ -93,9 +95,9 @@ s+=G("MAT",362,30,p.MAT.length?`<text class="lb" x="146" y="384"><tspan class="m
 s+=G("POSTE",466,40,pi?`<text class="lb" x="20" y="484"><tspan font-weight="600">${esc(pi.n)}</tspan>${exPole?" · existente":""}${pi.h?` · ${pi.h} m`:""}${pi.e?` · ${pi.e} daN`:""}</text><text class="lb m" x="20" y="500">${esc(pi.d.replace(/POSTE (DE )?/,"").replace(/ ?\(UC\)/,""))}</text>`:`<text class="lb m" x="20" y="484">Sem poste: toque para escolher</text>`);
 if(tag)s+=`<text x="352" y="22" text-anchor="end" font-size="12" font-weight="700" fill="var(${tag=="A RETIRAR"?"--mt":tag=="EXISTENTE"?"--tx":"--bt"})">${tag}</text>`;return s;}
 function drawSVG(p){const ex=P.tab!="ex"&&P.view!="cabos"?cur().ex:null;$("#s").innerHTML=svgStr(p,"so",P.tab=="ret"?"A RETIRAR":P.tab=="ex"?"EXISTENTE":"A INSTALAR",ex);}
-function listHTML(k){const s=q[k].trim().toLowerCase();const out=D.S[k].filter(([n])=>(!flt||k=="POSTE"||!/(DT|CC)$/.test(n)||n.endsWith(flt))&&(!TF[k]||SFk(k,n)==TF[k])&&(!s||n.toLowerCase().includes(s)||sub(k,n).toLowerCase().includes(s)));
+function listHTML(k){const s=q[k].trim().toLowerCase();const out=D.S[k].filter(([n])=>!(k=="BLIND"&&SP2&&SP2.k=="BLIND"&&blCx(n))&&(!flt||k=="POSTE"||!/(DT|CC)$/.test(n)||n.endsWith(flt))&&(!TF[k]||SFk(k,n)==TF[k])&&(!s||n.toLowerCase().includes(s)||sub(k,n).toLowerCase().includes(s)));
 return out.length?out.map(([n])=>`<button class="op" data-a="add" data-k="${k}" data-n="${esc(n)}"><b>${esc(n)}</b><small>${esc(sub(k,n))}</small></button>`).join(""):`<p class="mu" style="padding:8px 12px">Nada encontrado.</p>`;}
-function body(k,max,p){if(SP2&&SP2.k==k&&(SP2.tab!=P.tab||SP2.id!=cur().id||!p[k][SP2.i]))SP2=null;const sel=p[k].map((n,i)=>(k=="MT"||k=="BT")?spRow(p,n,i,k):`<div class="it"><span><b>${esc(n)}</b><small>${esc(sub(k,n))}</small></span><button data-a="rm" data-k="${k}" data-i="${i}">Remover</button></div>`).join("")||`<p class="mu">Nenhuma estrutura adicionada.</p>`; if(k=="MT"&&SP2&&SP2.k=="MT")TF.MT="SPACE";
+function body(k,max,p){if(SP2&&SP2.k==k&&(SP2.tab!=P.tab||SP2.id!=cur().id||!p[k][SP2.i]))SP2=null;const sel=p[k].map((n,i)=>(k=="MT"||k=="BT")?spRow(p,n,i,k):k=="BLIND"?blRow(p,n,i):`<div class="it"><span><b>${esc(n)}</b><small>${esc(sub(k,n))}</small></span><button data-a="rm" data-k="${k}" data-i="${i}">Remover</button></div>`).join("")||`<p class="mu">Nenhuma estrutura adicionada.</p>`; if(k=="MT"&&SP2&&SP2.k=="MT")TF.MT="SPACE";
 if(max>1&&p[k].length>=max&&!(SP2&&SP2.k==k))return sel+`<p class="mu" style="margin-top:10px">Limite de ${max} atingido. Remova uma para adicionar outra.</p>`;
 const chips=k=="POSTE"?"":`<div class="chips">${[["","Todas"],["DT","DT (duplo T)"],["CC","CC (circular)"]].map(([v,l])=>`<button class="chip${flt==v?" on":""}" data-a="flt" data-v="${v}">${l}</button>`).join("")}</div>`;
 const fts=[...new Set(D.S[k].map(([n])=>SFk(k,n)).filter(Boolean))],chips2=fts.length?`<div class="chips" role="group" aria-label="Filtrar por tipo" style="flex-wrap:wrap">${[["","Todos"],...fts.map(v=>[v,SFl(v)])].map(([v,l])=>`<button class="chip${(TF[k]||"")==v?" on":""}" data-a="tft" data-k="${k}" data-v="${esc(v)}" aria-pressed="${(TF[k]||"")==v}">${esc(l)}</button>`).join("")}</div>`:"";
@@ -567,8 +569,8 @@ go:b=>{P.sel=+b.dataset.id;save();renderAll();},
 newp:()=>{if(P.postes.length>=MAXP)return;const p=newPoste(P);if(EQF)p.eq=EQF;P.postes.push(p);P.sel=p.id;save();renderAll();},
 del:b=>arm(b,"Confirmar exclusão",()=>{const i=P.postes.findIndex(p=>p.id==P.sel),dp=P.postes[i];[...dp.inst.fotos,...dp.ret.fotos,...(dp.ex?dp.ex.fotos:[]),...((dp.ram&&dp.ram.med)||[]).flatMap(m=>m.fotos)].forEach(f=>fDel(PID+"/"+f.id).catch(()=>{}));P.postes.splice(i,1);if(P.vaos)["inst","ret","ex"].forEach(k=>P.vaos[k]=(P.vaos[k]||[]).filter(v=>v.a!=dp.id&&v.b!=dp.id));if(!P.postes.length)P.postes.push(newPoste(P));P.sel=P.postes[Math.min(i,P.postes.length-1)].id;save();renderAll();}),
 tog:b=>{const k=b.dataset.k,o=P.open[P.tab];o[k]=o[k]?0:1;save();renderAcc();},
-sp2:b=>{const k=b.dataset.k||"MT";SP2={k,i:+b.dataset.i,tab:P.tab,id:cur().id};{const a=String(cd()[k][SP2.i]||"");flt=/CC$/.test(a)?"CC":/DT$/.test(a)?"DT":flt;}P.open[P.tab][k]=1;renderAcc();const f=$(`#sec-${k} .sp2b`);if(f)f.scrollIntoView({behavior:"smooth",block:"center"});}, sp2x:()=>{if(SP2&&SP2.k=="MT")TF.MT="";SP2=null;renderAcc();}, sp2rm:b=>{const p=cd(),k=b.dataset.k||"MT",i=+b.dataset.i;p[k][i]=String(p[k][i]).split("+")[0];change();},
- add:b=>{const k=b.dataset.k,n=b.dataset.n,p=cd(),max=SEC.find(s=>s[0]==k)[2];if(SP2&&SP2.k==k){const i=SP2.i;SP2=null;if(k=="MT")TF.MT="";if(p[k][i]&&!String(p[k][i]).includes("+")&&(k!="MT"||isSp(n)))p[k][i]=p[k][i]+"+"+n;change();return}if(max==1)p[k]=[n];else if(p[k].length<max)p[k].push(n);else return;
+sp2:b=>{const k=b.dataset.k||"MT";SP2={k,i:+b.dataset.i,tab:P.tab,id:cur().id};{const a=String(cd()[k][SP2.i]||"");flt=/CC$/.test(a)?"CC":/DT$/.test(a)?"DT":flt;}P.open[P.tab][k]=1;renderAcc();const f=$(`#sec-${k} .sp2b`);if(f)f.scrollIntoView({behavior:"smooth",block:"center"});}, sp2x:()=>{if(SP2&&SP2.k=="MT")TF.MT="";SP2=null;renderAcc();}, sp2rm:b=>{const p=cd(),k=b.dataset.k||"MT",i=+b.dataset.i,L=spParts(k,p[k][i]);p[k][i]=k=="BLIND"?L.slice(0,-1).join("+"):L[0];change();},
+ add:b=>{const k=b.dataset.k,n=b.dataset.n,p=cd(),max=SEC.find(s=>s[0]==k)[2];if(SP2&&SP2.k==k){const i=SP2.i;SP2=null;if(k=="MT")TF.MT="";if(p[k][i]&&(k=="BLIND"?blCx(spParts(k,p[k][i])[0])&&!blCx(n)&&spParts(k,p[k][i]).length<4:spParts(k,p[k][i]).length<2)&&(k!="MT"||isSp(n)))p[k][i]=p[k][i]+"+"+n;change();return}if(max==1)p[k]=[n];else if(p[k].length<max)p[k].push(n);else return;
 if(k=="POSTE"){const pi=poleInfo(p);flt=pi&&pi.mat=="d"?"DT":pi&&pi.mat=="c"?"CC":"";}change();},
 rm:b=>{const p=cd(),k=b.dataset.k,i=+b.dataset.i;p[k].splice(i,1);if(p.NV&&Array.isArray(p.NV[k]))p.NV[k].splice(i,1);change();},
 flt:b=>{flt=b.dataset.v;renderAcc();},
@@ -977,7 +979,7 @@ function renderPt(){const el=$("#ptb");if(!el)return;const po=cur();if(!po){el.i
   ${seg("t","Tipo",tipos,s.t,pi&&pi.mat)}
   ${seg("h","Altura (m)",[9,10,11,12,13].map(v=>[v,v]),s.h,pi&&pi.h)}
   ${seg("cn","Carga nominal (daN)",CIN_CG.map(v=>[v,v]),s.cn,pi&&pi.e)}
-  ${circ?(semCod.length?`<p class="err">${semCod.length} cinta(s) sem código na planilha de ferragens: não entram na lista de material.</p>`:CZ.length?`<p class="pts-src">As cintas aparecem em Média tensão e Baixa tensão, ao lado de cada estrutura, e na lista de material.</p><details class="ptn"><summary>Como as cintas são contadas</summary><p>Quantidade por estrutura conforme o Manual de Estruturas (DCELT): N, M, B 2; CE1 2; CE2, CE2.3, CE3, CE4, CEM 3; CEJ1, CEJ2, CE2H, CE4U 2; U1S, U2S, U4S 2; U3S 1. BT: armação de 4 estribos (S…) 2; SN, multiplex e ramal 1. Com duas estruturas no mesmo nível, vale a que usa mais cintas. Diâmetros pela NTD 002.007: MT 1º nível pela tabela normal, beco (B…) ou meio beco (M…), demais níveis pela derivação; BT na ordem das cintas no poste (1ª a 4ª cinta AS11).</p></details>`:""):`<p class="mu pts-src">${s.t=="d"||s.t=="f"?(s.t=="f"?"Poste de fibra":"Poste Duplo T")+": estruturas fixadas com parafuso, sem cintas. Estruturas paralelas aproveitam os parafusos de 300 mm.":s.t?"Cintas só para poste circular.":""}</p>`}
+  ${circ?(semCod.length?`<p class="err">${semCod.length} cinta(s) sem código na planilha de ferragens: não entram na lista de material.</p>`:CZ.length?`<p class="pts-src">As cintas aparecem em Média tensão e Baixa tensão, ao lado de cada estrutura, e na lista de material.</p><details class="ptn"><summary>Como as cintas são contadas</summary><p>Quantidade por estrutura conforme o Manual de Estruturas (DCELT): N, M, B 2; CE1 2; CE2, CE2.3, CE3, CE4, CEM 3; CEJ1, CEJ2, CE2H, CE4U 2; U1S, U2S, U4S 2; U3S 1. BT: armação de 4 estribos (S…) 2; SN, multiplex e ramal 1 (ER1 2). Acima de 340 mm, usa a cinta de 340 mm. Com duas estruturas no mesmo nível, vale a que usa mais cintas. Diâmetros pela NTD 002.007: MT 1º nível pela tabela normal, beco (B…) ou meio beco (M…), demais níveis pela derivação; BT na ordem das cintas no poste (1ª a 4ª cinta AS11). Blindagem: caixas (CX ou CAIXA) 2, ER1 2, demais ER 1; estruturas paralelas aproveitam as cintas da caixa; diâmetro pela tabela da BT, continuando a ordem das cintas abaixo da BT.</p></details>`:""):`<p class="mu pts-src">${s.t=="d"||s.t=="f"?(s.t=="f"?"Poste de fibra":"Poste Duplo T")+": estruturas fixadas com parafuso, sem cintas. Estruturas paralelas aproveitam os parafusos de 300 mm.":s.t?"Cintas só para poste circular.":""}</p>`}
   </div></details>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("#ptb [data-ps]");if(!b)return;const po=cur();if(!po)return;const k=b.dataset.ps,v=k=="t"?b.dataset.v:+b.dataset.v,pi=(po.ex&&poleInfo(po.ex))||(po.inst&&poleInfo(po.inst))||null,cad=pi?(k=="t"?pi.mat:k=="h"?pi.h:pi.e):null;po.pt=po.pt||{};
  if(po.pt[k]==v||cad==v)delete po.pt[k];else po.pt[k]=v;save();renderPt();drawSVG(cd());renderBom();});
@@ -990,14 +992,14 @@ function czLine(g,i){const po=cur();if(!po||cd()!==po.inst)return"";const L=cint
 let SP2=null;
 function isSp(n){return SFk("MT",n)=="SPACE"}
 const SP_PF=401131,SP_AR=400827,SP_PC=400974;
-function spIt(k,n,ds){const L=String(n).split("+");if(L.length<2)return (IDX[k]&&IDX[k][L[0]])||[];
+function spIt(k,n,ds){const L=spParts(k,n);if(L.length<2)return (IDX[k]&&IDX[k][L[0]])||[];
  const Q=L.map(m=>{const o={};((IDX[k]&&IDX[k][m])||[]).forEach(([c,v])=>{o[c]=(o[c]||0)+v});return o}),T={};Q.forEach(o=>{for(const c in o)T[c]=(T[c]||0)+o[c]});
  const e=spEco(L,Q,ds);if(e){T[SP_PF]-=e;if(T[SP_AR])T[SP_AR]=Math.max(0,T[SP_AR]-e);if(T[SP_PC])T[SP_PC]=Math.max(0,T[SP_PC]-e)}
  return Object.entries(T).filter(([,v])=>v>0).map(([c,v])=>[+c,v])}
 const dsPole=ds=>ds&&P&&P.postes?P.postes.find(x=>x.inst===ds||x.ret===ds||x.ex===ds):null;
 const paraf=(L,ds)=>L.every(m=>/DT$/.test(m))||(()=>{const po=ds?dsPole(ds):(typeof cur=="function"?cur():null);return !!po&&ptOf(po).t=="f"})();
 function spEco(L,Q,ds){if(!paraf(L,ds))return 0;if(!Q){Q=L.map(m=>{const o={};((IDX.MT[m]||IDX.BT[m])||[]).forEach(([c,v])=>{o[c]=(o[c]||0)+v});return o})}return Math.min(...Q.map(o=>o[SP_PF]||0))}
-function spRow(p,n,i,k){const L=String(n).split("+"),two=L.length>1,act=SP2&&SP2.k==k&&SP2.i==i,ok=k=="BT"||isSp(L[0]),lado=k=="MT"?"lado B":"paralela";
+function spRow(p,n,i,k){const L=spParts(k,n),two=L.length>1,act=SP2&&SP2.k==k&&SP2.i==i,ok=k=="BT"||isSp(L[0]),lado=k=="MT"?"lado B":"paralela";
  return `<div class="it sp-it${act?" sp-on":""}"><span><b>${nvSel(p,k,i)}${L.map(esc).join(' <span class="sp-pl">+</span> ')}</b><small>${esc(sub(k,n))}${two?(k=="MT"?" · lados A e B":" · estruturas paralelas"):""}${two&&spEco(L,null,cd())?` · ${spEco(L,null,cd())} parafuso(s) 300mm aproveitado(s), com porca e arruela`:""}</small>${czLine(k,i)}</span><span class="sp-bt">${two?`<button data-a="sp2rm" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(L[1])}">Tirar ${lado}</button>`:ok?`<button data-a="sp2" data-k="${k}" data-i="${i}" class="sp-add">${k=="MT"?"+ Outro lado":"+ Paralela"}</button>`:""}<button data-a="rm" data-k="${k}" data-i="${i}">Remover</button></span></div>`+(act?`<div class="sp2b" role="status"><b>${k=="MT"?`Escolha a estrutura Space do outro lado do MT${lvOf(p,k,i)}`:`Escolha a estrutura paralela da BT${lvOf(p,k,i)}`}</b><span>${k=="MT"?(paraf(L,cd())?"Ela fica no mesmo nível e aproveita os parafusos de 300 mm, porcas e arruelas.":"Ela fica no mesmo nível e aproveita as mesmas cintas."):"Qualquer tipo: Nu, Multiplex ou Ramal. Fica no mesmo nível e aproveita "+(paraf(L,cd())?"os parafusos de 300 mm, porcas e arruelas.":"a mesma cinta.")}</span><button data-a="sp2x">Cancelar</button></div>`:"")}
 
 
@@ -1122,7 +1124,7 @@ const cc9595=c=>cabCls(c).t=="cc"&&/\b(?:3\s*X\s*)?95\s*\+\s*95\b/.test(nz(des(c
 /* ---- fita isolante 403121: regra própria ---- */
 const FITA="403121",FITA_ROLO=20;
 const isIPb=n=>/(^|[^A-Z])IP([^A-Z]|$)/i.test(String(n))||String(((D.SF||{}).BLIND||{})[n]||"").trim().toUpperCase()=="IP";
-function fitaM(ds){if(!ds)return 0;return (ds.BT||[]).length*1+(ds.MT||[]).length*2+(ds.BLIND||[]).filter(isIPb).length*1+(ds.EQUIP||[]).reduce((a,n)=>a+(/^1#/.test(String(n))?FITA_ROLO/2:FITA_ROLO),0)}
+function fitaM(ds){if(!ds)return 0;return (ds.BT||[]).length*1+(ds.MT||[]).length*2+(ds.BLIND||[]).flatMap(n=>spParts("BLIND",n)).filter(isIPb).length*1+(ds.EQUIP||[]).reduce((a,n)=>a+(/^1#/.test(String(n))?FITA_ROLO/2:FITA_ROLO),0)}
 const fitaPost=L=>L.reduce((a,p)=>a+fitaM(p.inst),0),fitaRol=m=>Math.ceil(Math.round(m/FITA_ROLO*1000)/1000);
 const FTo=()=>P.cabos.inst.FT||(P.cabos.inst.FT={});
 const eqPost=n=>P.postes.filter(p=>String(n||"").trim()?eqEq(p.eq,n):!String(p.eq||"").trim());
@@ -1142,10 +1144,19 @@ Object.assign(A,{ftx:()=>{const k=FTK();if(k!=null&&P.cabos.inst.FT){delete P.ca
 
 /* ---- trafo + blindagem de caixa de trafo: materiais que não somam ---- */
 const TRBL=["01CX-UC+01CX-TRAFO-DT","01CX-UC+01CX-TRAFO-CC","2CAIXA-TRAFO-DT","2CAIXA-TRAFO-CC"];
-function trBlDup(p,q){const tr=(p.EQUIP||[]).filter(isTr),bl=(p.BLIND||[]).filter(n=>TRBL.includes(String(n).toUpperCase()));if(!tr.length||!bl.length)return;
+function trBlDup(p,q){const tr=(p.EQUIP||[]).filter(isTr),bl=(p.BLIND||[]).flatMap(n=>spParts("BLIND",n)).filter(n=>TRBL.includes(String(n).toUpperCase()));if(!tr.length||!bl.length)return;
  const sum=(k,L,c)=>L.reduce((a,n)=>a+spIt(k,n,p).filter(([x])=>String(x)==c).reduce((s,[,v])=>s+(+v||0),0),0);
  [["402152","max"],["400813","trafo"]].forEach(([c,r])=>{const t=sum("EQUIP",tr,c),b=sum("BLIND",bl,c);if(!t||!b||!(c in q))return;
   q[c]=r=="max"?q[c]-t-b+Math.max(t,b):q[c]-b;if(!(q[c]>0))delete q[c]})}
+
+
+/* ---- blindagem: partes de um nome, cintas e estruturas paralelas ---- */
+function spParts(k,n){n=String(n);const I=IDX[k]||{};if(I[n]||!n.includes("+"))return [n];const T=n.split("+"),out=[];let c="";
+ for(const t of T){c=c?c+"+"+t:t;if(I[c]){out.push(c);c=""}}if(!out.length)return T;if(c)out.push(c);return out}
+const blCx=n=>/^\d*(CX|CAIXA)[-_ ]/i.test(String(n).trim()+" ");
+function blN(n){return Math.max(0,...spParts("BLIND",n).map(m=>{const s=String(m).toUpperCase();if(blCx(s))return 2;if(/^ER1/.test(s))return 2;if(/^ER\d/.test(s))return 1;return 0}))}
+function blRow(p,n,i){const k="BLIND",L=spParts(k,n),act=SP2&&SP2.k==k&&SP2.i==i,cx=blCx(L[0]);
+ return `<div class="it sp-it${act?" sp-on":""}"><span><b>${L.map(esc).join(' <span class="sp-pl">+</span> ')}</b><small>${esc(sub(k,n))}${L.length>1?" · paralela(s) na cinta da caixa":""}</small>${czLine(k,i)}</span><span class="sp-bt">${L.length>1?`<button data-a="sp2rm" data-k="BLIND" data-i="${i}" aria-label="Remover ${esc(L[L.length-1])}">Tirar paralela</button>`:""}${cx&&L.length<4?`<button data-a="sp2" data-k="BLIND" data-i="${i}" class="sp-add">+ Paralela</button>`:""}<button data-a="rm" data-k="BLIND" data-i="${i}">Remover</button></span></div>`+(act?`<div class="sp2b" role="status"><b>Escolha a estrutura paralela da caixa</b><span>Ela fica junto da caixa e aproveita as cintas da caixa.</span><button data-a="sp2x">Cancelar</button></div>`:"")}
 
 (window.__fbReady||Promise.resolve()).then(boot);
 if(window.PROJILISTA)PROJILISTA.registrar("projetos",{status(){const n=window.PL_NPROJ?PL_NPROJ("proj"):0;return n?(n==1?"1 projeto salvo":n+" projetos salvos"):""}});
