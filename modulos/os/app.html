@@ -19,6 +19,7 @@ button{cursor:pointer;touch-action:manipulation}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
 a{color:var(--cy)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn.rbp{white-space:nowrap}
 </style></head><body>
 <style>
 header{background:var(--soft)}header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-block:22px 18px}
@@ -117,7 +118,7 @@ const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),NF=ne
 const LIM_Y=45,LIM_R=30;
 
 /* ---------- dados ---------- */
-let db=null,dl=null,ai=null,ast=null,M=new Map(),T=new Map(),FC='',FO='',FR='',PEND=[],KIDS=[],SUB=null,SF={q:'',a:'',p:'',s:'',r:'',o:'ali'},volY=0,ready=false,tab='and',Q='',V=null;
+let rbdb=null,RBO=new Map(),db=null,dl=null,ai=null,ast=null,M=new Map(),T=new Map(),FC='',FO='',FR='',PEND=[],KIDS=[],SUB=null,SF={q:'',a:'',p:'',s:'',r:'',o:'ali'},volY=0,ready=false,tab='and',Q='',V=null;
 const TPJ={ext:'Extensão',rec:'Recondutoramento',man:'Chaves e ramais'},ehSE=o=>o.cls==='se',ehA=o=>!!o.pai,filhos=id=>[...M.values()].filter(x=>x.pai===id),tops=()=>[...M.values()].filter(o=>!o.pai);
 /* arq:{em,com}: com=true quando foi arquivado junto com o card geral */
 const fora=o=>!!o.ca||!!(o.arq&&!o.arq.com&&!o.orc);
@@ -146,8 +147,12 @@ function toast(t,undo){const e=$('toast');e.textContent='';const s=document.crea
   try{e.hidePopover()}catch(x){}(D.open?D:document.body).append(e);e.showPopover();clearTimeout(toast.t);toast.t=setTimeout(()=>{try{e.hidePopover()}catch(x){}},undo?8000:4500)}
 const falha=e=>{console.error(e);toast(e&&e.code==='quota_exceeded'?'O banco de dados está cheio. Nada foi salvo.':e&&e.code==='invalid_argument'?'Você não tem permissão para alterar, ou o dado é inválido.':'Não foi possível salvar. Confira a conexão e tente de novo.')};
 const comHist=(o,a)=>[...(o.hist||[]),{em:new Date().toISOString(),a}].slice(-100);
-async function upd(id,p,a,quiet){const o=M.get(id);if(!o||!db)return false;const prev={};for(const k in p)prev[k]=o[k]??null;
-  try{await db.doc('ordens/'+id).update({...p,hist:comHist(o,a)});if(!quiet)toast(`${nomeOS(o)}: ${a}`,()=>upd(id,prev,'ação desfeita: '+a,true));return true}catch(e){falha(e);return false}}
+const rbN=R=>String(R||'').trim().toUpperCase().replace(/\s+/g,' ');
+const rbList=v=>String(v||'').split('/').map(rbN).filter(Boolean);
+function rbDono(R,id){const b=RBO.get(R);if(!b)return '';if(b.inut)return 'foi inutilizado no BLINDA+ (trocado por '+String(b.inut).split('|')[0]+')';if(b.inst&&b.idx!=='os:'+id)return 'já pertence à '+(String(b.idx||'').startsWith('os:')?'':'instalação ')+b.inst;return ''}
+async function rbPrende(id,v){if(!rbdb)return;const o=M.get(id),now=new Date().toISOString();if(!o)return;for(const R of rbList(v)){const b=RBO.get(R);if(b&&b.inst)continue;try{await rbdb.doc('rdus/'+rbId(R)).set({rdu:R,inst:nomeOS(o),idx:'os:'+id,livre:false,em:now,origem:b?'os':'osman',grupo:nomeOS(o),criado:b&&b.criado||'',tok:'',inut:''})}catch(e){}}}
+async function upd(id,p,a,quiet){const o=M.get(id);if(!o||!db)return false;if(p&&p.rdu){const m=rbList(p.rdu).map(R=>[R,rbDono(R,id)]).find(x=>x[1]);if(m){const t=`O RDU ${m[0]} ${m[1]}. Use outro RDU.`;const fe=$('fe');if(fe)fe.textContent=t;toast(t);return false}}const prev={};for(const k in p)prev[k]=o[k]??null;
+  try{await db.doc('ordens/'+id).update({...p,hist:comHist(o,a)});if(p&&p.rdu)rbPrende(id,p.rdu);if(!quiet)toast(`${nomeOS(o)}: ${a}`,()=>upd(id,prev,'ação desfeita: '+a,true));return true}catch(e){falha(e);return false}}
 
 /* ---------- arquivar e desarquivar ---------- */
 async function arquiva(id,sim,b){const o=M.get(id);if(!o)return;const L=[],em=hoje();
@@ -171,7 +176,7 @@ function cardA(o){const n=nivel(o),i=esc(o.id),fim=!!o.orc&&!o.ca,rs=resps(o),ET
   return `<article class="os ${n} ${fim||o.ca||o.arq?'fim':''}"${n==='red'?' style="display:flex"':''}><p class="tg ${fim?'ok':o.tpj||''}">${esc(o.ca?'Cancelado':fim?'Concluído em '+br(o.orc.em):TPJ[o.tpj]||'Projeto')}${fim||o.ca?'':' · '+esc(o.ali||'')}${o.arq?' · Arquivado':''}</p><div class="top"><h3><button class="open" data-a="ver" data-id="${i}">${esc(nomeOS(o))}</button></h3>${!ativa(o)||!lim(o)?'':`<span class="chip"${n==='red'?' style="background:#fff;color:#8f1512"':''}>${esc(prazo(o))}</span>`}</div>
   <p class="ad">${esc(lugar(o)||'Sem endereço')}</p><div class="meta">${o.km!=null&&o.km!==''?`<span>${kmf(o.km)}${o.cpa?` · cabo ${o.cde?esc(o.cde)+' → ':''}${esc(o.cpa)}`:''}</span>`:''}${o.p0||o.p1?`<span>Poste ${esc(o.p0||'?')} → ${esc(o.p1||'?')}</span>`:''}${lim(o)?`<span>${o.pi?'Prazo interno':'Prazo'} ${br(lim(o))}</span>`:''}${rduDe(o)||fim&&o.orc.valor!=null?`<span>${[rduDe(o)&&esc(rduTx(o)),fim&&o.orc.valor!=null&&esc(BRL.format(o.orc.valor))].filter(Boolean).join(' · ')}</span>`:''}${o.ca?`<span>${esc(o.ca.motivo)}</span>`:''}${o.arq?`<span>Arquivado em ${br(o.arq.em)}</span>`:''}</div>
   ${ET.length?`<ul class="etl">${ET.slice(0,4).map(e=>`<li><span>${esc(e.t)}</span><b>${feitos(e)}/${e.it.length}</b><i style="--p:${Math.round(feitos(e)/e.it.length*100)}%"></i></li>`).join('')}</ul>`:''}${steps(o)}
-  <div class="rsp"><span>${rs.length?`${rs.length>1?'Responsáveis':'Responsável'}: <b>${esc(rs.join(', '))}</b>`:'Sem responsável'}</span>${ativa(o)?`<button data-a="resp" data-id="${i}">${rs.length?'Alterar':'Escolher'}</button>`:''}</div><div class="foot">${prox(o)}<button class="btn" data-a="ver" data-id="${i}">Ver card</button></div></article>`}
+  <div class="rsp"><span>${rs.length?`${rs.length>1?'Responsáveis':'Responsável'}: <b>${esc(rs.join(', '))}</b>`:'Sem responsável'}</span>${ativa(o)?`<button data-a="resp" data-id="${i}">${rs.length?'Alterar':'Escolher'}</button>`:''}</div><div class="foot">${prox(o)}${rbBtn(o)}<button class="btn" data-a="ver" data-id="${i}">Ver card</button></div></article>`}
 const PO=['ext','rec','man'];
 function drawSub(){const p=M.get(SUB);if(!p){SUB=null;return draw()}const L=filhos(SUB),V_=L.filter(o=>!fora(o)),ok=V_.filter(o=>o.orc).length,km=k=>V_.filter(o=>o.tpj===k&&typeof o.km==='number').reduce((a,o)=>a+o.km,0),i=esc(p.id);
   $('sh').innerHTML=`<h2>${esc(nomeOS(p))}</h2>${p.ca?`<p class="ban g">Pedido cancelado: ${esc(p.ca.motivo)}</p>`:''}${p.arq?`<p class="ban g">Pedido arquivado em ${br(p.arq.em)}. Ao desarquivar um card, o pedido também volta.</p>`:''}<p class="pgr"><b>${ok}/${V_.length}</b><span>cards concluídos</span><span>Extensão ${kmf(km('ext'))||'0 km'}</span><span>Recondutoramento ${kmf(km('rec'))||'0 km'}</span></p><div class="bar" style="--p:${V_.length?Math.round(ok/V_.length*100):0}%"></div><div class="acts">${dl&&L.length?`<button class="btn pri" data-a="xls" data-id="${i}">Gerar planilha Excel</button>`:''}<button class="btn" data-a="ver" data-id="${i}">Dados gerais</button>${p.arq?'':`<button class="btn" data-a="novoc" data-id="${i}">Novo card</button>`}${btArq(p)}</div>`;
@@ -189,7 +194,7 @@ const ordA=L=>[...L].sort((a,b)=>(SF.o==='ali'?String(a.ali||'~').localeCompare(
 function card(o){if(ehSE(o))return cardSE(o);const n=nivel(o),s=st(o),d=dias(lim(o)),of=ehOf(o),ttl=`<h3><button class="open" data-a="ver" data-id="${esc(o.id)}">${esc(nomeOS(o))}</button></h3>`;
   const corpo=`<div><p class="nm">${esc(o.nome||'Sem nome')}</p><p class="ad">${esc(lugar(o)||'Sem endereço')}</p></div><div class="meta">${ehT(o)||of?(o.os?`<span>OS ${esc(o.os)}</span>`:'')+(o.uc?`<span>UC ${esc(o.uc)}</span>`:''):`<span>UC ${esc(o.uc||'não informada')}</span>`}${origem(o)&&origem(o)!=='OS'?`<span>Origem: ${esc(origem(o))}</span>`:''}<span><span class="nw">Início ${br(o.ab)||'—'}</span>${o.pz||!o.pi&&!ehT(o)?` · <span class="nw">Prazo ${br(o.pz)||'—'}</span>`:''}${o.pi?` · <span class="nw">Prazo interno ${br(o.pi)}</span>`:''}</span>${rduDe(o)?`<span>${esc(rduTx(o))}</span>`:''}${o.orc?`<span>Concluída em ${br(o.orc.em)}${o.orc.valor!=null?' · '+esc(BRL.format(o.orc.valor)):''}</span>`:''}${o.ca?`<span>Cancelada em ${br(o.ca.em)}: ${esc(o.ca.motivo)}</span>`:''}${o.arq?`<span>Arquivado em ${br(o.arq.em)}</span>`:''}</div>`;
   const ET=ehT(o)?o.etps||[]:[],tg=ehT(o)?`<p class="tg">Pedido técnico${o.ali?' · Alimentador '+esc(o.ali):''}</p>`:'',et=ET.length?`<ul class="etl">${ET.slice(0,4).map(e=>`<li><span>${esc(e.t)}</span><b>${feitos(e)}/${e.it.length}</b><i style="--p:${Math.round(feitos(e)/e.it.length*100)}%"></i></li>`).join('')}${ET.length>4?`<li><span>mais ${ET.length-4} etapa${ET.length>5?'s':''}</span></li>`:''}</ul>`:'';
-  const rs=resps(o),pe=`<div class="rsp"><span>${rs.length?`${rs.length>1?'Responsáveis':'Responsável'}: <b>${esc(rs.join(', '))}</b>`:'Sem responsável'}</span>${ativa(o)?`<button data-a="resp" data-id="${esc(o.id)}">${rs.length?'Alterar':'Escolher'}</button>`:''}</div><div class="foot">${prox(o)}<button class="btn" data-a="ver" data-id="${esc(o.id)}">Ver ${tp(o)}</button></div>`;
+  const rs=resps(o),pe=`<div class="rsp"><span>${rs.length?`${rs.length>1?'Responsáveis':'Responsável'}: <b>${esc(rs.join(', '))}</b>`:'Sem responsável'}</span>${ativa(o)?`<button data-a="resp" data-id="${esc(o.id)}">${rs.length?'Alterar':'Escolher'}</button>`:''}</div><div class="foot">${prox(o)}${rbBtn(o)}<button class="btn" data-a="ver" data-id="${esc(o.id)}">Ver ${tp(o)}</button></div>`;
   if(n==='red')return `<article class="os red">${tg}<p class="days">${d<0?`vencida há<b>${-d}</b>dia${d===-1?'':'s'}`:d===0?'vence<b>0</b>hoje':`${d===1?'falta':'faltam'}<b>${d}</b>dia${d===1?'':'s'}`}</p><div class="body">${ttl}${corpo}</div>${et}${steps(o)}${pe}</article>`;
   return `<article class="os ${n}">${tg}<div class="top">${ttl}<span class="chip">${esc(ativa(o)?prazo(o):ST[s])}</span></div>${corpo}${et}${steps(o)}${pe}</article>`}
 const achou=o=>{const q=norm(Q);if(!q)return true;const t=norm([...(ehSE(o)?filhos(o.id).flatMap(x=>[nomeOS(x),x.end,x.p0,x.p1,rduDe(x),txEt(x.etps)]):[]),o.os,o.osAnt,o.uc,o.proto,o.nome,o.end,o.bairro,o.tel,o.email,o.ref,o.obs,o.ass,o.ali,txEt(o.etps),...resps(o),rduDe(o)].join(' ')),dg=s=>s.replace(/\D/g,'');return t.includes(q)||(dg(q).length>3&&!/[A-Z]/.test(q)&&dg(t).includes(dg(q)))};
@@ -548,12 +553,28 @@ async function salvaOrc(id,b){const o=M.get(id),f=[];
   const R={man:false,f,x,rdu:String(g('p16')??''),valor:g('p26')??null,arq:B?.arq||o.orc?.arq||'',em:tem?o.orc.em:h},p={orc:R};if(R.rdu)p.rdu=R.rdu;if(!tem&&!o.pai)p.arq={em:h,com:false};if(!o.pe)p.pe=okD(g('p3'))&&g('p3')<=h?g('p3'):h;
   if(await upd(id,p,tem?`orçamento ${B?.arq&&B.modo==='soma'?'adicional somado':'revisado'}`:o.pai?'orçamento incluído, concluído':'orçamento incluído, finalizado e arquivado')){B=null;tem?ver(id):fechar()}else b.disabled=false}
 
+
+/* ---------- RDU do repositório (mesmo repositório do BLINDA+) ---------- */
+const rbId=R=>String(R).trim().toUpperCase().replace(/\s+/g,' ').replace(/[^A-Z0-9_-]/g,'_').slice(0,140)||'_';
+const rbLivres=()=>[...RBO.values()].filter(b=>b.livre&&!b.inst&&!b.inut).sort((a,b)=>String(a.rdu).localeCompare(String(b.rdu),'pt-BR',{numeric:true}));
+const rbBtn=o=>rbdb&&ativa(o)&&!ehSE(o)&&!rduDe(o)?`<button class="btn rbp" data-a="rdurb" data-id="${esc(o.id)}" title="Puxar o próximo RDU livre do Repositório de RDU">⇣ RDU do repositório</button>`:'';
+function rdurb(id){const o=M.get(id);if(!o)return;const L=rbLivres();
+  abrir({m:'rdurb',id},`${cab('RDU do repositório')}<div class="db"><p><b>${esc(nomeOS(o))}</b><br>${esc(lugar(o)||o.nome||'')}</p>${L.length?`<p>Próximo RDU livre: <b style="font-size:20px">${esc(L[0].rdu)}</b></p><p class="hint">Ao confirmar, este RDU fica preso a esta ${ehA(o)?'subcard':'ordem de serviço'} e sai dos livres do Repositório de RDU: o BLINDA+ não poderá mais usá-lo. Restam ${L.length-1} livre(s) depois deste.</p>`:'<p class="hint">O Repositório de RDU não tem RDU livre agora. Peça para incluir novos números no módulo Repositório de RDU.</p>'}</div><div class="df"><p class="err" id="fe" role="alert" style="flex:1 1 100%"></p><button class="btn" data-a="fechar">Cancelar</button>${L.length?`<button class="btn pri" data-a="rdurbok">Usar ${esc(L[0].rdu)}</button>`:''}</div>`)}
+async function rdurbok(b){const id=V&&V.id,o=M.get(id);if(!o||!rbdb)return;if(rduDe(o)){fechar();return}b.disabled=true;
+  for(const x of rbLivres()){const tok=Math.random().toString(36).slice(2),ref=rbdb.doc('rdus/'+rbId(x.rdu));
+    try{await ref.set({rdu:x.rdu,inst:nomeOS(o),idx:'os:'+id,livre:false,em:new Date().toISOString(),origem:'os',grupo:nomeOS(o),criado:x.criado||'',tok,inut:''});
+      const g=await ref.get(),v=g.exists?g.data():null;if(!v||v.tok!==tok)continue;
+      if(await upd(id,{rdu:x.rdu},'RDU '+x.rdu+' puxado do repositório',true)){toast(`${nomeOS(o)}: RDU ${x.rdu} puxado do repositório`);fechar()}else b.disabled=false;return}
+    catch(e){falha(e);b.disabled=false;return}}
+  $('fe').textContent='Não há RDU livre no repositório agora.';b.disabled=false}
+
 /* ---------- ações ---------- */
 let arm=0;
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;try{localStorage.setItem('os-tab',tab)}catch(x){}draw();return}
   const m=e.target.closest('[data-mot]');if(m){$('c-mot').value=m.dataset.mot;$('c-mot').focus();return}
   const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const id=b.dataset.id,a=b.dataset.a;
   if(a==='fechar')fechar();else if(a==='entra'){if(!SUB)volY=scrollY;SUB=id;SF={q:'',a:'',p:'',s:'',r:'',o:SF.o,v:false};$('sq').value='';fechar();draw();scrollTo(0,0)}else if(a==='sai'){SUB=null;draw();scrollTo(0,volY)}else if(a==='novoc')form(null,null,id);else if(a==='limpaf'){SF={q:'',a:'',p:'',s:'',r:'',o:SF.o,v:false};$('sq').value='';draw()}else if(a==='xls')planilha(id,b);
+  else if(a==='rdurb')rdurb(id);else if(a==='rdurbok')rdurbok(b);
   else if(a==='arq'||a==='desarq')arquiva(id,a==='arq',b);
   else if(a==='concl')upd(id,{orc:{f:[],x:[],rdu:'',valor:null,arq:'',em:hoje(),man:true}},'concluído sem orçamento');
   else if(a==='volta')voltar();else if(a==='tec')tec(id,b.dataset.vd);else if(a==='tadd')tadd();else if(a==='resp')resp(id,b.dataset.vd);else if(a==='respok')respok(b);else if(a==='baixa')baixa(id,b.dataset.x);
@@ -577,7 +598,7 @@ D.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='f-cls')mostraCl();
   else if(t.dataset.it){const id=V.id,[x,z]=t.dataset.it.split('.').map(Number),E=structuredClone(M.get(id).etps),e=E[x];e.it[z].ok=t.checked;upd(id,{etps:E},`${e.t.slice(0,60)}${sozinha(e)?'':', item '+(z+1)}: ${t.checked?'concluído':'reaberto'}`,true).then(ok=>{if(!ok&&V)ver(id,1)})}
   else if(t.dataset.c==='pe'&&t.checked){t.checked=false;proj(V.id,1)}
-  else if(t.dataset.r){const x=limpaRdu(t.value);upd(V.id,{rdu:x},x?'RDU: '+x:'RDU removido')}
+  else if(t.dataset.r){const x=limpaRdu(t.value);upd(V.id,{rdu:x},x?'RDU: '+x:'RDU removido').then(ok=>{if(!ok&&V)ver(V.id,1)})}
   else if(t.dataset.c){const k=t.dataset.c,l=k==='lev'?'levantamento':'projeto';upd(V.id,{[k]:t.checked?hoje():null},t.checked?l+' realizado':l+' desmarcado').then(r=>{if(!r&&V)ver(V.id,1)})}
   else if(t.dataset.d){if(!okD(t.value)){ver(V.id,1);return}upd(V.id,{[t.dataset.d]:t.value},`data do ${t.dataset.d==='lev'?'levantamento':'projeto'}: ${br(t.value)}`)}});
 $('bNova').onclick=()=>form(null);
@@ -601,6 +622,7 @@ function restaura(){if(!ready||!volta)return;const d=volta;volta=null;FC=d.FC||'
   use('sample').then(async x=>{if(!x)return;const l=await x.limits().catch(()=>null);if(l?.images)ai=x});
   const tm=setTimeout(()=>{if(!ready)aviso('Os dados ainda não chegaram. Confira a conexão; a lista aparece assim que responder.')},10000);
   db=await use('db');if(!db){clearTimeout(tm);aviso('Entre no Projilista para ver e cadastrar as OS.');return}
+  use('rdus').then(r=>{rbdb=r;if(r)r.collection('rdus').onSnapshot(q=>{RBO=new Map(q.docs.map(d=>{const v=d.data()||{};return [String(v.rdu||d.id).toUpperCase(),v]}));if(ready)draw()},()=>{})}).catch(()=>{});
   db.collection('tecnicos').onSnapshot(s=>{T=new Map(s.docs.map(d=>[d.id,d.data()]));draw();const l=$('tl');if(V?.m==='tec'&&l&&!(document.activeElement?.dataset?.t))l.innerHTML=lista();if(V?.m==='ver')ver(V.id,1)},e=>console.error(e));
   db.collection('ordens').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length&&!ready)return;clearTimeout(tm);M=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));ready=true;$('bNova').disabled=$('bTec').disabled=false;draw();if(V?.m==='ver')ver(V.id,1);restaura()},e=>{clearTimeout(tm);console.error(e);$('bNova').disabled=true;if(!ready)aviso('Não foi possível carregar as OS. Feche e abra a página de novo.');else toast('A conexão com os dados caiu. Reabra a página para continuar.')});
 })();
