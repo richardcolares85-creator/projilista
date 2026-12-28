@@ -46,7 +46,7 @@ code{font-size:12px;word-break:break-all}
 
 <section class="card" id="painel" hidden>
  <h2>Gerar backup</h2>
- <p>Lê todas as coleções do Firestore usadas pelo Projilista (Tarefas, perfis, configurações, notificações e BLINDA+) e baixa um arquivo <b>.json</b> com o conteúdo completo, para guardar ou enviar à TI.</p>
+ <p>Lê todas as coleções do Firestore usadas pelo Projilista (Tarefas, perfis, configurações, notificações, BLINDA+ e Ordens de serviço) e baixa um arquivo <b>.json</b> com o conteúdo completo, para guardar ou enviar à TI.</p>
  <p class="mu">Os dados de Projetos, Obras e Queda de tensão ficam em cada celular e não estão no banco; para eles, use a exportação de relatórios do próprio app. As contas de login (Firebase Authentication) não entram neste arquivo.</p>
  <p class="mu">Conectado como <b id="who"></b>. <button class="sec" id="sair" type="button" style="margin:0 0 0 6px;min-height:32px;padding:0 10px">Sair</button></p>
  <button id="go" type="button">Gerar e baixar backup</button>
@@ -63,7 +63,8 @@ const $=s=>document.querySelector(s);
 // Coleções usadas pelo app (o SDK do navegador não consegue listar as coleções raiz)
 const COLECOES=["perfis","cfg","config","tarefas","comentarios","mail",
  "blinda/dados/base","blinda/dados/config","blinda/dados/edicoes","blinda/dados/novas","blinda/dados/removidas","blinda/dados/expurgo","blinda/dados/rdus",
- "blinda/dados/levgrupos","blinda/dados/projgrupos","blinda/dados/proggrupos"];
+ "blinda/dados/levgrupos","blinda/dados/projgrupos","blinda/dados/proggrupos","blinda/dados/metas",
+ "os/dados/ordens","os/dados/tecnicos"];
 const NADA=function(){},T=firebase.firestore.Timestamp||NADA,G=firebase.firestore.GeoPoint||NADA,DR=firebase.firestore.DocumentReference||NADA;
 function ser(v){if(v===null||typeof v!=="object")return v;
  if(v instanceof T)return{__tipo:"timestamp",iso:v.toDate().toISOString(),s:v.seconds,ns:v.nanoseconds};
