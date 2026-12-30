@@ -28,6 +28,8 @@ select,input[type=number],input[type=search]{width:100%;height:36px;border:1px s
 .tl{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}.tl button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:6px 8px;font:13px Inter;cursor:pointer}.tl button:hover{background:var(--head)}.tl small{display:block;color:var(--mute);font-size:11.5px}.tl p{margin:6px 8px;font-size:12px;color:var(--mute)}
 #leg{background:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:12px;line-height:1.7}
 header button{white-space:nowrap}@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52px 55vh 1fr}aside{order:3}header{gap:8px;padding:0 10px}header span{display:none}header button{padding:0 9px;font-size:12px}}
+.cx{margin-top:8px;padding-top:7px;border-top:1px solid var(--line,#ddd)}.cx label{display:flex;align-items:center;gap:6px;font-weight:700;color:#b23a26;cursor:pointer}.cx textarea{width:100%;min-height:54px;margin-top:6px;font:12.5px inherit;padding:5px;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.cx button{margin-top:6px;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;background:#b23a26;color:#fff}.cx button.rv{background:#257de0}.cx .cxa{margin-top:5px;font-size:12px;color:#8a5a00;background:#fff4d6;border-radius:6px;padding:5px 7px}.cx .cxe{color:#b23a26;font-size:12px;margin-top:4px}.cxon{color:#b23a26}
 </style></head><body>
 <header><b>BLINDA<i>+</i></b><span>Mapa das instalações</span><div class="sp"></div><button id="reload" title="Busca de novo os dados do BLINDA+">↻ Atualizar dados</button><button id="fit">Enquadrar</button></header>
 <aside>
@@ -45,7 +47,7 @@ header button{white-space:nowrap}@media(max-width:760px){body{grid-template-colu
   <h4>Em grupo de</h4><div class="chips" id="fgr"></div>
   <h4>Status do projeto</h4><div class="chips" id="fsp"></div>
   <h4>Status da obra</h4><div class="chips" id="fso"></div>
-  <h4>Outros</h4><label class="ck"><input type="checkbox" id="fexp"> Incluir expurgadas</label>
+  <h4>Outros</h4><label class="ck"><input type="checkbox" id="fexp"> Incluir expurgadas</label><label class="ck"><input type="checkbox" id="fcanc"> Só instalações canceladas</label>
   <button class="clr" id="clr">Limpar filtros</button>
   <h4>Transformadores · classificar</h4><div class="tsrt" id="tsrt"></div><div class="tl" id="tl"></div>
 </aside>
@@ -71,10 +73,10 @@ usarBase('Ruas');L.control.layers(base,null,{position:'topright'}).addTo(map);
 const pts=L.layerGroup().addTo(map),lbs=L.layerGroup().addTo(map);
 const leg=L.control({position:'bottomright'});leg.onAdd=()=>{const d=L.DomUtil.create('div');d.id='leg';d.innerHTML='<b>Status da obra</b><br>'+Object.entries(COL).map(([k,c])=>`<span class="dot" style="background:${c}"></span> ${k.charAt(0)+k.slice(1).toLowerCase()}`).join('<br>');return d};leg.addTo(map);
 let SEL=null;
-function load(){try{D=Array.from(window.opener&&window.opener.__blMapData?window.opener.__blMapData():[]);SEL=window.opener&&window.opener.__blMapInfo?window.opener.__blMapInfo():null}catch(e){D=[]}
+function load(nofit){try{D=Array.from(window.opener&&window.opener.__blMapData?window.opener.__blMapData():[]);SEL=window.opener&&window.opener.__blMapInfo?window.opener.__blMapInfo():null}catch(e){D=[]}
   if(!D.length){$('cnt').innerHTML='Sem dados. Abra o mapa pelo botão 🗺 Mapa do BLINDA+.';return}
   const anos=[...new Set(D.map(d=>d.a).filter(Boolean))].sort().reverse();$('fano').innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>`<option${F.ano===a?' selected':''}>${esc(a)}</option>`).join('');
-  drawBai();draw(true)}
+  drawBai();draw(!nofit)}
 /* contagem ao lado de cada opção: só o que está filtrado, considerando todos os outros filtros menos o do próprio grupo; opção zerada fica cinza */
 function facets(){const pot=[...new Set(D.map(d=>d.k).filter(v=>v!=null))].sort((a,b)=>a-b),Dp=D.filter(d=>passEx(d,'p'));
   $('fpot').innerHTML=pot.map(p=>{const n=Dp.filter(d=>d.k===p).length;return `<label${n?'':' class="z"'}><input type="checkbox" data-p="${p}"${F.p.has(String(p))?' checked':''}> ${fmt(p)} kVA <small style="color:#888">(${n.toLocaleString('pt-BR')})</small></label>`}).join('')||'<small>—</small>';
@@ -85,13 +87,19 @@ function chips(id,C,S,todos,vals){const tem=new Set(todos),n={};for(const v of v
 function grOf(d){const g=d.g||[];return g.length?g:['nenhum']}
 function grChips(){const n={};for(const d of D)if(passEx(d,'g'))for(const k of grOf(d))n[k]=(n[k]||0)+1;
   $('fgr').innerHTML=Object.keys(GRP).map(k=>`<button type="button" data-gr="${k}" class="${[F.g.has(k)&&'on',!n[k]&&'z'].filter(Boolean).join(' ')}" title="${k==='nenhum'?'Instalações que não estão em nenhum grupo de levantamento, projeto ou programação nem em obra':'Instalações que estão num grupo da Visão '+GRP[k][0]}"><span class="dot" style="background:${GRP[k][1]}"></span>${GRP[k][0]} · ${(n[k]||0).toLocaleString('pt-BR')}</button>`).join('')}
-function passEx(d,sk){if(sk!=='g'&&F.g.size&&!grOf(d).some(k=>F.g.has(k)))return false;if(!F.exp&&d.x)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(sk!=='p'&&F.p.size&&!F.p.has(String(d.k)))return false;
+function passEx(d,sk){if(sk!=='g'&&F.g.size&&!grOf(d).some(k=>F.g.has(k)))return false;if(!F.exp&&d.x)return false;if(!!F.canc!==!!d.c)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(sk!=='p'&&F.p.size&&!F.p.has(String(d.k)))return false;
   if(F.umin!==''&&!(d.u>=+F.umin))return false;if(F.umax!==''&&!(d.u<=+F.umax))return false;if(sk!=='sp'&&F.sp.size&&!F.sp.has(d.sp))return false;if(sk!=='so'&&F.so.size&&!F.so.has(d.so))return false;return true}
 const pass=d=>passEx(d,'')
 function pop(d){return `<div class="pp"><b>${esc(d.i)}</b>${d.et?' <small>· '+d.et.length+' etapas</small>':''}<br>${esc(d.b)} · ${esc(d.a)}<table>
   <tr><td>Potência</td><td>${fmt(d.k)} kVA</td></tr><tr><td>Qtde UC</td><td>${fmt(d.u)}</td></tr><tr><td>% UC blindada</td><td>${d.pb==null?'—':fmt(d.pb)+'%'}</td></tr>
   ${d.et?d.et.map(e=>`<tr><td>Etapa ${e.n}</td><td>${esc(e.rdu||'sem RDU')} · ${esc(e.so)}</td></tr>`).join(''):`<tr><td>RDU</td><td>${esc(d.rdu||'—')}</td></tr>`}<tr><td>Grupos</td><td>${esc(grOf(d).map(k=>GRP[k][0]).join(', '))}</td></tr><tr><td>Projeto</td><td>${esc(d.sp)}</td></tr><tr><td>Obra</td><td>${esc(d.so)}</td></tr>${d.med?`<tr><td>Medidor</td><td>${esc(d.med)}</td></tr>`:''}</table>
-  ${d.m?`<a href="${esc(d.m)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}</div>`}
+  ${d.m?`<a href="${esc(d.m)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}${cxHtml(d)}</div>`}
+/* cancelar a instalação (ou desfazer) pelo mapa: grava no BLINDA+ que abriu esta janela */
+const CXB=()=>window.opener&&window.opener.__blCanc;
+function cxHtml(d){if(!d.ids||!CXB())return '';const id=esc(d.ids.join('|'));
+  return d.c?`<div class="cx cxon" data-cid="${id}"><b>⊘ Instalação cancelada</b><br>Motivo: ${esc(d.cm||'—')}${d.cp||d.ce?`<br><small>${d.cp?'por '+esc(d.cp):''}${d.ce?' em '+esc(d.ce):''}</small>`:''}<br><button type="button" class="rv" data-cun>↺ Desfazer cancelamento</button><div class="cxe"></div></div>`
+    :`<div class="cx" data-cid="${id}"><label><input type="checkbox" data-cx> CANCELAR</label><div class="cxf" hidden><textarea data-cm placeholder="Motivo do cancelamento (obrigatório)"></textarea><div class="cxa" hidden></div><button type="button" data-cok>Confirmar cancelamento</button><div class="cxe"></div></div></div>`}
+function cxDone(msg,box){if(msg){box.querySelector('.cxe').textContent=msg;return}map.closePopup();load(true)}
 function draw(fit){cur=D.filter(pass);facets();pts.clearLayers();MK=new Map();
   for(const d of cur)MK.set(d,L.circleMarker([d.lat,d.lng],{radius:6,color:'#fff',weight:1.5,fillColor:COL[d.so]||'#c7c9d3',fillOpacity:.92}).bindPopup(()=>pop(d)).addTo(pts));tlist();
   const uc=cur.reduce((s,d)=>s+(d.u||0),0);$('cnt').innerHTML=`${cur.length.toLocaleString('pt-BR')} instalação(ões) no mapa<small>${uc.toLocaleString('pt-BR')} UC · de ${D.length.toLocaleString('pt-BR')} com localização</small>`+(SEL?`<small style="display:block;margin-top:4px;color:#7b5cc4;font-weight:700">${esc(SEL.txt)}${SEL.sem?' · '+SEL.sem.toLocaleString('pt-BR')+' sem localização (fora do mapa)':''}</small>`:'');
@@ -109,14 +117,19 @@ map.on('moveend zoomend',labels);
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.lb){LB[t.dataset.lb]=t.checked;return labels()}
   if(t.id==='fano')F.ano=t.value;else if(t.dataset.b!=null){t.checked?F.b.add(t.dataset.b):F.b.delete(t.dataset.b)}else if(t.dataset.p!=null){t.checked?F.p.add(t.dataset.p):F.p.delete(t.dataset.p)}
-  else if(t.id==='fumin')F.umin=t.value;else if(t.id==='fumax')F.umax=t.value;else if(t.id==='fexp')F.exp=t.checked;else return;draw(true)});
+  else if(t.id==='fumin')F.umin=t.value;else if(t.id==='fumax')F.umax=t.value;else if(t.id==='fexp')F.exp=t.checked;else if(t.id==='fcanc')F.canc=t.checked;else return;draw(true)});
 $('fbq').oninput=drawBai;
-document.addEventListener('click',e=>{const ts=e.target.closest('[data-ts]');if(ts){const [k,d]=ts.dataset.ts.split(':');TS={k,d:+d};$('tl').scrollTop=0;return tlist()}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cx!=null){const box=t.closest('.cx'),f=box.querySelector('.cxf');f.hidden=!t.checked;if(!t.checked)return;
+  const inf=CXB().info(box.dataset.cid.split('|')),a=box.querySelector('.cxa');if(inf.ro){box.querySelector('.cxe').textContent=inf.ro;box.querySelector('[data-cok]').disabled=true}
+  if(inf.grupos.length){a.hidden=false;a.innerHTML='⚠ Esta instalação está em: <b>'+inf.grupos.map(esc).join(', ')+'</b>. Ao confirmar, ela é cancelada e sai desses grupos.';box.querySelector('[data-cok]').textContent='Confirmar: cancelar e tirar dos grupos'}
+  setTimeout(()=>box.querySelector('[data-cm]').focus(),30)}});
+document.addEventListener('click',e=>{const ok=e.target.closest('[data-cok]');if(ok){const box=ok.closest('.cx'),m=box.querySelector('[data-cm]').value.trim();if(!m){box.querySelector('.cxe').textContent='Informe o motivo do cancelamento.';box.querySelector('[data-cm]').focus();return}return cxDone(CXB().cancelar(box.dataset.cid.split('|'),m),box)}
+  const un=e.target.closest('[data-cun]');if(un){const box=un.closest('.cx');return cxDone(CXB().reativar(box.dataset.cid.split('|')),box)}const ts=e.target.closest('[data-ts]');if(ts){const [k,d]=ts.dataset.ts.split(':');TS={k,d:+d};$('tl').scrollTop=0;return tlist()}
   const gr=e.target.closest('[data-gr]');if(gr){const k=gr.dataset.gr;F.g.has(k)?F.g.delete(k):F.g.add(k);gr.classList.toggle('on');return draw(true)}
   const ti=e.target.closest('[data-ti]');if(ti){const d=(tlist.S||[])[+ti.dataset.ti],m=d&&MK.get(d);if(m){map.setView([d.lat,d.lng],Math.max(map.getZoom(),17));m.openPopup()}return}
   const c=e.target.closest('[data-c]');if(c){const S=c.parentElement.id==='fsp'?F.sp:F.so,k=c.dataset.c;S.has(k)?S.delete(k):S.add(k);c.classList.toggle('on');draw(true)}});
-$('clr').onclick=()=>{F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),g:new Set(),exp:false};$('fumin').value='';$('fumax').value='';$('fexp').checked=false;$('fbq').value='';load()};
-$('reload').onclick=load;$('fit').onclick=()=>{if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05),{maxZoom:17})};
+$('clr').onclick=()=>{F={ano:'',b:new Set(),p:new Set(),umin:'',umax:'',sp:new Set(),so:new Set(),g:new Set(),exp:false,canc:false};$('fumin').value='';$('fumax').value='';$('fexp').checked=false;$('fcanc').checked=false;$('fbq').value='';load()};
+$('reload').onclick=()=>load();$('fit').onclick=()=>{if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05),{maxZoom:17})};
 load();
 }})();
 </script></body></html>

@@ -713,6 +713,7 @@ function migrate(sc){const a=sc.cols.find(c=>c.id==='c20'),b=sc.cols.find(c=>c.i
   if(!(sc.v>=19)){sc.v=19;if(!sc.cols.some(c=>c.id==='m1')){const at=sc.cols.reduce((k,c,i)=>grp(c)==='levantamento'?i:k,-1)+1||sc.cols.length;sc.cols.splice(at,0,{id:'m1',name:'NUMERO DO MEDIDOR',g:'levantamento',t:'texto',w:170},{id:'m2',name:'TIPO DE MEDIDOR',g:'levantamento',t:'lista',opts:['SGREDE','POWER MANAGER','EASYTRAFO'],w:170})}}
   if(!(sc.v>=20)){sc.v=20;const U=c=>relNorm(c.name).trim(),miss=RELC.filter(([,n])=>!sc.cols.some(c=>U(c)===relNorm(n)));let at=-1;sc.cols.forEach((c,i)=>{if(/^UC LIGADA DOE/.test(U(c)))at=i});if(at<0)at=sc.cols.findIndex(c=>c.id==='o42');at=at<0?sc.cols.length:at+1;
     sc.cols.splice(at,0,...miss.map(([k,n],i)=>({id:'w'+(i+1),name:n,g:'obra',t:k==='trf'?'texto':'numero',w:k==='trf'?260:Math.max(150,Math.min(260,n.length*8))})))}
+  if(!(sc.v>=21)){sc.v=21;if(!sc.cols.some(c=>c.id==='x1')){let at=sc.cols.findIndex(c=>c.id==='c4');if(at<0)at=sc.cols.reduce((k,c,i)=>grp(c)==='base'?i:k,-1);sc.cols.splice(at+1,0,{id:'x1',name:'INSTALACAO CANCELADA',t:'lista',opts:['SIM'],w:180},{id:'x2',name:'MOTIVO DO CANCELAMENTO DA INSTALACAO',t:'texto',w:300})}}
   return sc}
 const colById=id=>schema.cols.find(c=>c.id===id);
 const findCol=(id,name)=>colById(id)||schema.cols.find(c=>c.name.toUpperCase()===name);
@@ -992,11 +993,11 @@ $('bRow').onclick=()=>!isAdmin?toast('Só administradores gerais mudam a estrutu
 rowsEl.addEventListener('click',e=>{const t=e.target.closest('.rn');if(!t)return;const vi=+t.dataset.rv,k=view[vi];if(k==null)return;
   if(editing)commit();select(vi,sel?sel.ci:0,false);
   openPop(`<div class="ttl">Linha ${vi+1}${typeof k==='string'?' · inserida':''}${etOf(k)?' · etapa '+etN(k):''}</div>
-  <button class="mi" data-a="prog">▦ Programações desta instalação</button>${etAdm()?(etOk(k)?'<button class="mi" data-a="etnew">＋ Nova etapa desta instalação</button>':`<button class="mi" disabled title="${esc(etWhy(k))}" style="opacity:.5">＋ Nova etapa <small class="vsub">(${esc(etWhy(k))})</small></button>`):''}${!isAdmin?'':isExp(k)?'<button class="mi" data-a="unexp">✓ Tornar não expurgada</button>':'<button class="mi" data-a="doexp">⊘ Marcar como expurgada</button>'}<div class="sep"></div>
+  <button class="mi" data-a="prog">▦ Programações desta instalação</button>${etAdm()?(etOk(k)?'<button class="mi" data-a="etnew">＋ Nova etapa desta instalação</button>':`<button class="mi" disabled title="${esc(etWhy(k))}" style="opacity:.5">＋ Nova etapa <small class="vsub">(${esc(etWhy(k))})</small></button>`):''}${isCanc(k)?'<button class="mi" data-a="uncanc">↺ Desfazer cancelamento da instalação</button>':''}${!isAdmin?'':isExpO(k)?'<button class="mi" data-a="unexp">✓ Tornar não expurgada</button>':'<button class="mi" data-a="doexp">⊘ Marcar como expurgada</button>'}<div class="sep"></div>
   <button class="mi" data-a="up">↥ Inserir linha acima</button><button class="mi" data-a="down">↧ Inserir linha abaixo</button><div class="sep"></div>
   <button class="mi danger" data-a="del">✕ Excluir linha</button>`,t);
   pop.onclick=ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;closePop();
-    if(a==='prog')progDialog(k);else if(a==='etnew')etAsk(k,{msg:'',go:x=>{const vi=view.indexOf(x);if(vi>=0)select(vi,0)}});else if(a==='unexp'){setExp([k],'NAO');toast('Instalação liberada · agora aparece em Projeto e Obras')}else if(a==='doexp'){setExp([k],'SIM');toast('Instalação marcada como expurgada')}else if((a==='up'||a==='down'||a==='del')&&!isAdmin)toast('Só administradores gerais mudam a estrutura da base.');else if(a==='up')insertRow(k,'above');else if(a==='down')insertRow(k,'below');else if(a==='del')deleteRow(k)}});
+    if(a==='prog')progDialog(k);else if(a==='etnew')etAsk(k,{msg:'',go:x=>{const vi=view.indexOf(x);if(vi>=0)select(vi,0)}});else if(a==='uncanc'){if(!cancPode()){toast(cancMsg());return}const R=active.filter(x=>isCanc(x)&&instKey(x)===instKey(k));cancSet(R.flatMap(reatCells));toast('Cancelamento desfeito · a instalação volta a ficar disponível')}else if(a==='unexp'){setExp([k],'NAO');toast('Instalação liberada · agora aparece em Projeto e Obras')}else if(a==='doexp'){setExp([k],'SIM');toast('Instalação marcada como expurgada')}else if((a==='up'||a==='down'||a==='del')&&!isAdmin)toast('Só administradores gerais mudam a estrutura da base.');else if(a==='up')insertRow(k,'above');else if(a==='down')insertRow(k,'below');else if(a==='del')deleteRow(k)}});
 
 /* ---------- classificar ---------- */
 function sortDialog(){let lv=prefs.sort.map(s=>({...s}));if(!lv.length)lv=[{id:(cols[sel?sel.ci:0]||schema.cols[0]).id,dir:'asc'}];
@@ -1483,7 +1484,7 @@ let downloads=null;
 async function initUser(){try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;USR=u;isAdmin=mode==='local'?true:!!(u&&await u.canEdit());if(u&&u.id)ME=String(await u.id()||'')}catch(e){}cadBtn();if(!$('home').hidden)homeRes()}
 async function initDownloads(){try{downloads=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}$('bExp').hidden=!downloads;if(!$('home').hidden)homeQueue()}
 /* abas de histórico na exportação */
-function jusIds(rows){const S=new Set();for(const r of rows){const j=jget(r,'_jus');if(j)for(const k in j)if(j[k]&&j[k].id)S.add(j[k].id);for(const id of ['_sth','_pjh','_conc'])for(const e of (jget(r,id)||[]))if(e&&(e.por||(e.rep&&e.rep.por)))S.add(e.por||e.rep.por);const rp=jget(r,'_reprog');if(rp&&rp.por)S.add(rp.por)}return [...S]}
+function jusIds(rows){const S=new Set();for(const r of rows){const j=jget(r,'_jus');if(j)for(const k in j)if(j[k]&&j[k].id)S.add(j[k].id);for(const id of ['_sth','_pjh','_conc','_canc'])for(const e of (jget(r,id)||[]))if(e&&(e.por||(e.rep&&e.rep.por)))S.add(e.por||e.rep.por);const rp=jget(r,'_reprog');if(rp&&rp.por)S.add(rp.por)}return [...S]}
 function histSheets(wb,rows){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),g=(r,id)=>{const c=colById(id);return c?String(val(r,c)??''):''},
     dt=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):(v||'')},
     J=(r,id)=>{try{const v=raw(r,{id});return v?JSON.parse(v):null}catch(e){return null}},
@@ -1514,6 +1515,8 @@ function histSheets(wb,rows){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c
    add('JUSTIFICATIVAS',[...H0,'COLUNA','JUSTIFICATIVA','PREENCHIDA POR','EM'],JS)}
   {const RL=[];for(const r of rows)for(const e of (J(r,'_rel')||[]))RL.push([...id(r),dt(e.data),e.sm||'',e.st==='CONCLUIDO'?'CONCLUIDA':e.st||'',e.por?porTxt(e.por):'',dt(e.em),...RELC.map(([k])=>e.v&&e.v[k]!=null?e.v[k]:''),e.txt||'']);
     add('RELATORIOS DE OBRA',[...H0,'DATA DA PROGRAMACAO','SM','STATUS','REGISTRADO POR','EM',...RELC.map(x=>x[1]),'TEXTO DO RELATORIO'],RL)}
+  {const CN=[];for(const r of rows)for(const e of (J(r,'_canc')||[]))CN.push([...id(r),e.acao==='CANCELADA'?'CANCELADA':'CANCELAMENTO DESFEITO',e.mot||'',(e.grupos||[]).join(', '),e.por?porTxt(e.por):'',dt(String(e.em||'').slice(0,10))]);
+    add('CANCELAMENTOS',[...H0,'ACAO','MOTIVO','SAIU DOS GRUPOS','POR','EM'],CN)}
   add('RDUS',['RDU','INSTALACAO','SITUACAO','ORIGEM','GRUPO','ATRIBUIDO EM','CADASTRADO EM'],[...RB.values()].sort((a,b)=>coll.compare(a.rdu,b.rdu)).map(b=>[b.rdu,b.inst,b.inst?'ATRIBUIDO':'LIVRE',b.origem==='repositorio'?'repositório':'planilha/manual',b.grupo||'',dt(b.em),dt(b.criado)]))}
 /* lista de instalações (colunas da Visão Base) do filtro do grupo de levantamento */
 async function lvxExport(rows,nome){if(!rows.length)return toast('Nenhuma instalação no filtro');try{toast('Preparando arquivo…');await loadXLSX();
@@ -1564,6 +1567,7 @@ function repRows(q){if(q.visao==='prog'){const L=obRows(OB0()),B=norm(q.busca||'
     if(q.visao==='projeto'){if(q.plsit.length&&!q.plsit.includes(levSit(r)))continue;if(q.pgrp.length){const g=String(pjv(r,'g')||'').trim()||'(sem grupo)';if(!q.pgrp.includes(g))continue}}
     if(pvo&&cE&&expK(val(r,cE))==='SIM')continue;
     if(!pvo&&q.exp){const k=cE?expK(val(r,cE)):'';if(q.exp==='SIM'?k!=='SIM':k==='SIM')continue}
+    {const ca=isCanc(r),qc=q.visao==='base'?q.canc||'':'';if(qc==='SIM'?!ca:qc!=='TODAS'&&ca)continue}
     if(q.visao==='base'&&((q.ucmin!==''&&q.ucmin!=null)||(q.ucmax!==''&&q.ucmax!=null))){const c=colById('c10'),x=c?num(val(r,c)):null;if(x==null||(q.ucmin!==''&&q.ucmin!=null&&x<+q.ucmin)||(q.ucmax!==''&&q.ucmax!=null&&x>+q.ucmax))continue}
     if(!pvo&&q.mot.length){const c=colById('c4');const v=c?norm(val(r,c)):'';if(!q.mot.some(m=>v.includes(norm(m))))continue}
     if(q.rede.length){const c=colById('c11');if(!c||!q.rede.includes(String(val(r,c)).trim()))continue}
@@ -1653,7 +1657,7 @@ function repTitle(q){if(q.visao==='prog'){const f=OB0(),p=[];const t=[f.lev&&'le
     if(f.bairros.length)p.push(f.bairros.length<=3?f.bairros.join(', '):f.bairros.length+' bairros');const rg=(k,l)=>{const [a,b]=f[k];if(a!==''||b!=='')p.push(l+' '+(a!==''&&b!==''?a+' a '+b:a!==''?'≥ '+a:'≤ '+b))};rg('uc','UC');rg('pb','% UC blind.');if(q.ano)p.push('ANO '+q.ano);
     return ['Disponíveis para programação',p.join(' · ')||'Lista completa']}const p=[];const sl=q.status.length?q.status.map(s=>({'CONCLUIDO':'concluídas','PARCIAL':'parciais','CANCELADO':'canceladas','PROGRAMADO':'programadas','PREVISTO':'previstas','PROGRAMAR':'a programar','DIV CKT':'div. ckt','(vazio)':'sem status'}[s]||s.toLowerCase())).join(', '):'';
   let t=q.orc==='com'?'RDUs com orçamento':q.orc==='sem'?'RDUs sem orçamento':q.orc==='semrdu'?'Instalações sem RDU':q.visao==='base'?'Instalações':q.visao==='lev'?'Levantamentos':q.visao==='projeto'?'Projetos':q.visao==='prog'?'Disponíveis para programação':'Obras';if(sl)t+=' '+sl;
-  const pvo=q.visao==='projeto'||q.visao==='obras'||q.visao==='lev';if(q.visao==='lev'){for(const a of [q.lgrp,q.lsit])if(a.length)p.push(a.join(', ').toLowerCase())}if(q.exp&&!pvo)p.push(q.exp==='SIM'?'expurgadas':'não expurgadas');for(const a of [pvo?[]:q.mot,q.rede,q.stp,q.ctr])if(a.length)p.push(a.map(x=>x==='(vazio)'?'sem status':x.toLowerCase()).join(', '));
+  const pvo=q.visao==='projeto'||q.visao==='obras'||q.visao==='lev';if(q.visao==='lev'){for(const a of [q.lgrp,q.lsit])if(a.length)p.push(a.join(', ').toLowerCase())}if(q.exp&&!pvo)p.push(q.exp==='SIM'?'expurgadas':'não expurgadas');if(q.visao==='base'&&q.canc)p.push(q.canc==='SIM'?'canceladas':'com canceladas');for(const a of [pvo?[]:q.mot,q.rede,q.stp,q.ctr])if(a.length)p.push(a.map(x=>x==='(vazio)'?'sem status':x.toLowerCase()).join(', '));
   const rg=rangeOf(q);if(rg){const a=brD(rg[0]),b=brD(rg[1]);p.push((rg[0]===rg[1]?a:(rg[0].startsWith('0000')?'até '+b:rg[1].startsWith('9999')?'desde '+a:a+' a '+b))+' · '+CAMPOS[q.campo][0].toLowerCase())}
   if(q.bairros.length)p.push(q.bairros.length<=3?q.bairros.join(', '):q.bairros.length+' bairros');if(q.ano)p.push('ANO '+q.ano);
   return [t.charAt(0).toUpperCase()+t.slice(1),p.join(' · ')]}
@@ -1798,7 +1802,36 @@ function acompRes(){const A=acompData();if(!A)return '<p class="rempty">Os dados
   </div>`}
 /* ---------- expurgo: liberar instalações ---------- */
 let expLim=30,expConf=false,expQ='';
-const isExp=r=>{const c=findCol('c3','EXPURGO?');return !!c&&expK(val(r,c))==='SIM'};
+const isExpO=r=>{const c=findCol('c3','EXPURGO?');return !!c&&expK(val(r,c))==='SIM'};
+/* ---------- instalação cancelada (pelo mapa): sai de todas as visões, só aparece nos filtros de canceladas ----------
+   x1 INSTALACAO CANCELADA = SIM, x2 motivo; _canc guarda o histórico (cancelada/reativada, motivo, quem, quando, grupos de onde saiu) */
+const isCanc=r=>{const c=colById('x1');return !!c&&norm(val(r,c))==='SIM'};
+const isExp=r=>isExpO(r)||isCanc(r);
+const cancList=r=>jget(r,'_canc')||[];
+const cancRows=ids=>{const S=new Set(ids),out=[];for(const r of active)if(S.has(kid(r)))out.push(r);return out};
+/* grupos ativos de onde a instalação sai ao ser cancelada (levantamento já realizado fica como está) */
+function cancGrupos(r){const g=[];if(gKey(r)&&norm(lv(r,'s'))!=='REALIZADO')g.push({t:'lev',nome:String(lv(r,'g')||'').trim()||'levantamento'});
+  if(pgKey(r))g.push({t:'proj',nome:String(pjv(r,'g')||'').trim()||'projeto'});const gk=ggKey(r);if(gk){const G=GG.get(gk);g.push({t:'prog',nome:G?G.nome:'programação'})}
+  else if(stOf(r)==='PROGRAMADO')g.push({t:'obra',nome:'obra programada'+(progDate(r)?' para '+brD(progDate(r)):'')});return g}
+function cancCells(r,mot){const L=[],hoje=isoD(new Date()),gr=cancGrupos(r),set=(id,v)=>{if(id[0]==='_'||colById(id))L.push({r,id,v})},who=ME?{por:ME}:{};
+  set('x1','SIM');set('x2',up(mot));
+  for(const g of gr){if(g.t==='lev'){const h=jget(r,'_lev')||[];h.push({em:hoje,grupo:g.nome,acao:'RETIRADA',mot:'INSTALACAO CANCELADA'});set('_lev',JSON.stringify(h));for(const id of ['_lg','_lrdu',LV.g,LV.r,LV.s,LV.ds,LV.d])set(id,'')}
+    else if(g.t==='proj'){const h=jget(r,'_pjh')||[];h.push(Object.assign({em:hoje,grupo:g.nome,acao:'RETIRADA',mot:'INSTALACAO CANCELADA'},who));set('_pjh',JSON.stringify(h));for(const id of ['_pg',PJ.g,PJ.r,PJ.at,PJ.pz])set(id,'')}
+    else if(g.t==='prog')L.push(...ggRelease(r))}
+  const H=cancList(r);H.push(Object.assign({acao:'CANCELADA',mot:up(mot),em:new Date().toISOString(),grupos:gr.map(g=>g.nome)},who));set('_canc',JSON.stringify(H));return L}
+function reatCells(r){const H=cancList(r);H.push(Object.assign({acao:'REATIVADA',em:new Date().toISOString()},ME?{por:ME}:{}));return [{r,id:'x1',v:''},{r,id:'x2',v:''},{r,id:'_canc',v:JSON.stringify(H)}]}
+function cancInfo(r){const c=colById('x2'),H=cancList(r),u=[...H].reverse().find(e=>e.acao==='CANCELADA');return {mot:c?String(val(r,c)||''):'',por:u&&u.por?porTxt(u.por):'',em:u?brD(String(u.em).slice(0,10)):''}}
+/* quem pode cancelar: qualquer pessoa que edita alguma visão do BLINDA+ (não depende da visão aberta) */
+const cancPode=()=>!platRO&&(isAdmin||myV().length>0);
+const cancMsg=()=>platRO?'Sua conta só pode ver esta base, não editar.':'Só quem edita alguma visão do BLINDA+ pode cancelar instalações.';
+const cancSet=L=>{ROBYPASS=true;try{setCells(L)}finally{ROBYPASS=false}};
+/* ponte para a janela do mapa */
+window.__blCanc={
+  info:ids=>{const R=cancRows(ids);return {grupos:[...new Set(R.flatMap(r=>cancGrupos(r).map(g=>g.nome)))],ro:cancPode()?'':cancMsg()}},
+  cancelar:(ids,mot)=>{if(!cancPode())return cancMsg();mot=String(mot||'').trim();if(!mot)return 'Informe o motivo do cancelamento.';const R=cancRows(ids).filter(r=>!isCanc(r));if(!R.length)return 'Instalação não encontrada.';
+    cancSet(R.flatMap(r=>cancCells(r,mot)));const cI=findCol('c5','INSTALAÇÃO');toast('Instalação '+(cI?val(R[0],cI):'')+' cancelada');return ''},
+  reativar:ids=>{if(!cancPode())return cancMsg();const R=cancRows(ids).filter(isCanc);if(!R.length)return 'Instalação não encontrada.';cancSet(R.flatMap(reatCells));const cI=findCol('c5','INSTALAÇÃO');toast('Cancelamento desfeito · '+(cI?val(R[0],cI):'')+' volta a ficar disponível');return ''}};
+
 function setExp(list,v){const c=findCol('c3','EXPURGO?');if(!c||!list.length)return;setCells(list.map(r=>({r,id:c.id,v})))}
 function expFilter(ex){const Q=norm(expQ),D=digits(expQ);if(Q.length<2)return ex;const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME_BAIRRO'),cM=findCol('c4','MOTIVO EXPURGO'),cC=colById('c1');
   return ex.filter(r=>norm(cI?val(r,cI):'').includes(Q)||(D.length>=5&&/^\d+$/.test(expQ.trim())&&cC&&digits(val(r,cC)).includes(D))||norm(cB?val(r,cB):'').includes(Q)||norm(cM?val(r,cM):'').includes(Q))}
@@ -1809,18 +1842,18 @@ function expList(ex){const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','NOME
 const UCP=[['','','Todas'],['','50','até 50'],['51','100','51 a 100'],['101','200','101 a 200'],['201','','acima de 200']];
 function baseFil(rows){const q=RQ,cB=findCol('c0','NOME_BAIRRO'),B=[...new Set(active.map(r=>String(cB?val(r,cB):'').trim()).filter(Boolean).map(up))].sort(coll.compare),cUC=colById('c10');
   const cA=findCol('c25','ANO'),AN=[...new Set(active.map(r=>String(cA?val(r,cA):'').trim()).filter(Boolean))].sort().reverse();
-  const uc=rows.reduce((s,r)=>s+(cUC?num(val(r,cUC))||0:0),0),nexp=rows.filter(isExp).length,on=(q.ano?1:0)+(q.exp?1:0)+(q.bairros.length?1:0)+((q.ucmin!==''||q.ucmax!=='')?1:0);
-  return `<section class="dcard bfil"><div class="exhead"><div><h3>Filtros da Visão Base${on?` · <span class="vsub">${on} ativo(s)</span>`:''}</h3><p>${fmtN(rows.length)} instalação(ões) · ${fmtN(uc)} UC · ${fmtN(nexp)} expurgada(s)</p></div>${on?'<button class="btn" data-bfclr>Limpar filtros</button>':''}</div>
-  <div class="bfg"><div><h4>Ano</h4><select class="pin bfano" data-k="ano"><option value="">Todos os anos</option>${AN.map(a=>`<option${q.ano===a?' selected':''}>${esc(a)}</option>`).join('')}</select></div><div><h4>Expurgo</h4><div class="seg">${[['','Todas'],['NAO','Não expurgadas'],['SIM','Expurgadas']].map(([k,l])=>`<button type="button" data-exp="${k}" aria-pressed="${(q.exp||'')===k}">${l}</button>`).join('')}</div></div>
+  const uc=rows.reduce((s,r)=>s+(cUC?num(val(r,cUC))||0:0),0),nexp=rows.filter(isExpO).length,on=(q.ano?1:0)+(q.exp?1:0)+(q.canc?1:0)+(q.bairros.length?1:0)+((q.ucmin!==''||q.ucmax!=='')?1:0);
+  return `<section class="dcard bfil"><div class="exhead"><div><h3>Filtros da Visão Base${on?` · <span class="vsub">${on} ativo(s)</span>`:''}</h3><p>${fmtN(rows.length)} instalação(ões) · ${fmtN(uc)} UC · ${fmtN(nexp)} expurgada(s)${(()=>{const n=rows.filter(isCanc).length;return n?' · '+fmtN(n)+' cancelada(s)':''})()}</p></div>${on?'<button class="btn" data-bfclr>Limpar filtros</button>':''}</div>
+  <div class="bfg"><div><h4>Ano</h4><select class="pin bfano" data-k="ano"><option value="">Todos os anos</option>${AN.map(a=>`<option${q.ano===a?' selected':''}>${esc(a)}</option>`).join('')}</select></div><div><h4>Expurgo</h4><div class="seg">${[['','Todas'],['NAO','Não expurgadas'],['SIM','Expurgadas']].map(([k,l])=>`<button type="button" data-exp="${k}" aria-pressed="${(q.exp||'')===k}">${l}</button>`).join('')}</div></div><div><h4>Cancelamento</h4><div class="seg">${[['','Sem canceladas'],['SIM','Canceladas'],['TODAS','Todas']].map(([k,l])=>`<button type="button" data-canc="${k}" aria-pressed="${(q.canc||'')===k}">${l}</button>`).join('')}</div></div>
   <div><h4>Bairro</h4><details class="rdd bfb"><summary class="pin">${q.bairros.length?esc(q.bairros.length===1?q.bairros[0]:q.bairros.length+' bairros'):'Todos os bairros'}</summary><div class="bl"><label><input type="checkbox" data-bball${q.bairros.length?'':' checked'}> <b>Todos</b></label>${B.map(b=>`<label><input type="checkbox" data-bbai="${esc(b)}"${q.bairros.includes(b)?' checked':''}>${esc(b)}</label>`).join('')}</div></details></div>
   <div><h4>Quantidade de UC (QTDE UCS TOTAL)</h4><div class="bfuc"><input class="pin" type="number" min="0" placeholder="mín." data-k="ucmin" value="${esc(q.ucmin||'')}"><span>a</span><input class="pin" type="number" min="0" placeholder="máx." data-k="ucmax" value="${esc(q.ucmax||'')}"></div>
     <div class="rchips" style="margin-top:6px">${UCP.map(([a,b,l])=>`<button type="button" class="rchip${(q.ucmin||'')===a&&(q.ucmax||'')===b?' on':''}" data-ucp="${a}|${b}">${l}</button>`).join('')}</div></div></div></section>`}
-function expCard(rows){const ex=rows.filter(isExp);if(!ex.length)return '';
+function expCard(rows){const ex=rows.filter(isExpO);if(!ex.length)return '';
   return `<section class="dcard excard"><div class="exhead"><div><h3>Instalações expurgadas nesta consulta · ${fmtN(ex.length)}</h3><p>Ao tornar não expurgada, a instalação passa a aparecer nas visões Projeto e Obras.</p></div>
     ${!isAdmin?`<span class="exnote">Só administradores podem mudar o expurgo.</span>`:expConf?`<span class="exconf">Tornar todas as ${fmtN(ex.length)} não expurgadas? <button class="btn" data-exall="no">Cancelar</button><button class="btn pri" data-exall="yes">Confirmar</button></span>`:`<button class="btn" data-exall="ask">Tornar todas não expurgadas</button>`}</div>
     <div class="exsearch"><input type="search" id="exq" class="pin" placeholder="Buscar instalação, COD_ID, bairro ou motivo" value="${esc(expQ)}" autocomplete="off"><span id="exn"></span></div>
     <div class="exlist" id="exlist">${expList(ex)}</div></section>`}
-function expWire(){const i=$('exq');if(!i)return;const ex=($('hres')._rows||[]).filter(isExp);const n=()=>{const f=expFilter(ex).length;$('exn').textContent=norm(expQ).length>=2?fmtN(f)+' encontrada(s)':''};n();
+function expWire(){const i=$('exq');if(!i)return;const ex=($('hres')._rows||[]).filter(isExpO);const n=()=>{const f=expFilter(ex).length;$('exn').textContent=norm(expQ).length>=2?fmtN(f)+' encontrada(s)':''};n();
   i.oninput=()=>{expQ=i.value;expLim=30;$('exlist').innerHTML=expList(ex);n()}}
 /* ---------- levantamento (grupos de campo) ---------- */
 /* ---------- levantamento: grupos (fluxo: criar grupo → montar instalações) ---------- */
@@ -2019,7 +2052,7 @@ window.__blMapData=()=>{const cI=findCol('c5','INSTALAÇÃO'),cB=findCol('c0','N
   const GI=new Map();for(const r of active){const p=coordOf(r);if(!p)continue;const k=instKey(r);if(!GI.has(k))GI.set(k,[]);GI.get(k).push(r)}
   for(const R of GI.values()){if(MAPSEL&&!R.some(x=>MAPSEL.keys.has(kid(x))))continue;R.sort((a,b)=>etN(a)-etN(b));const r=R[R.length-1],p=coordOf(r),so=stOf(r),pb=num(lv(r,'pb'));
     const et=R.length>1?R.map(x=>{const s=stOf(x);return {n:etN(x),rdu:rduOf(x),so:s==='(vazio)'?'SEM STATUS':s,sp:projSt(x)}}):null,G=[...new Set(R.flatMap(x=>mapGrupos(x,stOf(x))))];
-    out.push({et,rdus:[...new Set(R.map(rduOf).filter(Boolean))].join(' / '),lat:p[0],lng:p[1],i:String(cI?val(r,cI):''),b:String(cB?val(r,cB):'').trim().toUpperCase(),a:String(cA?val(r,cA):''),k:cK?num(val(r,cK)):null,u:cU?num(val(r,cU)):null,pb:pb==null?null:pb,sp:projSt(r),so:so==='(vazio)'?'SEM STATUS':so,x:isExp(r),rdu:rduOf(r),m:mapOf(r),med:medTxt(r).replace(/^Medidor /,''),g:G})}
+    out.push({et,rdus:[...new Set(R.map(rduOf).filter(Boolean))].join(' / '),lat:p[0],lng:p[1],i:String(cI?val(r,cI):''),b:String(cB?val(r,cB):'').trim().toUpperCase(),a:String(cA?val(r,cA):''),k:cK?num(val(r,cK)):null,u:cU?num(val(r,cU)):null,pb:pb==null?null:pb,sp:projSt(r),so:so==='(vazio)'?'SEM STATUS':so,x:isExpO(r),c:R.every(isCanc),ids:R.map(kid),...(R.every(isCanc)?(()=>{const ci=cancInfo(r);return {cm:ci.mot,cp:ci.por,ce:ci.em}})():{}),rdu:rduOf(r),m:mapOf(r),med:medTxt(r).replace(/^Medidor /,''),g:G})}
   return out};
 /* em que grupos (visões) a instalação está, para o filtro do mapa */
 const mapGrupos=(r,so)=>{const g=[];if(gKey(r))g.push('lev');if(pgKey(r)||String(pjv(r,'g')||'').trim())g.push('proj');if(ggKey(r)||gconf(r))g.push('prog');if(so&&so!=='(vazio)'&&so!=='PREVISTO')g.push('obras');return g};
@@ -2339,7 +2372,7 @@ const etSibs=r=>{const k=instKey(r);return active.filter(x=>x!==r&&!isExp(x)&&in
 const etAdm=()=>!platRO&&(isAdmin||VADM.some(v=>isVAdm(v)));
 const etProgAnt=r=>progs(r).length>0||!!String(val(r,colById('o27')||{id:'o27'})||'').trim()||sthOf(r).some(e=>e.st==='PROGRAMADA');
 const etFim=r=>FINAL.includes(stOf(r))||(stOf(r)==='DIV CKT'&&etProgAnt(r));
-function etWhy(r){if(isExp(r))return 'instalação expurgada';if(stOf(r)==='DIV CKT'&&!etProgAnt(r))return 'DIV CKT sem programação anterior na planilha';if(!etFim(r))return 'a obra ainda não tem status definido (concluída, parcial, cancelada, desistência ou DIV CKT)';
+function etWhy(r){if(isCanc(r))return 'instalação cancelada';if(isExp(r))return 'instalação expurgada';if(stOf(r)==='DIV CKT'&&!etProgAnt(r))return 'DIV CKT sem programação anterior na planilha';if(!etFim(r))return 'a obra ainda não tem status definido (concluída, parcial, cancelada, desistência ou DIV CKT)';
   const ab=etSibs(r).find(x=>!etFim(x));if(ab)return 'já existe uma etapa em andamento desta instalação'+(etOf(ab)?' (etapa '+etN(ab)+')':'');return ''}
 const etOk=r=>!etWhy(r);
 const etTag=r=>{const o=etOf(r);return o?` <span class="chip k1 etq" title="${esc(o.n>1?'Nova etapa criada em '+brD(String(o.em||'').slice(0,10))+(o.por?' por '+porTxt(o.por):''):'Primeira etapa desta instalação')}">Etapa ${o.n}</span>`:''};
@@ -2622,7 +2655,7 @@ function rduOpen(){if(window.__PL&&!RMODE){try{window.parent.location.hash='#rdu
 const isVAdm=v=>!!ME&&(ADMV[v]||[]).includes(ME);
 function nfOf(v){const hoje=isoD(new Date()),out=[],add=(n,t,lvl,go)=>{if(n)out.push({n,t,lvl:lvl||'w',go})};
   if(v==='base'){add(active.filter(r=>!isExp(r)&&levSit(r)==='REALIZADO'&&!rduOf(r)).length,'instalação(ões) levantada(s) sem RDU na planilha');
-    add(active.filter(r=>isExp(r)&&(gKey(r)||ggKey(r)||String(pjv(r,'g')||'').trim())).length,'instalação(ões) expurgada(s) ainda em grupos de levantamento, projeto ou programação')}
+    add(active.filter(r=>isExpO(r)&&(gKey(r)||ggKey(r)||String(pjv(r,'g')||'').trim())).length,'instalação(ões) expurgada(s) ainda em grupos de levantamento, projeto ou programação')}
   if(v==='lev'){if(rbFree().length<RBMIN){const F=rbFree().length;out.push({n:F,t:F?'repositório de RDU com só '+F+' número(s) livre(s) · cadastre mais':'repositório de RDU sem números livres · cadastre mais',lvl:'esp',go:'rdu'})}const P=active.filter(psLev);add(P.length,'programada(s) sem levantamento','h','lev:psl');add(P.filter(r=>!gKey(r)).length,'programada(s) sem grupo de levantamento','h');
     let late=0;for(const g of lgList())if(g.data&&g.data<hoje)late+=g.rows.filter(r=>levSit(r)==='PENDENTE').length;add(late,'levantamento(s) pendente(s) em grupos com data vencida')}
   if(v==='projeto'){add(active.filter(r=>String(pjv(r,'g')||'').trim()&&!pjv(r,'pe')&&!pjCanc(r)&&pjv(r,'pz')&&String(pjv(r,'pz'))<hoje).length,'projeto(s) com prazo vencido','h');
@@ -3063,7 +3096,7 @@ $('bHome').onclick=goHome;
     if(d.prdx){if(readOnly){toast(roMsg());return}setCells([{r:fromId(d.prdx),id:'_prdu',v:''}]);toast('Pedido de RDU cancelado');return homeDraw()}if(d.gopen)return ggOpen(d.gopen);
     if(d.unexp){setExp([fromId(d.unexp)],'NAO');toast('Instalação liberada · agora aparece em Projeto e Obras');return homeDraw()}
     if(d.exmore!=null){expLim+=30;return homeRes()}
-    if(d.exall){if(d.exall==='ask'){expConf=true;return homeRes()}expConf=false;if(d.exall==='yes'){const ex=($('hres')._rows||[]).filter(isExp);setExp(ex,'NAO');toast(fmtN(ex.length)+' instalações liberadas')}return homeDraw()}
+    if(d.exall){if(d.exall==='ask'){expConf=true;return homeRes()}expConf=false;if(d.exall==='yes'){const ex=($('hres')._rows||[]).filter(isExpO);setExp(ex,'NAO');toast(fmtN(ex.length)+' instalações liberadas')}return homeDraw()}
     const tog=(k,v)=>{RQ[k]=RQ[k].includes(v)?RQ[k].filter(x=>x!==v):RQ[k].concat(v)};
     if(d.vis&&lws&&d.vis!=='lev'){}
     if(d.bell){bellsRefresh();return bellPop(d.bell,document.querySelector('.vbell[data-bell="'+d.bell+'"]')||b)}
@@ -3072,7 +3105,7 @@ $('bHome').onclick=goHome;
     else if(d.per){RQ.per=d.per;if(d.pc==='proj'||d.pc==='lev')RQ.campo=d.pc;else if(RQ.campo==='proj'||RQ.campo==='lev')RQ.campo='prog'}
     else if(d.lgrp)tog('lgrp',d.lgrp);else if(d.plsit)tog('plsit',d.plsit);else if(d.pgrp)tog('pgrp',d.pgrp);else if(d.lsit)tog('lsit',d.lsit);else if(d.lrdu2)RQ.lrdu=d.lrdu2;else if(d.lmapa)RQ.lmapa=d.lmapa;
     else if(d.st)tog('status',d.st);else if(d.mot)tog('mot',d.mot);else if(d.rede)tog('rede',d.rede);else if(d.stp)tog('stp',d.stp);else if(d.ctr)tog('ctr',d.ctr);
-    else if(d.orc)RQ.orc=d.orc;else if(d.exp!=null)RQ.exp=d.exp;else if(d.ucp!=null){const [a,b]=d.ucp.split('|');RQ.ucmin=a;RQ.ucmax=b}else if(d.bfclr!=null){RQ.ano='';RQ.exp='';RQ.bairros=[];RQ.ucmin='';RQ.ucmax=''}
+    else if(d.orc)RQ.orc=d.orc;else if(d.exp!=null)RQ.exp=d.exp;else if(d.canc!=null)RQ.canc=d.canc;else if(d.ucp!=null){const [a,b]=d.ucp.split('|');RQ.ucmin=a;RQ.ucmax=b}else if(d.bfclr!=null){RQ.ano='';RQ.exp='';RQ.canc='';RQ.bairros=[];RQ.ucmin='';RQ.ucmax=''}
     else if(d.vc){const v=RQ.visao,L=vcolsOf(v);RQ.vcols=Object.assign({},RQ.vcols,{[v]:L.includes(d.vc)?L.filter(x=>x!==d.vc):vcand(v).map(c=>c.id).filter(id=>id===d.vc||L.includes(id))})}
     else if(d.vclr){const z=RQ0();if(d.vclr==='lev'){RQ.lgrp=[];RQ.lsit=[];RQ.lrdu='todos';RQ.lmapa='todos';RQ.lr={};RQ.linst='';if(RQ.campo==='lev'){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}else if(d.vclr==='base'){RQ.exp='';RQ.mot=[];RQ.rede=[]}else if(d.vclr==='projeto'){RQ.orc='todos';RQ.stp=[];RQ.plsit=[];RQ.pgrp=[];if(RQ.campo==='proj'){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}else{RQ.status=[];RQ.ctr=[];if(['prog','conc','ence'].includes(RQ.campo)){RQ.campo='prog';RQ.per='todos';RQ.d1=RQ.d2=''}}}
     else if(d.vcdef){const o=Object.assign({},RQ.vcols);delete o[d.vcdef];RQ.vcols=o}
