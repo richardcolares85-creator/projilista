@@ -149,5 +149,39 @@
     }
    ]
   }
- ]
+ ],
+ "desativacao": {
+  "aviso": "Este módulo agora fica no Projista da Âmbar",
+  "link": "https://projista.ambarenergia-am.com.br",
+  "bloqueados": [
+   "tarefas",
+   "blinda",
+   "os",
+   "rdu"
+  ],
+  "consulta": {
+   "rotas": [
+    "inicio",
+    "instalar",
+    "retirar",
+    "cabos-instalar",
+    "cabos-retirar",
+    "existente",
+    "cabos-existente",
+    "projetos",
+    "ramais",
+    "queda"
+   ],
+   "chaves": [
+    "cadpostes_v1",
+    "cadpostes_idx",
+    "cadpostes_p_",
+    "queda-bt-v1",
+    "queda-tensao-"
+   ],
+   "bancos": [
+    "cadpostes_fotos"
+   ]
+  }
+ }
 }

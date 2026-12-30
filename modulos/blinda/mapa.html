@@ -16,7 +16,7 @@ select,input[type=number],input[type=search]{width:100%;height:36px;border:1px s
 .list{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 6px;margin-top:6px}
 .list label,.ck{display:flex;gap:7px;align-items:center;padding:3px 0;cursor:pointer;font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);background:var(--head);border-radius:999px;padding:5px 10px;font:500 12.5px Inter;cursor:pointer;display:flex;gap:6px;align-items:center}
-.chips button.on{background:var(--band);color:#fff;border-color:var(--band)}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.chips button.on{background:var(--band);color:#fff;border-color:var(--band)}.chips button.z:not(.on),#fpot label.z{opacity:.45}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
 .cnt{margin:10px 0 0;padding:10px;border-radius:10px;background:var(--head);font-weight:600}
 .cnt small{display:block;font-weight:400;color:var(--mute)}
 .clr{margin-top:12px;width:100%;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;font:600 13px Inter;cursor:pointer}
@@ -70,27 +70,31 @@ map.on('baselayerchange',e=>{bAuto=false;bAtual=ORD.find(n=>base[n]===e.layer)||
 usarBase('Ruas');L.control.layers(base,null,{position:'topright'}).addTo(map);
 const pts=L.layerGroup().addTo(map),lbs=L.layerGroup().addTo(map);
 const leg=L.control({position:'bottomright'});leg.onAdd=()=>{const d=L.DomUtil.create('div');d.id='leg';d.innerHTML='<b>Status da obra</b><br>'+Object.entries(COL).map(([k,c])=>`<span class="dot" style="background:${c}"></span> ${k.charAt(0)+k.slice(1).toLowerCase()}`).join('<br>');return d};leg.addTo(map);
-function load(){try{D=Array.from(window.opener&&window.opener.__blMapData?window.opener.__blMapData():[])}catch(e){D=[]}
+let SEL=null;
+function load(){try{D=Array.from(window.opener&&window.opener.__blMapData?window.opener.__blMapData():[]);SEL=window.opener&&window.opener.__blMapInfo?window.opener.__blMapInfo():null}catch(e){D=[]}
   if(!D.length){$('cnt').innerHTML='Sem dados. Abra o mapa pelo botão 🗺 Mapa do BLINDA+.';return}
   const anos=[...new Set(D.map(d=>d.a).filter(Boolean))].sort().reverse();$('fano').innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>`<option${F.ano===a?' selected':''}>${esc(a)}</option>`).join('');
-  drawBai();const pot=[...new Set(D.map(d=>d.k).filter(v=>v!=null))].sort((a,b)=>a-b);
-  $('fpot').innerHTML=pot.map(p=>`<label><input type="checkbox" data-p="${p}"${F.p.has(String(p))?' checked':''}> ${fmt(p)} kVA <small style="color:#888">(${D.filter(d=>d.k===p).length})</small></label>`).join('')||'<small>—</small>';
-  grChips();chips('fsp',SPC,F.sp,D.map(d=>d.sp));chips('fso',COL,F.so,D.map(d=>d.so));draw(true)}
+  drawBai();draw(true)}
+/* contagem ao lado de cada opção: só o que está filtrado, considerando todos os outros filtros menos o do próprio grupo; opção zerada fica cinza */
+function facets(){const pot=[...new Set(D.map(d=>d.k).filter(v=>v!=null))].sort((a,b)=>a-b),Dp=D.filter(d=>passEx(d,'p'));
+  $('fpot').innerHTML=pot.map(p=>{const n=Dp.filter(d=>d.k===p).length;return `<label${n?'':' class="z"'}><input type="checkbox" data-p="${p}"${F.p.has(String(p))?' checked':''}> ${fmt(p)} kVA <small style="color:#888">(${n.toLocaleString('pt-BR')})</small></label>`}).join('')||'<small>—</small>';
+  grChips();chips('fsp',SPC,F.sp,D.map(d=>d.sp),D.filter(d=>passEx(d,'sp')).map(d=>d.sp));chips('fso',COL,F.so,D.map(d=>d.so),D.filter(d=>passEx(d,'so')).map(d=>d.so))}
 function drawBai(){const q=$('fbq').value.trim().toUpperCase(),B=[...new Set(D.map(d=>d.b).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('fbai').innerHTML=B.filter(b=>!q||b.toUpperCase().includes(q)).map(b=>`<label><input type="checkbox" data-b="${esc(b)}"${F.b.has(b)?' checked':''}> ${esc(b)}</label>`).join('')||'<small>Nenhum bairro</small>'}
-function chips(id,C,S,vals){const n={};for(const v of vals)n[v]=(n[v]||0)+1;$(id).innerHTML=Object.keys(C).filter(k=>n[k]).map(k=>`<button type="button" data-c="${esc(k)}" class="${S.has(k)?'on':''}"><span class="dot" style="background:${C[k]}"></span>${esc(k.charAt(0)+k.slice(1).toLowerCase())} · ${n[k]}</button>`).join('')}
+function chips(id,C,S,todos,vals){const tem=new Set(todos),n={};for(const v of vals)n[v]=(n[v]||0)+1;$(id).innerHTML=Object.keys(C).filter(k=>tem.has(k)).map(k=>`<button type="button" data-c="${esc(k)}" class="${[S.has(k)&&'on',!n[k]&&'z'].filter(Boolean).join(' ')}"><span class="dot" style="background:${C[k]}"></span>${esc(k.charAt(0)+k.slice(1).toLowerCase())} · ${(n[k]||0).toLocaleString('pt-BR')}</button>`).join('')}
 function grOf(d){const g=d.g||[];return g.length?g:['nenhum']}
-function grChips(){const n={};for(const d of D)for(const k of grOf(d))n[k]=(n[k]||0)+1;
-  $('fgr').innerHTML=Object.keys(GRP).map(k=>`<button type="button" data-gr="${k}" class="${F.g.has(k)?'on':''}" title="${k==='nenhum'?'Instalações que não estão em nenhum grupo de levantamento, projeto ou programação nem em obra':'Instalações que estão num grupo da Visão '+GRP[k][0]}"><span class="dot" style="background:${GRP[k][1]}"></span>${GRP[k][0]} · ${(n[k]||0).toLocaleString('pt-BR')}</button>`).join('')}
-function pass(d){if(F.g.size&&!grOf(d).some(k=>F.g.has(k)))return false;if(!F.exp&&d.x)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(F.p.size&&!F.p.has(String(d.k)))return false;
-  if(F.umin!==''&&!(d.u>=+F.umin))return false;if(F.umax!==''&&!(d.u<=+F.umax))return false;if(F.sp.size&&!F.sp.has(d.sp))return false;if(F.so.size&&!F.so.has(d.so))return false;return true}
+function grChips(){const n={};for(const d of D)if(passEx(d,'g'))for(const k of grOf(d))n[k]=(n[k]||0)+1;
+  $('fgr').innerHTML=Object.keys(GRP).map(k=>`<button type="button" data-gr="${k}" class="${[F.g.has(k)&&'on',!n[k]&&'z'].filter(Boolean).join(' ')}" title="${k==='nenhum'?'Instalações que não estão em nenhum grupo de levantamento, projeto ou programação nem em obra':'Instalações que estão num grupo da Visão '+GRP[k][0]}"><span class="dot" style="background:${GRP[k][1]}"></span>${GRP[k][0]} · ${(n[k]||0).toLocaleString('pt-BR')}</button>`).join('')}
+function passEx(d,sk){if(sk!=='g'&&F.g.size&&!grOf(d).some(k=>F.g.has(k)))return false;if(!F.exp&&d.x)return false;if(F.ano&&d.a!==F.ano)return false;if(F.b.size&&!F.b.has(d.b))return false;if(sk!=='p'&&F.p.size&&!F.p.has(String(d.k)))return false;
+  if(F.umin!==''&&!(d.u>=+F.umin))return false;if(F.umax!==''&&!(d.u<=+F.umax))return false;if(sk!=='sp'&&F.sp.size&&!F.sp.has(d.sp))return false;if(sk!=='so'&&F.so.size&&!F.so.has(d.so))return false;return true}
+const pass=d=>passEx(d,'')
 function pop(d){return `<div class="pp"><b>${esc(d.i)}</b>${d.et?' <small>· '+d.et.length+' etapas</small>':''}<br>${esc(d.b)} · ${esc(d.a)}<table>
   <tr><td>Potência</td><td>${fmt(d.k)} kVA</td></tr><tr><td>Qtde UC</td><td>${fmt(d.u)}</td></tr><tr><td>% UC blindada</td><td>${d.pb==null?'—':fmt(d.pb)+'%'}</td></tr>
   ${d.et?d.et.map(e=>`<tr><td>Etapa ${e.n}</td><td>${esc(e.rdu||'sem RDU')} · ${esc(e.so)}</td></tr>`).join(''):`<tr><td>RDU</td><td>${esc(d.rdu||'—')}</td></tr>`}<tr><td>Grupos</td><td>${esc(grOf(d).map(k=>GRP[k][0]).join(', '))}</td></tr><tr><td>Projeto</td><td>${esc(d.sp)}</td></tr><tr><td>Obra</td><td>${esc(d.so)}</td></tr>${d.med?`<tr><td>Medidor</td><td>${esc(d.med)}</td></tr>`:''}</table>
   ${d.m?`<a href="${esc(d.m)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}</div>`}
-function draw(fit){cur=D.filter(pass);pts.clearLayers();MK=new Map();
+function draw(fit){cur=D.filter(pass);facets();pts.clearLayers();MK=new Map();
   for(const d of cur)MK.set(d,L.circleMarker([d.lat,d.lng],{radius:6,color:'#fff',weight:1.5,fillColor:COL[d.so]||'#c7c9d3',fillOpacity:.92}).bindPopup(()=>pop(d)).addTo(pts));tlist();
-  const uc=cur.reduce((s,d)=>s+(d.u||0),0);$('cnt').innerHTML=`${cur.length.toLocaleString('pt-BR')} instalação(ões) no mapa<small>${uc.toLocaleString('pt-BR')} UC · de ${D.length.toLocaleString('pt-BR')} com localização</small>`;
+  const uc=cur.reduce((s,d)=>s+(d.u||0),0);$('cnt').innerHTML=`${cur.length.toLocaleString('pt-BR')} instalação(ões) no mapa<small>${uc.toLocaleString('pt-BR')} UC · de ${D.length.toLocaleString('pt-BR')} com localização</small>`+(SEL?`<small style="display:block;margin-top:4px;color:#7b5cc4;font-weight:700">${esc(SEL.txt)}${SEL.sem?' · '+SEL.sem.toLocaleString('pt-BR')+' sem localização (fora do mapa)':''}</small>`:'');
   if(fit&&cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])).pad(.05),{maxZoom:17});labels()}
 function labels(){lbs.clearLayers();const on=Object.keys(LB).filter(k=>LB[k]);$('hint').style.display='none';if(!on.length)return;
   if(map.getZoom()<15){$('hint').style.display='block';return}const B=map.getBounds();let n=0;

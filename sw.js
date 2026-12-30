@@ -1,5 +1,5 @@
 /* Projilista: só o módulo Obras (Projetos de postes) funciona sem internet. O resto do app continua só online. */
-const V='20261211170539',C='projilista-'+V;
+const V='20261230140000',C='projilista-'+V;
 const CORE=['./','index.html','nucleo/base.css','nucleo/carregador.js','nucleo/fb.js','nucleo/ai.js','modulos.json','manifest.webmanifest','icone-192.png','icone-512.png',
  'modulos/projetos/modulo.html','modulos/projetos/estilo.css','modulos/projetos/app.js'];
 const EXT=['https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js','https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js',
